@@ -41,6 +41,12 @@
 !.claude/commands/
 !.claude/commands/*.md
 
+# Codex/agent reusable workflows
+!.agents/
+!.agents/skills/
+!.agents/skills/*/
+!.agents/skills/*/SKILL.md
+
 # codex 전역 설정 (비밀/DB/캐시는 추적 안 함)
 !.codex/
 !.codex/config.toml

@@ -3,6 +3,9 @@ model_reasoning_effort = "xhigh"
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
 personality = "pragmatic"
+web_search = "cached"
+project_doc_max_bytes = 65536
+project_doc_fallback_filenames = ["CLAUDE.md"]
 notify = ["/Users/archdsp/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient", "turn-ended"]
 
 [plugins."github@openai-curated"]
@@ -23,8 +26,11 @@ enabled = true
 [plugins."browser@openai-bundled"]
 enabled = true
 
+[plugins."computer-use@openai-bundled"]
+enabled = true
+
 [marketplaces.openai-bundled]
-last_updated = "2026-06-03T09:58:02Z"
+last_updated = "2026-06-23T13:41:06Z"
 source_type = "local"
 source = "/Users/archdsp/.codex/.tmp/bundled-marketplaces/openai-bundled"
 
@@ -39,6 +45,10 @@ trust_level = "trusted"
 [features]
 memories = true
 chronicle = true
+multi_agent = true
+hooks = true
+shell_snapshot = true
+undo = true
 js_repl = false
 
 [memories]
@@ -71,27 +81,31 @@ For the commit message:
 """
 conversationDetailMode = "STEPS_COMMANDS"
 selected-avatar-id = "null-signal"
+show-context-window-usage = true
+composerEnterBehavior = "cmdIfMultiline"
+defaultTerminalLocation = "right"
 
 [desktop.open-in-target-preferences]
-global = "systemDefault"
+global = "fileManager"
 
 [desktop.open-in-target-preferences.perPath]
-"/Users/archdsp/Workspaces/2026-etri" = "cursor"
+"/Users/archdsp/Workspaces/2026-etri" = "fileManager"
 
 [mcp_servers.node_repl]
 args = []
-command = "/Applications/Codex.app/Contents/Resources/node_repl"
+command = "/Applications/Codex.app/Contents/Resources/cua_node/bin/node_repl"
 startup_timeout_sec = 120
 
 [mcp_servers.node_repl.env]
 NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS = "1000"
-NODE_REPL_NODE_MODULE_DIRS = ""
-NODE_REPL_NODE_PATH = "/Applications/Codex.app/Contents/Resources/node"
+NODE_REPL_NODE_MODULE_DIRS = "/Applications/Codex.app/Contents/Resources/cua_node/lib/node_modules"
+NODE_REPL_NODE_PATH = "/Applications/Codex.app/Contents/Resources/cua_node/bin/node"
 NODE_REPL_TRUSTED_CODE_PATHS = "/Users/archdsp/.codex"
 CODEX_HOME = "/Users/archdsp/.codex"
-NODE_REPL_TRUSTED_BROWSER_CLIENT_SHA256S = "4b6bfaf4ed2ce9b5cd68e60a61642eb4927a36306ba8c8993f6058607b3530fb"
+NODE_REPL_TRUSTED_BROWSER_CLIENT_SHA256S = "5ee3754ef68f803b9cebf40e30f94ea22aaf446de1a0a24b109180fa2ae0bd3e"
 BROWSER_USE_AVAILABLE_BACKENDS = "chrome,iab"
 NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = "Control the in-app browser in conjunction with the Browser Plugin."
 NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = "Control the Chrome browser in conjunction with the Chrome Plugin. Prefer this method of controlling Chrome over alternatives (such as Computer Use) unless the user explicitly mentions an alternative."
 BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
+BROWSER_USE_CODEX_APP_VERSION = "26.616.71553"
 CODEX_CLI_PATH = "/Applications/Codex.app/Contents/Resources/codex"
