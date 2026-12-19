@@ -1,0 +1,13 @@
+# Included ONLY for repositories under ~/Workspaces/Work/.
+[commit]
+    gpgsign = false
+    template = ~/.config/devenv/git/work.gitmessage
+[tag]
+    gpgsign = false
+[init]
+    templateDir = ~/.config/devenv/git/work-templates
+[credential "https://github.com"]
+    helper =
+    helper = !"$HOME/.local/bin/devenv-git-credential" ACCOUNT
+    username = ACCOUNT
+    useHttpPath = true

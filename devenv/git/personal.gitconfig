@@ -1,0 +1,8 @@
+[commit]
+    gpgsign = true
+    template = ~/.config/devenv/git/personal.gitmessage
+[credential "https://github.com"]
+    helper =
+    helper = !"$HOME/.local/bin/devenv-git-credential" ACCOUNT
+    username = ACCOUNT
+    useHttpPath = true
