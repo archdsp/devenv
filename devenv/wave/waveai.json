@@ -1,0 +1,20 @@
+{
+  "devenv-openai-latest": {
+    "display:name": "OpenAI GPT-6.3 Astra",
+    "ai:provider": "openai",
+    "ai:apitype": "openai-responses",
+    "ai:endpoint": "https://api.openai.com/v1/responses",
+    "ai:model": "gpt-6.3-astra",
+    "ai:thinkinglevel": "medium",
+    "ai:apitokensecretname": "OPENAI_KEY"
+  },
+  "devenv-openai-sol": {
+    "display:name": "OpenAI GPT-6.2 Sol",
+    "ai:provider": "openai",
+    "ai:apitype": "openai-responses",
+    "ai:endpoint": "https://api.openai.com/v1/responses",
+    "ai:model": "gpt-6.2-sol",
+    "ai:thinkinglevel": "medium",
+    "ai:apitokensecretname": "OPENAI_KEY"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "term:macoptionismeta": true,
+  "term:fontfamily": "D2KodingLigature Nerd Font Mono",
+  "term:fontsize": 14,
+  "term:scrollback": 10000,
+  "term:cursorblink": true,
+  "term:allowbracketedpaste": true,
+  "term:shiftenternewline": true,
+  "waveai:defaultmode": "devenv-openai-latest"
+}

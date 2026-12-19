@@ -1,0 +1,38 @@
+add_newline = true
+command_timeout = 800
+format = """
+[╭─](bold cyan)$os$username$hostname$directory$git_branch$git_status$python$cmd_duration$time
+[╰─](bold cyan)$status$character"""
+[os]
+disabled = false
+style = "bold blue"
+[username]
+show_always = false
+[hostname]
+ssh_only = true
+[directory]
+truncation_length = 4
+truncate_to_repo = false
+style = "bold cyan"
+[git_branch]
+symbol = " "
+style = "bold purple"
+[git_status]
+format = '([$all_status$ahead_behind]($style) )'
+style = "bold yellow"
+[python]
+format = '[${symbol}${pyenv_prefix}(${version} )($virtualenv )]($style)'
+symbol = " "
+[cmd_duration]
+min_time = 1500
+format = '[took $duration]($style) '
+[time]
+disabled = false
+time_format = "%H:%M:%S"
+format = '[ $time](dimmed white)'
+[status]
+disabled = false
+format = '[exit:$status ](bold red)'
+[character]
+success_symbol = '[❯](bold green)'
+error_symbol = '[❯](bold red)'

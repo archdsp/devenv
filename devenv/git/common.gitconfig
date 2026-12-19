@@ -1,0 +1,22 @@
+[core]
+    editor = emacs -nw
+    quotepath = false
+[pager]
+    log = less -R -S
+[alias]
+    lg = log --all --graph --decorate=full --date=iso-strict --pretty=format:'%C(auto)%h %d %C(bold white)%s%Creset%n  %C(cyan)%an <%ae>%Creset | %ad | committer:%cn <%ce> | parents:%p'
+    lga = log --all --graph --decorate=full --date=relative --pretty=format:'%C(auto)%h %d %s %C(dim white)| %an | %ar%Creset'
+    lgn = log --all --graph --decorate=full --notes --show-signature --date=iso-strict --pretty=fuller
+    lgstat = log --all --graph --decorate=full --stat --date=iso
+    br = branch --all --verbose --verbose
+[log]
+    decorate = full
+    showRoot = true
+[fetch]
+    prune = true
+[diff]
+    colorMoved = default
+[merge]
+    conflictstyle = zdiff3
+[init]
+    defaultBranch = main

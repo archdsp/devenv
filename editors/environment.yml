@@ -1,0 +1,13 @@
+name: devenv-tools
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - basedpyright==1.40.2
+      - ruff==0.17.8
+      - cmake-language-server==0.1.11
+      # cmake-language-server imports the pygls 1.x API.
+      - pygls==1.3.1

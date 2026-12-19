@@ -1,59 +1,275 @@
-# How to setup
-## Initial Setup
+# 개인 개발 환경 — macOS / Ubuntu
+
+주력 편집기는 **Doom Emacs (Evil 끔)**, 보조 편집기는 **Neovim**입니다.
+C/C++, Python/Anaconda, CMake, Make, Markdown, YAML, TOML, JSON을 편집합니다.
+설치와 평소 실행을 분리하여 에디터를 열 때 패키지 저장소에 접속하거나 설치하지 않습니다.
+
+## 개발 환경 전체 설치
+
+Git과 Anaconda 또는 Miniconda가 준비된 macOS 또는 Ubuntu 24.04 이상에서 실행합니다.
+홈 자체가 저장소인 경우에는 아래 마지막 명령만 실행합니다.
+
 ```sh
-git init
-git remote add origin https://github.com/archdsp/devenv.git
-git fetch --all
-git reset --hard origin/main
+git clone https://github.com/archdsp/devenv.git "$HOME/dotfiles"
+bash "$HOME/dotfiles/scripts/setup-dev.sh"
+# 이미 홈 자체가 저장소라면 위 두 줄 대신
+bash "$HOME/scripts/setup-dev.sh"
 ```
 
-## Apply
+전체 설치는 Wave, 편집기 2종, Git·gh·GnuPG 2, 폰트, 셸을 함께 설정합니다.
+macOS는 Homebrew와 zsh를 사용하고 마지막 sudo 인증으로 Touch ID를 설정합니다.
+Ubuntu는 apt와 bash를 사용합니다. macOS에서 PAM 변경을 건너뛰려면
+`--skip-touchid`, 시스템 패키지가 준비된 경우에는 `--skip-system`을 사용합니다.
+새 컴퓨터에서는 gh에 두 계정을 각각 로그인하고 개인 서명 키를 준비합니다.
+
+### Wave와 셸
+
+Wave를 재시작하고 새 터미널을 여세요. macOS Option은 Meta로 동작합니다.
+D2KodingLigature Nerd Font Mono 14pt, 스크롤 10,000줄, Shift+Enter를 설정합니다.
+한글·합자 글꼴을 설치하지만 Wave 렌더러에 따라 합자가 따로 보일 수 있습니다.
+기본 Wave AI 모드는 GPT-6.3 Astra, 대안은 GPT-6.2 Sol입니다.
+두 모드 모두 OpenAI Responses API를 사용합니다. 새 기기에서는 Wave의
+`wsh secret ui`에서 OPENAI_KEY를 등록하세요. 기존 로컬 키는 로컬 설정에만 유지합니다.
+기존 JSON은 같은 폴더에 before-devenv 백업을 만들며 JSONC 주석은 재작성 시 사라집니다.
+백업에도 키가 포함될 수 있으므로 공유하지 마세요.
+
+Starship은 경로, Git 변경, Python, 실행 시간과 종료 상태를 보여 줍니다.
+Ctrl-R로 명령 이력을 검색하고 z로 자주 가는 폴더로 이동합니다.
+macOS zsh는 자동 제안과 구문 강조도 사용합니다.
+
+### 개인과 회사 계정
+
+최초 설치 시 개인과 회사의 GitHub 로그인명, 이름, 이메일을 각각 입력합니다.
+~/.config/devenv/git/ 아래 개인별 설정은 재설치 시 보존합니다.
+~/Workspaces/Work/ 아래는 회사 계정과 서명 해제를 적용하고 그 외에는 개인 계정과 GPG 서명을 사용합니다.
+
+회사 폴더 안에서 HTTPS로 클론하세요. Git은 gitdir 조건으로 템플릿과 HTTPS 인증을,
+~/.local/bin/gh는 현재 작업 경로로 계정을 선택합니다. SSH 원격, 별도 Git 디렉터리가
+있는 worktree, 저장소 로컬 설정은 별도로 확인하세요. gh auth status는 전체 로그인
+상태를 표시합니다. 실제 계정은 `gh api user --jq .login`으로 확인하세요.
+`git lg`는 전체 그래프와 작성자·커미터·시간·부모를, `git lga`는 한 줄 요약을,
+`git lgn`은 서명과 노트를, `git lgstat`은 파일별 통계를 표시합니다.
+
+## 편집기만 설치
+
+전제: macOS는 Homebrew와 Anaconda/Miniconda, Ubuntu는 **24.04 이상**과
+Anaconda/Miniconda가 필요합니다. Git, 인터넷 연결, Ubuntu의 sudo 권한이 필요합니다.
+Intel/AMD64와 ARM64를 지원합니다. AI 계정 로그인은 자동화하지 않습니다.
 
 ```sh
-source ~/.config/bash/bash_functions   # load helper functions
-set_packages        # install git/gh/gnupg/emacs/tmux/zsh (+ OS-specific pinentry)
-gpg_set_pinentry    # set OS-specific pinentry-program in ~/.gnupg/gpg-agent.conf
-set_git             # set OS-specific credential.helper in ~/.gitconfig.local
-set_touchid         # (macOS 전용) sudo를 Touch ID(지문)로 인증하도록 PAM 설정 + tmux용 pam_reattach
+git clone https://github.com/archdsp/devenv.git "$HOME/devenv"
+bash "$HOME/dotfiles/scripts/setup-editors.sh"
 ```
 
-> OS는 셸이 `uname`으로 런타임 감지(`$DOTFILES_OS`)하므로 zsh/bash 설정은 macOS·Ubuntu 공통입니다.
-> 토큰/API 키 같은 비밀값은 추적되지 않는 `~/.config/zsh/secrets`에 둡니다(절대 커밋 금지).
+이미 홈 디렉터리 자체가 이 Git 저장소라면:
 
-## Use gpg instead ssh
 ```sh
-echo `gpg -k --with-keygrip | egrep -i "Keygrip" | awk 'FNR == 1 {print $3}'` > ~/.gnupg/sshcontrol
-ssh-add -L
+bash "$HOME/scripts/setup-editors.sh"
 ```
 
-# Troubleshoot
-## Window <-> Linux, Freebsd eol problem
+스크립트는 저장소 위치를 자동으로 찾습니다. 다른 폴더에 클론했을 때는 해당 폴더를
+계속 유지하세요. 설정을 그 폴더로 심볼릭 링크합니다. 전체 홈 파일을 덮어쓰거나
+`git reset --hard`를 실행하지 않으며, 클론 방식 설치는 **편집기만 배치**합니다.
+셸/GPG/SSH/AI 개인 설정을 새 컴퓨터로 자동 복사하지 않습니다.
+
+설치 후 새 터미널을 열거나 다음을 실행합니다. 별도 폴더 클론 사용자는 이 PATH를
+자신의 `.zshrc` 또는 `.bashrc`에도 추가하세요.
+
 ```sh
-sed -i 's/\r//' <file-path>
+export PATH="$HOME/.local/bin:$PATH"
+emacs -nw
+nvim
+bash "$HOME/dotfiles/scripts/setup-editors.sh" --check  # 홈 저장소면 ~/scripts/...
 ```
 
+설치 스크립트는 다음을 수행합니다.
 
-# Setting list
-## Shell (macOS / Ubuntu 공통, 런타임 OS 감지)
-* zsh : .zshrc → .config/zsh/{config,variables,functions,aliases}
-* bash : .config/bash/.bashrc → .config/bash/{config,bash_variables,bash_functions,bash_aliases}
-* secrets : ~/.config/zsh/secrets (미추적, 토큰/키 전용)
-* 에디터 : emacs 우선(EDITOR/VISUAL), vim/nano 폴백
+1. Homebrew 또는 apt로 Emacs, 빌드 도구, ripgrep, clangd, Node 등을 설치합니다.
+2. 공식 Neovim **v0.11.5** 바이너리를 운영체제/CPU별 SHA-256 검증 후 설치합니다.
+3. `~/.local/share/devenv/conda-tools`에 편집기 전용 conda 환경을 생성합니다.
+   **base 및 기존 프로젝트 환경에는 패키지를 설치하지 않습니다.**
+4. 고정된 npm 잠금 파일로 YAML/JSON/TOML 서버를 설치합니다.
+5. 고정된 Doom 커밋과 그 커밋의 모듈·패키지 핀을 설치하고 `doom sync`를 수행합니다.
+6. 설정과 실행 파일을 링크합니다. 충돌하는 기존 파일/링크는
+   `~/.local/share/devenv/backups/<날짜-PID>/`에 상대 경로를 유지하여 이동합니다.
 
-## IDE
-* emacs : .emacs.d/init.el (주력)
-* vim : .vimrc
+재실행할 수 있습니다. 도구가 이미 준비되어 있으면 `--skip-system`으로
+Homebrew/apt 단계를 생략할 수 있습니다. 중단된 설치는 같은 명령으로 다시 진행합니다.
+설치 중에는 에디터를 닫아 두세요. 전원 종료로 잠금 디렉터리가 남았다면 실행 중인
+설치가 없는지 확인하고 `~/.local/share/devenv/setup.lock`을 제거하세요.
 
-## Git
-* .gitconfig
-* .git-template
-* .gitmessage : Commit message template
-* .gitignore
-* .gitattribute
+## 설정 위치와 버전 관리
 
-## AI
-### Claude Code
-* .claude/CLAUDE.md : 전역 작업 규칙 (Anaconda 환경, WIP.md 기록, 브랜치 정책, 커밋 메시지 규칙, 커밋 워크플로 등 모든 프로젝트 공통)
-* .claude/settings.json : Claude Code 사용자 설정
-* .claude/commands/commit.md : `/commit` — 커밋 전 lint → 유닛테스트 → 심층(ultracode) 리뷰 → atomic 커밋 분리 → PR 생성 워크플로
-* 그 외 .claude 하위 디렉터리(projects, sessions, backups, telemetry, worktrees 등)는 런타임/민감 데이터이므로 추적하지 않음
+| 경로 | 역할 |
+|---|---|
+| `editors/doom/{init,config,packages}.el` | Doom 모듈, 기존 키, 언어/AI 설정 |
+| `editors/nvim/init.lua` | 플러그인 없는 Neovim 내장 LSP/완성 설정 |
+| `editors/versions.env` | Doom 커밋, Neovim 버전 및 체크섬 |
+| `editors/environment.yml` | 편집기 전용 Python 도구의 직접 의존성 버전 |
+| `editors/node/package-lock.json` | npm 직접/간접 의존성 잠금 |
+| `.emacs.d/early-init.el` | 별도 Doom 런타임을 초기 단계에서 불러오는 진입점 |
+| `editors/legacy/` | 전환 전 순정 Emacs 설정 원본 |
+| `~/.local/share/devenv/doom` | Git에서 제외되는 실제 Doom 런타임/패키지 |
+| `~/.config/doom`, `~/.config/nvim` | 저장소 설정으로 연결되는 링크 |
+| `~/.local/bin` | nvim, doom, 언어 서버 실행 링크; Python 실행 파일은 넣지 않음 |
+
+Doom/Neovim 및 npm은 버전을 고정합니다. OS 패키지, conda의 간접 의존성,
+Python 휠의 플랫폼 차이까지 동일한 바이너리로 고정하는 것은 아닙니다.
+MELPA 아카이브 갱신은 시작 경로에서 제거했지만 최초 설치에는 GitHub 등의 접속이 필요합니다.
+
+`doom upgrade`는 검증된 핀을 벗어날 수 있으므로 일상적으로 실행하지 마세요.
+업데이트는 버전 파일/잠금 파일을 수정하고 두 OS에서 검증하는 별도 작업으로 진행합니다.
+개인 설정만 바꾸면 `doom sync`; 모듈/패키지 핀을 바꾸면 설치 스크립트를 재실행합니다.
+
+## Emacs — 기존 키 유지
+
+Evil과 Doom 기본 키바인딩 모듈을 켜지 않습니다. 기존 키는 편집 버퍼에서 우선합니다.
+미니버퍼와 터미널/REPL은 각 모드의 입력을 보존합니다.
+
+| 키 | 기능 |
+|---|---|
+| `F10`, `F12` | 함수 설명, 키 설명 |
+| `M-9`, `M-0` | 위아래 분할, 좌우 분할 |
+| `M-p` | 현재 창 닫기 |
+| `M-_`, `M-+` | 창 너비 줄이기/늘리기 |
+| `M--`, `M-=` | 창 높이 줄이기/늘리기 |
+| `C-c` + 방향키 | 창 이동 |
+| `C-s`, `C-x b`, `M-g g` | 버퍼 검색, 버퍼 선택, 줄 이동 |
+| `C-c s`, `C-c b`, `C-c f` | 프로젝트 검색, 버퍼 선택, 파일 검색 |
+| `C-c p` | 기존 Projectile 명령 접두어 |
+| `C-x g` | Magit |
+| `C-c a a`, `C-c a s` | gptel 대화, 선택 내용 전송 |
+| `C-c a c`, `C-c a i` | Codex, Aider 터미널 |
+| `C-c a l`, `C-c c c` | Claude Code 터미널 |
+| `C-c e` | 현재 프로젝트의 conda 환경 디렉터리 선택 |
+
+`C-c c` 접두어는 유지하지만 기존 claude-code.el 전용 하위 명령 전체를 복제하지는
+않습니다. 이제 `C-c c c`가 CLI를 실행합니다. Copilot은 설치/활성화하지 않으며,
+기존 선택적 Copilot TAB 바인딩 대신 Corfu 완성을 사용합니다.
+
+macOS GUI에서는 Option=Meta, Command=Super로 설정합니다. 터미널에서는
+Option/Alt를 Meta로 보내도록 터미널 설정이 필요합니다. OS가 가로채는 F키는
+Fn 조합 또는 시스템 기능 키 설정을 확인하세요.
+
+기존 셸의 `emacs`/`e` 별칭은 터미널 모드를 유지합니다. GUI 지원 Emacs 빌드를
+사용한다면 `command emacs`로 별칭을 우회할 수 있습니다. 기본 Homebrew Emacs가
+GUI/네이티브 컴파일을 제공한다고 가정하지 않습니다.
+
+## 언어 서버 / Anaconda
+
+- C/C++: clangd, 백그라운드 인덱싱 작업 수 2개. Python: basedpyright.
+- Emacs에서 C/C++·Python LSP는 자동 시작합니다. CMake/YAML/JSON/TOML은
+  필요할 때 `M-x eglot`으로 시작합니다.
+- Neovim은 해당 파일을 열 때 설치된 언어 서버를 자동 시작합니다.
+- Markdown은 기본 편집/문법 강조, Make는 편집과 `M-x compile` / `:make`를 사용합니다.
+- Ruff는 설치하지만 별도 LSP로 중복 실행하지 않습니다. 원하는 프로젝트 환경에서
+  `ruff check .`, `ruff format .`을 명시적으로 실행하세요.
+
+프로젝트 환경을 활성화한 **새 에디터 프로세스**로 시작하는 것이 기본입니다.
+
+```sh
+conda activate my-project
+cd /path/to/project
+emacs -nw  # 또는 nvim
+```
+
+GUI 또는 기존 세션에서는 Emacs `C-c e`로 conda 환경 디렉터리를 선택하고,
+Neovim에서는 `:CondaEnv /path/to/anaconda3/envs/my-project`를 실행하세요.
+이 선택은 세션 내 프로젝트별 설정입니다. 재시작 후에는 다시 선택하거나 위처럼
+활성화한 셸에서 시작하세요. Neovim의 CondaEnv는 분석기 Python만 바꾸므로
+`:terminal`에서 실행/테스트할 때는 해당 터미널에서도 `conda activate`가 필요합니다.
+기존 Python REPL은 두 에디터 모두 환경 변경 후 재시작하세요.
+
+Emacs 데몬은 처음 시작한 환경을 유지합니다. 환경을 바꾼 셸에서 `emacsclient`를
+열어도 자동으로 바뀌지 않습니다. 여러 프로젝트는 각각 환경을 선택하세요.
+
+CMake 프로젝트는 사용하는 프리셋/크로스 툴체인을 유지하면서 다음 옵션을 추가합니다.
+
+```sh
+cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+```
+
+clangd가 build의 DB를 못 찾으면 프로젝트 `.clangd`에 아래 설정을 추가합니다.
+
+```yaml
+CompileFlags:
+  CompilationDatabase: build
+```
+
+Make 기반은 Bear 등으로 compile_commands.json을 생성할 수 있습니다.
+임베디드 타깃의 include, define, sysroot, target이 DB에 반영되어야 하며,
+필요한 `--query-driver`는 신뢰하는 크로스 컴파일러의 경로만 지정하세요.
+홈 자체가 Git 저장소이므로 홈 전체를 LSP 프로젝트로 인덱싱하지 않도록 설정합니다.
+개발 프로젝트에는 자체 Git 저장소나 CMakeLists.txt/pyproject.toml을 두세요.
+
+## Neovim 키
+
+Vim 기본 편집은 유지합니다. 리더 키는 Space입니다.
+
+| 키 / 명령 | 기능 |
+|---|---|
+| `M-9`, `M-0`, `M-p`, `C-c` + 방향키 | Emacs와 유사한 창 조작 (Normal 모드) |
+| `Space w`, `Space b`, `Space e` | 저장, 버퍼 선택, 파일 탐색 |
+| `Space s` 또는 `:Search 검색어` | ripgrep 검색 → quickfix |
+| `gd`, `gr`, `K` | 정의, 참조, 설명 (LSP 연결 시) |
+| `Space rn`, `Space ca`, `Space d` | 이름 변경, 코드 액션, 진단 |
+| `Ctrl-x Ctrl-o` | 수동 LSP 완성; 자동 완성은 서버 트리거 문자 기준 |
+| `Ctrl-n / Ctrl-p`, `Ctrl-y` | 완성 후보 이동, 확정 |
+| `Space ac`, `Space al`, `Space ai` | Codex, Claude Code, Aider |
+| 터미널에서 `Esc Esc` | 터미널 입력에서 Normal 모드로 이동 |
+
+## AI 도구
+
+Claude Code/Codex/Aider는 실행 파일이 PATH에 있을 때 동작합니다.
+설치 스크립트가 계정 로그인이나 API 키를 변경하지 않습니다.
+CLI는 프로젝트 루트에서 실행하며 Emacs는 같은 프로젝트의 실행 중 세션을 재사용합니다.
+Neovim은 호출마다 새 터미널을 엽니다. 두 편집기 모두 저장되지 않은 버퍼/선택 영역을
+자동 전송하는 IDE 플러그인 구성은 아닙니다. AI 변경 전 파일을 저장하세요.
+
+- Claude Code: <https://code.claude.com/docs/en/overview>
+- Codex CLI: <https://developers.openai.com/codex/cli/>
+- gptel: `M-x gptel-menu`에서 모델/백엔드를 선택합니다.
+  인증은 gptel 문서에 따라 auth-source 등 로컬 비밀 저장소에 설정하세요.
+  ChatGPT 로그인과 API 인증은 별개입니다. 키를 Git에 기록하지 마세요.
+
+## 검증 / 문제 해결 / 복구
+
+```sh
+bash scripts/setup-editors.sh --check
+bash tests/dev-check.sh  # 전체 설치 후
+doom doctor
+```
+
+`doom doctor`의 선택 기능 경고와 실제 시작 오류는 구분하세요.
+Emacs에서 F12를 누르고 원하는 키를 입력하면 실제 바인딩을 확인할 수 있습니다.
+전체 기존 테스트는 conda 환경을 활성화한 뒤 `bash tests/run-tests.sh`로 실행합니다.
+
+느림을 비교할 때 `command emacs -Q`와 평소 실행을 비교하세요.
+`M-x emacs-init-time`은 초기화 시간이며 LSP 준비 시간이나 GUI 전체 응답 시간을
+뜻하지 않습니다. 설치/컴파일 직후와 캐시가 준비된 다음 실행도 구분해야 합니다.
+
+설정을 복구하려면 실행 중인 에디터를 닫고 백업 폴더에서 해당 파일만 원래 위치로
+되돌리세요. 기존 순정 Emacs로 돌아가려면 현재 `.emacs.d/early-init.el`을 별도
+이름으로 보존해 비활성화한 다음 `editors/legacy/dot-emacs.el`을 `~/.emacs`로,
+나머지 legacy 두 파일을 `~/.emacs.d/`에 복사합니다. 기존 elpa 디렉터리는 삭제하지 않습니다.
+
+## 기존 셸 / Git / GPG 설정
+
+홈 저장소 사용자는 기존 도우미를 필요에 따라 실행할 수 있습니다.
+편집기 설치와 별개이며 SSH/GPG/Touch ID를 자동 변경하지 않습니다.
+
+```sh
+source ~/.config/bash/bash_functions
+set_packages
+gpg_set_pinentry
+set_git
+# macOS에서 Touch ID를 설정하려는 경우에만:
+set_touchid
+```
+
+- zsh: `.zshrc` → `.config/zsh/{config,variables,functions,aliases}`
+- bash: `.config/bash/` 아래 설정, 로그인 환경은 `.bash_profile`
+- 비밀값: 미추적 `~/.config/zsh/secrets`, API 키/토큰은 커밋하지 않음
+- Git: `.gitconfig`, `.gitmessage`, `.git-templates/`
+- Claude: `.claude/CLAUDE.md`, `.claude/commands/commit.md`
+- Codex: `.codex/AGENTS.md`; 개인 AI 설정 파일은 변경 전 비밀값을 확인

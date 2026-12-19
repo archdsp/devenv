@@ -14,3 +14,9 @@ fi
 unset __conda_setup
 # <<< conda initialize <<<
 
+
+# Managed editor binaries, after conda initialization. Does not shadow Python.
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
