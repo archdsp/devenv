@@ -11,7 +11,9 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 
 다른 프로젝트로 이동한 뒤 `jisu env`로 커밋 계정과 원격을 확인하세요. 추적 대상이 없어도 등록된 원격은 표시됩니다.
 
-## v0.13.2 빠른 관리
+## v0.14.0 빠른 관리
+
+`jisu mcp setup`에서 서버를 선택한 뒤 `sync`로 등록하고 앱별로 인증합니다. `jisu mcp launch APP`으로 현재 경로에 맞게 실행하세요. `status`는 등록 이력, `doctor`는 로컬 진단입니다. Cursor의 `logout`은 등록 제거이며 ChatGPT 연결 해제는 수동입니다.
 
 `jisu env -h`로 사용법을 확인합니다. 저장소 밖에서도 작성자·커미터를 확인할 수 있습니다.
 
@@ -33,7 +35,7 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 
 macOS 기본 Bash 3.2에서도 자동완성을 사용할 수 있습니다. 직접 활성화하려면 `eval "$(jisu completion bash)"`로 등록한 뒤 `jisu gpg` 다음에 공백과 Tab을 입력하세요.
 
-`jisu update` 후 `jisu version`의 출력은 `jisu 0.13.2`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
+`jisu update` 후 `jisu version`의 출력은 `jisu 0.14.0`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
 
 - `jisu --help`, `jisu log -h`, `man jisu`로 사용법을 확인합니다. Zsh와 Bash에서 하위 명령을 Tab으로 탐색합니다.
 - `jisu log`는 커밋을 한 줄씩 보여줍니다. Enter로 메시지 상세 창을 열고 Esc로 닫습니다.

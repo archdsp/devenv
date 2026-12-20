@@ -27,26 +27,40 @@ title: 사용 매뉴얼
 `jisu env`는 현재 경로에 적용된 Git 설정과 환경 변수에서 작성자·커미터를 읽습니다. 저장소가 있으면 브랜치, 추적 대상, 원격 URL과 별도 푸시 주소를 표시합니다. URL의 사용자 정보와 쿼리는 숨기지만 저장소 경로는 표시됩니다. GitHub 인증 여부를 검사하지 않습니다.
 
 <a id="mcp"></a>
-### MCP 서버 관리
+### MCP 프로필과 계정 연결
 
-Node.js 18 이상에서 신뢰하는 공급자의 HTTPS 엔드포인트만 사용하세요. 토큰은 주소나 경로에 넣지 말고 앱에서 인증하세요.
+`jisu mcp setup` 또는 `jisu mcp --tui`에서 방향키로 이동하고 Enter로 선택, Esc로 돌아갑니다. 상단의 personal / work를 먼저 확인하세요. 메인 TUI에서도 mcp를 선택할 수 있습니다.
+
+1. `jisu mcp workspace`로 기준 경로를 확인합니다. 기본은 jisu setup의 회사 Git 폴더입니다. 별도 기준은 `jisu mcp workspace ~/Workspaces/Work`로 기존 폴더를 지정하고 `--reset`으로 기본값을 복원합니다.
+2. 회사 폴더와 하위 경로는 work, 나머지는 personal입니다. 심볼릭 링크는 실제 경로로 판단합니다. 폴더를 바꾸면 새 명령부터 적용됩니다.
+3. `catalog`에서 GitHub, Atlassian, Sentry를 선택하거나 신뢰하는 HTTPS 서버를 추가합니다. 토큰은 주소에 넣지 마세요.
+4. `sync`는 Cursor와 Claude Code에 추가 등록하고 ChatGPT 연결 방법을 표시합니다. 이름 충돌은 유지합니다. 서버 인증은 앱마다 별도입니다.
+5. `launch`로 해당 프로필의 앱을 엽니다. 일반 앱 아이콘이나 이미 열린 세션의 계정은 변경하지 않습니다.
 
 ```bash
-jisu mcp add demo https://example.org/mcp
-jisu mcp list
-jisu mcp apply demo cursor
-jisu mcp apply demo claude
-jisu mcp login demo cursor
-jisu mcp login demo claude
-jisu mcp login demo chatgpt
-jisu mcp apply demo chatgpt
-jisu mcp remove demo
+jisu mcp catalog
+jisu mcp add github
+jisu mcp sync
+jisu mcp login github cursor
+jisu mcp login github claude
+jisu mcp login github chatgpt
+jisu mcp launch cursor
+jisu mcp status
+jisu mcp doctor
+jisu mcp logout github claude
 ```
 
-예시 주소는 실제 서버로 교체하세요. Cursor는 사용자 설정(~/.cursor/mcp.json)을 백업하고 병합합니다. Claude Code는 설치된 CLI의 user 범위를 사용합니다. 로그인은 등록을 겸합니다. Cursor CLI와 Claude Code의 mcp login 명령으로 공급자 OAuth를 시작합니다. 브라우저의 계정과 권한을 확인한 뒤 승인하세요. 지원하지 않는 서버는 apply만 사용하세요.
+| 앱 | 계정과 연결 해제 |
+|---|---|
+| cursor | Cursor CLI로 OAuth 진행. logout은 프로필의 등록만 제거합니다. 공급자에서 권한을 별도로 해제하세요. |
+| claude | Claude Code CLI의 mcp login/logout 사용. Claude Desktop 설정은 변경하지 않습니다. |
+| chatgpt | Chrome/Chromium의 별도 프로필에서 직접 로그인하고 설정 → 앱에서 연결하거나 해제합니다. SSH에서는 주소만 안내합니다. 계정 정책에 따라 제한됩니다. |
 
-ChatGPT는 웹 설정에서 앱을 만들거나 기존 연결을 선택한 뒤 인증해야 합니다. SSH에서는 URL만 표시합니다. 계정·워크스페이스 정책에 따라 제한될 수 있습니다.
-목록은 ~/.config/devenv/mcp.json에 저장합니다. remove는 로컬 목록만 변경하며 각 앱의 연결 및 권한은 별도로 해제해야 합니다. 일반 jisu apply는 서버를 등록하지 않습니다.
+설정은 `~/.local/share/devenv/mcp/{personal,work}/`에 분리합니다. 앱 로그인과 MCP 서버 인증은 다릅니다. 브라우저의 승인 계정을 확인하세요. OS 키체인, 조직 정책, 프로젝트 자체 설정까지 분리하는 보안 경계는 아닙니다.
+
+`status`는 등록과 마지막 CLI 로그인 성공 이력입니다. 현재 토큰 유효성을 보장하지 않습니다. `doctor`는 도구 설치와 JSON을 점검합니다. `remove NAME`은 목록만 삭제하므로 먼저 연결을 해제하세요.
+
+이전 버전의 `~/.config/devenv/mcp.json`은 그대로 둡니다. 개인 서버만 있는지 확인한 뒤 개인 경로에서 `jisu mcp import`로 복사하세요. 기존 전역 앱 설정은 자동 삭제하지 않습니다.
 
 <a id="agent-rules"></a>
 ### AI 공통 지침
@@ -58,9 +72,9 @@ ChatGPT는 웹 설정에서 앱을 만들거나 기존 연결을 선택한 뒤 �
 - Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
 - ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
 
-macOS · Ubuntu 24.04 이상 · v0.13.2
+macOS · Ubuntu 24.04 이상 · v0.14.0
 
-[v0.13.2 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.13.2) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.14.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.14.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 

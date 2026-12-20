@@ -1,10 +1,20 @@
 Git|env||현재 Git 계정과 저장소·원격 확인|env|작성자 · 커미터 · 브랜치 · 원격|현재 디렉터리 기준 Git 설정과 환경 변수
-AI|mcp||HTTPS MCP 서버 관리|mcp list|서버 목록|~/.config/devenv/mcp.json
-AI|mcp list||로컬 서버 이름과 출처 보기|mcp list|demo https://example.org|~/.config/devenv/mcp.json
-AI|mcp add|NAME URL|신뢰하는 서버 주소 저장|mcp add demo https://example.org/mcp|목록에 저장|~/.config/devenv/mcp.json
-AI|mcp apply|NAME APP|Cursor·Claude 등록 또는 ChatGPT 안내|mcp apply demo cursor|Cursor 등록|~/.cursor/mcp.json 또는 Claude Code 사용자 범위
+AI|mcp||Workspace별 MCP 계정 관리|mcp setup|프로필 메뉴|~/.local/share/devenv/mcp/|회사 경로 안팎에 따라 서버와 앱 설정을 나눕니다. launch로 분리된 환경을 엽니다.
+AI|mcp setup||방향키로 연결 관리|mcp setup|MCP 메뉴|현재 위치 자동 선택
+AI|mcp --tui||연결 관리 메뉴|mcp --tui|MCP 메뉴|현재 프로필
+AI|mcp catalog||추천 서버 주소|mcp catalog|github · atlassian · sentry|내장 목록
+AI|mcp status||등록 상태와 마지막 로그인 이력|mcp status|등록 또는 미등록|로컬 기록 · 실시간 인증 아님
+AI|mcp doctor||설정과 설치 도구 확인|mcp doctor|설치됨|프로필 JSON 및 PATH
+AI|mcp sync||Cursor·Claude 등록 및 ChatGPT 안내|mcp sync|등록 확인|현재 프로필 · 추가만 수행
+AI|mcp logout|NAME APP|Claude 로그아웃, Cursor 등록 제거, ChatGPT 해제 안내|mcp logout demo claude|로그아웃|공급자 권한은 별도 해제
+AI|mcp workspace|[PATH]|회사 경로 조회·지정, --reset 기본값|mcp workspace|personal 또는 work|~/.config/devenv/mcp-work-root
+AI|mcp launch|APP|선택된 프로필로 앱 실행|mcp launch cursor|앱 열기|cursor, claude, chatgpt
+AI|mcp import||이전 목록을 개인 프로필로 복사|mcp import|개인 목록|~/.config/devenv/mcp.json
+AI|mcp list||로컬 서버 이름과 출처 보기|mcp list|demo https://example.org|~/.local/share/devenv/mcp/PROFILE/servers.json
+AI|mcp add|NAME [URL]|신뢰하는 서버 주소 저장|mcp add demo https://example.org/mcp|목록에 저장|~/.local/share/devenv/mcp/PROFILE/servers.json
+AI|mcp apply|NAME APP|Cursor·Claude 등록 또는 ChatGPT 안내|mcp apply demo cursor|Cursor 등록|현재 프로필의 앱 설정
 AI|mcp login|NAME APP|계정 로그인: cursor, claude, chatgpt|mcp login demo claude|OAuth 승인 또는 브라우저 안내|각 앱의 인증 저장소
-AI|mcp remove|NAME|로컬 목록에서만 삭제|mcp remove demo|앱 연결 유지|~/.config/devenv/mcp.json
+AI|mcp remove|NAME|로컬 목록에서만 삭제|mcp remove demo|앱 연결 유지|~/.local/share/devenv/mcp/PROFILE/servers.json
 시작|--tui||방향키로 관리 메뉴 열기|--tui|프로그램 선택 설치·삭제|~/.config/devenv/ · 선택한 작업에 따라 달라짐
 시작|setup||기존 설정을 읽고 변경할 항목 선택|setup|개인 설정 변경|~/.config/devenv/ · ~/.zshrc 또는 ~/.bashrc|편집기, 셸, 개인·회사 Git 설정과 별칭을 바꿉니다. 기존 설정은 항목별로 선택하고 전체 설정은 별도 선택합니다. 적용 전에 변경 내용을 확인하세요.
 시작|setup --full||편집기·셸·Git·인증을 처음부터 설정|setup --full|개인 Git 이름|~/.config/devenv/git/ · ~/.gitconfig · 셸 시작 파일

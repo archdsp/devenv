@@ -3,12 +3,14 @@ set -euo pipefail
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME=$tmp
+cli="$PWD/bin/jisu"
+base="$tmp/.local/share/devenv/mcp"
 unset CLAUDE_CONFIG_DIR
 if bin/jisu mcp add demo 'https://example.org/mcp?token=private'; then exit 1; fi
-[[ ! -e $HOME/.config/devenv/mcp.json ]]
+[[ ! -e $base/personal/servers.json ]]
 bin/jisu mcp add demo https://example.org/mcp
-mkdir "$HOME/.cursor"
-config=$HOME/.cursor/mcp.json
+mkdir "$base/personal/.cursor"
+config=$base/personal/.cursor/mcp.json
 echo '{"mcpServers":{"demo":{"url":"https://other.example/mcp"}}}' > "$config"
 cp "$config" "$tmp/original"
 if bin/jisu mcp login demo cursor; then exit 1; fi
@@ -20,6 +22,18 @@ export PATH="$tmp:$PATH"
 printf '%s\n' '#!/bin/sh' 'echo "$*" >> "$HOME/login"' > "$tmp/cursor-agent"
 chmod +x "$tmp/cursor-agent"
 bin/jisu mcp login other cursor
-grep -qx 'mcp login other' "$tmp/login"
+grep -qx 'mcp login other' "$base/personal/login"
 node -e 'const s=require(process.argv[1]).mcpServers;
   if(s.demo.url!=="https://other.example/mcp" || s.other.url!=="https://example.org/other") process.exit(1)' "$config"
+mkdir -p "$tmp/Work/sub" "$tmp/Work2"
+ln -s "$tmp/Work/sub" "$tmp/link"
+"$cli" mcp workspace "$tmp/Work"
+cd "$tmp/link"
+"$cli" mcp add other https://work.example.org/mcp
+"$cli" mcp apply other cursor
+grep -q work.example.org "$base/work/.cursor/mcp.json"
+cd "$tmp/Work2"
+[[ $("$cli" mcp workspace) == personal* ]]
+if grep -q work.example.org "$config"; then exit 1; fi
+"$cli" mcp logout other cursor
+grep -q work.example.org "$base/work/.cursor/mcp.json"

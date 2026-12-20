@@ -1,6 +1,10 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## v0.13.2 현재 Git 환경
+## v0.14.0 Workspace별 MCP
+
+`jisu mcp setup`에서 현재 위치에 맞는 개인·회사 서버를 관리합니다. `jisu mcp workspace`로 경로를 확인하고 `jisu mcp launch cursor`처럼 앱을 열어 주세요. 기존 전역 설정은 자동 전환되지 않습니다. [프로필과 인증](docs/INDEX.md#mcp)
+
+## 현재 Git 환경
 
 `jisu env`로 현재 경로의 Git 작성자·커미터, 저장소 루트, 브랜치, 추적 대상과 원격 주소를 확인하세요. GitHub 로그인 계정은 별개입니다. [출력과 주의사항](https://archdsp.github.io/devenv/docs/#git-env)
 

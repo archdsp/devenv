@@ -98,7 +98,7 @@ case $1 in
           FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --ansi --disabled --no-sort --layout=reverse --border --header='↑↓ 스크롤  Esc 뒤로' --bind='enter:abort,q:abort' >/dev/null || :
       done
     }
-    actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue gpg packages log cat)
+    actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue gpg packages log cat mcp)
     menu_rows() {
       awk -F '[|]' -v keys="$*" '
         $8 {desc[$2]=$4}
@@ -114,16 +114,17 @@ case $1 in
         preview='right,48%,wrap,border-left'
         if (( $(tput cols 2>/dev/null || echo 80) < 110 )); then preview='down,50%,wrap,border-top'; fi
         # shellcheck disable=SC2016
-        choice=$(menu_rows packages setup gpg log cat status "${actions[@]:2:15}" |
+        choice=$(menu_rows packages setup mcp gpg log cat status "${actions[@]:2:15}" |
           FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=80% --layout=reverse --border=rounded --pointer=▸ --color=hl:cyan,hl+:yellow,pointer:green --exact --expect=ctrl-e --prompt='jisu › ' \
             --preview='bash "$JISU_MENU_HELP" help {1}' --preview-window="$preview" \
             --bind='ctrl-/:toggle-preview,pgup:preview-page-up,pgdn:preview-page-down' \
             --header='↑↓ 이동  Enter 실행  Ctrl-E 설정  Ctrl-/ 설명  Esc 종료') || break
         if [[ $choice == ctrl-e* ]]; then choice=setup; else choice=${choice#*$'\n'}; fi
         if [[ ${choice%% *} == cat ]]; then markdown_menu
+        elif [[ ${choice%% *} == mcp ]]; then "$root/bin/jisu" mcp setup
         elif [[ ${choice%% *} == backup ]]; then backup_menu
         else "$root/bin/jisu" "${choice%% *}"; fi || echo '작업을 완료하지 못했습니다.'
-        case ${choice%% *} in log|cat|packages|setup|gpg|issue) continue ;; esac
+        case ${choice%% *} in log|cat|packages|setup|gpg|mcp|issue) continue ;; esac
         menu_back
         continue
       fi
@@ -140,6 +141,7 @@ case $1 in
       [[ $n =~ ^[1-9][0-9]?$ ]] || continue
       (( n <= ${#actions[@]} )) || continue
       if [[ ${actions[n-1]} == cat ]]; then markdown_menu
+      elif [[ ${actions[n-1]} == mcp ]]; then "$root/bin/jisu" mcp setup
       elif [[ ${actions[n-1]} == backup ]]; then backup_menu
       else "$root/bin/jisu" "${actions[n-1]}"; fi || echo '작업을 완료하지 못했습니다.'
     done ;;
