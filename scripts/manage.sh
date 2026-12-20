@@ -64,6 +64,7 @@ status() {
 }
 case $1 in
   --tui)
+    export JISU_GPG_TUI=1
     actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue gpg packages)
     while :; do
       dashboard

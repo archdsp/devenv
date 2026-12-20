@@ -1,6 +1,9 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## 0.5.0 키 관리
+## 0.6.0 키 관리
+
+- `jisu gpg --tui`에서 방향키로 인증 키와 로그인된 GitHub 계정을 선택합니다. GPG·SSH 등록을 따로 선택하고 마지막으로 승인합니다. 이미 등록된 키는 건너뜁니다.
+- `jisu gpg list`로 로컬 키와 ID를 조회하고 `jisu gpg edit`으로 새 기본 ID를 추가합니다. 기존 ID는 삭제되지 않습니다.
 
 - `jisu gpg`로 SSH 인증 키를 선택하거나 새 GPG 키와 선택적 회사용 서브키를 만듭니다. SSH 공개키는 `~/.ssh/jisu-지문.pub`에 저장하고 클립보드에 복사합니다.
 - 회사 서브키도 기본 키의 공개 ID를 공유합니다. [계정별 등록 방법과 주의사항](https://archdsp.github.io/devenv/docs/#gpg)을 먼저 확인하세요.

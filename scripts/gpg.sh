@@ -1,6 +1,41 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
+section() {
+  if [[ -t 1 && -z ${NO_COLOR:-} ]]; then printf '\n\033[1;36m◆  %s\033[0m\n' "$1"
+  else printf '\n◆  %s\n' "$1"; fi
+}
+pick() {
+  local title=$1 i=0 line number
+  shift
+  if [[ ${JISU_GPG_TUI:-0} == 1 && -t 0 && -t 1 ]] && command -v fzf >/dev/null; then
+    picked=$(printf '%s\n' "$@" | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=55% --layout=reverse --border --no-sort --prompt="$title › " --header='↑↓ 이동   Enter 선택   Esc 취소') || exit 0
+  else
+    section "$title"
+    for line in "$@"; do i=$((i+1)); printf '  %2d   %s\n' "$i" "$line"; done
+    while read -rp '  번호 › ' number; do
+      [[ -n $number ]] || exit 0
+      if [[ $number =~ ^[1-9][0-9]{0,4}$ ]] && (( number <= $# )); then picked=${!number}; return; fi
+    done
+    exit 0
+  fi
+}
+confirm() {
+  local reply
+  if [[ ${JISU_GPG_TUI:-0} == 1 && -t 0 && -t 1 ]] && command -v fzf >/dev/null; then
+    pick "$1" '아니요' '예'
+    [[ $picked == 예 ]]
+  else
+    read -rp "$1? [y/N] " reply && [[ $reply == [yY] ]]
+  fi
+}
+edit=no
+section 'jisu  /  GPG + SSH'
+case ${1:-} in
+  list) gpg --list-secret-keys --with-subkey-fingerprint; exit ;;
+  edit) edit=yes; shift ;;
+  --tui) export JISU_GPG_TUI=1; shift ;;
+esac
 if [[ -t 0 ]]; then GPG_TTY=$(tty); export GPG_TTY; fi
 
 keys() {
@@ -20,16 +55,24 @@ created() {
 
 select_key() {
   local rows n=0 choice
-  local -a ids parents
+  local -a ids parents labels
   rows=$(keys)
   if [[ -n $rows ]]; then
     while read -r parent id; do
       n=$((n+1))
       ids[n]=$id
       parents[n]=$parent
-      printf '%d) %s  (기본 키 %s)\n' "$n" "$id" "$parent"
+      labels[n]="$n  ${id: -16}  · 기본 ${parent: -16}"
     done <<< "$rows"
-    read -rp 'SSH 인증 키 번호 (새 기본 키: n, 취소: Enter): ' choice
+    gpg --list-secret-keys --with-subkey-fingerprint
+    if [[ ${JISU_GPG_TUI:-0} == 1 ]]; then
+      pick '인증 키' "${labels[@]}" 'n  새 기본 키'
+      choice=${picked%% *}
+    else
+      printf '  %s\n' "${labels[@]}"
+      read -rp 'SSH 인증 키 번호 (새 기본 키: n, 취소: Enter): ' choice
+    fi
+    if [[ $edit == yes && $choice == n ]]; then exit 1; fi
     if [[ $choice != n ]]; then
       [[ -n $choice ]] || exit 0
       [[ $choice =~ ^[1-9][0-9]{0,5}$ ]] && (( choice <= n )) || exit 1
@@ -38,6 +81,7 @@ select_key() {
       return
     fi
   else
+    if [[ $edit == yes ]]; then echo '수정 가능한 인증 키가 없습니다.'; exit 1; fi
     echo '사용 가능한 SSH 인증 키가 없습니다. 기존 키는 그대로 둡니다.'
   fi
   read -rp "이름 [${1:-}]: " name
@@ -55,8 +99,24 @@ select_key() {
 }
 
 select_key "$@"
+if [[ ${edit:-no} == yes ]] || { [[ ${JISU_GPG_TUI:-0} == 1 ]] && confirm '이름·이메일 수정'; }; then
+  gpg --list-keys "$primary"
+  read -rp '새 이름 › ' name
+  read -rp '새 GitHub 이메일 › ' email
+  [[ $name =~ [^[:space:]] && $name != -* && ! $name =~ [[:cntrl:]\<\>] &&
+     $email =~ ^[^[:space:]\<\>@]+@[^[:space:]\<\>@]+$ ]] || exit 1
+  uid="$name <$email>"
+  confirm "$uid 를 기본 ID로 추가 (기존 ID도 공개됨)" || exit 0
+  gpg --quick-add-uid "$primary" "$uid"
+  gpg --quick-set-primary-uid "$primary" "$uid"
+  echo '로컬 기본 ID를 변경했습니다. 이미 등록된 GitHub 키는 변경되지 않습니다.'
+  gpg --list-keys "$primary"
+  exit 0
+fi
+section 'SSH  /  공개키'
 echo '회사 서브키도 기본 키의 공개 ID를 공유합니다. 별도 회사 이메일은 등록하지 않습니다.'
-read -rp '회사 계정용 서브키를 새로 만들까요? (RSA3072 SEA, 2년) [y/N] ' answer
+answer=n
+if confirm '회사 계정용 서브키 새로 만들기 (RSA3072 SEA, 2년)'; then answer=y; fi
 if [[ $answer == [yY] ]]; then
   work=$(created --quick-add-key "$primary" rsa3072 sign,encr,auth 2y)
   echo "회사 서브키: $work"
@@ -85,3 +145,8 @@ copy_key() {
 }
 if copy_key < "$tmp"; then echo 'SSH 공개키를 클립보드에 복사했어요.'
 else echo '클립보드를 사용할 수 없어 파일만 저장했습니다.'; fi
+
+if confirm 'GitHub 계정별 키 조회·등록 열기'; then
+  # shellcheck source=scripts/gpg-github.sh
+  source "$(dirname "$0")/gpg-github.sh" "$primary" "$tmp"
+fi

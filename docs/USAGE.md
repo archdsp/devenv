@@ -4,7 +4,10 @@ permalink: /docs/usage.html
 
 # jisu 사용 안내
 
-## 0.5.0 빠른 관리
+## 0.6.0 빠른 관리
+
+- `jisu gpg list`는 로컬 비밀 키의 지문과 공개 ID만 보여 줍니다. `jisu gpg edit`은 인증 키의 기본 이름과 이메일을 바꾸고 이전 ID를 보존합니다.
+- `jisu gpg --tui`에서 계정과 등록 대상을 확인하세요. 등록 전 취소하면 GitHub에는 아무것도 쓰지 않습니다. 이미 등록된 GPG 키의 ID는 갱신되지 않습니다.
 
 - `jisu setup`에서 GPG 키가 없으면 생성 도우미를 선택하세요. 나중에 `jisu gpg`로 다시 열어 번호로 인증 키를 고르거나 n으로 새로 만듭니다.
 - SSH 공개키만 자동 복사합니다. 회사 계정 등록 전 [기본 키의 공개 ID와 GitHub 로그인 확인](https://archdsp.github.io/devenv/docs/#gpg)이 필요합니다.

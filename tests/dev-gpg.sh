@@ -8,7 +8,7 @@ trap 'gpgconf --kill gpg-agent || :; rm -rf "$tmp"' EXIT
 gpg() { command gpg --batch --pinentry-mode loopback --passphrase '' "$@"; }
 pbcopy() { cat > "$HOME/copied"; }
 export -f gpg pbcopy
-run() { bash "$root/bin/jisu" gpg; }
+run() { bash "$root/bin/jisu" gpg "$@"; }
 printf 'cha suyeon\nuser@example.invalid\ny\ny\ny\n' | run
 keys=$(gpg --with-colons --list-secret-keys)
 awk -F: '
@@ -23,6 +23,37 @@ cmp "$HOME/copied" "$file"
 gpg --export-ssh-key "$sub!" | awk '{print $1,$2}' | cmp - "$file"
 printf '1\nn\n' | run
 ! cmp -s "$HOME/copied" "$file" || exit 1
+run list | grep 'user@example.invalid'
+printf '1\nCorrect Name\nnew@example.invalid\ny\n' | run edit
+run list | grep 'new@example.invalid'
+gh() {
+  case "$1 $2" in
+    'auth status') printf 'personal\nwork\n' ;;
+    'auth token') [[ $6 == work ]] || return 1; echo fake ;;
+    'api --hostname')
+      [[ $GH_TOKEN == fake ]] || return 1
+      shift 3
+      case "$1" in
+        user) echo "${MOCK_LOGIN:-work}" ;;
+        --paginate)
+          if [[ $2 == user/gpg_keys ]]; then cat "$HOME/gpg_ids"; else cat "$HOME/ssh_keys"; fi ;;
+        user/gpg_keys) [[ $3 == 'armored_public_key=-----BEGIN PGP PUBLIC KEY BLOCK-----'* ]] || return 1
+          echo GPG >> "$HOME/posts"
+          command gpg --with-colons --list-keys | awk -F: '$1=="pub" {print $5}' > "$HOME/gpg_ids" ;;
+        user/keys) echo SSH >> "$HOME/posts"; echo "${3#key=} comment" > "$HOME/ssh_keys" ;;
+        *) return 1 ;;
+      esac ;;
+    *) return 1 ;;
+  esac
+}
+export -f gh
+touch "$HOME/gpg_ids" "$HOME/ssh_keys"
+if printf '2\nn\ny\n2\n' | MOCK_LOGIN=personal run; then exit 1; fi
+printf '2\nn\ny\n2\ny\ny\nn\n' | run
+[[ ! -f $HOME/posts ]]
+printf '2\nn\ny\n2\ny\ny\ny\n' | run
+printf '2\nn\ny\n2\ny\ny\ny\n' | run
+[[ $(cat "$HOME/posts") == $'GPG\nSSH' ]]
 echo keep > "$file"
 if printf '2\nn\n' | run; then exit 1; fi
 grep -qx keep "$file"
