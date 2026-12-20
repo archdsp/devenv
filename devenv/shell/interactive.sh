@@ -49,9 +49,27 @@ if command -v atuin >/dev/null 2>&1 && [ -r "$HOME/.config/devenv/atuin/config.t
   export ATUIN_CONFIG_DIR="$HOME/.config/devenv/atuin"
   if [ "$_devenv_shell" = zsh ] || [ "${BASH_VERSINFO[0]:-0}" -ge 4 ]; then
     eval "$(atuin init "$_devenv_shell" --disable-up-arrow --disable-ctrl-r)"
+    _jisu_atuin_history=1
   fi
   alias ah='atuin search -i'
 fi
+# Only replace display requests. Shell history flags and event numbers remain native.
+history() {
+  local count=${1:-50}
+  if [[ $# -gt 1 || ! $count =~ ^[1-9][0-9]*$ ]]; then
+    builtin history "$@"
+    return
+  fi
+  if [[ ${_jisu_atuin_history:-} == 1 && -n ${ATUIN_SESSION:-} ]]; then
+    command atuin search --filter-mode global --limit "$count" --timezone local \
+      --format '{time}  {user}  {command}' && return 0
+  fi
+  if [[ -n ${ZSH_VERSION:-} ]]; then
+    builtin fc -li "-$count" | awk '{$3=$3 "  ? "; print}'
+  else
+    HISTTIMEFORMAT='%Y-%m-%d %H:%M:%S  ?  ' builtin history "$count"
+  fi
+}
 export FZF_DEFAULT_OPTS='--height=45% --layout=reverse --border --info=inline --color=fg:#cdd6f4,bg:#1e1e2e,hl:#f38ba8,fg+:#cdd6f4,bg+:#313244,hl+:#f38ba8'
 if command -v rg >/dev/null 2>&1; then
   export FZF_DEFAULT_COMMAND='rg --files --hidden --glob !.git'

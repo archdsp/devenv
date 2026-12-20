@@ -1,4 +1,18 @@
+---
+permalink: /docs/usage.html
+---
+
 # jisu 사용 안내
+
+## cha suyeon으로 시작하기
+
+1. `jisu setup`에서 개인 Git 이름으로 `cha suyeon`을 입력합니다. 명령어 추천은 마지막 단어인 `suyeon`입니다. Enter로 수락하거나 `-`로 건너뜁니다.
+2. 회사 프로필에 y로 답하면 홈 아래 회사 폴더, 이름, 이메일, GPG 지문을 별도로 받습니다. 회사 키를 비우면 회사 자동 서명은 꺼집니다. 프로필 자체를 건너뛰면 기존 설정을 유지합니다.
+3. 새 셸에서 `suyeon --tui`, `suyeon-status`, `scat README.md`를 실행합니다. 원래 명령도 유지됩니다.
+4. TUI의 디스크·RAM 막대와 도구 20개의 체크 상태를 확인하세요. macOS RAM은 추정값이며 체크는 PATH에서 실행 파일을 찾았다는 뜻입니다.
+5. `history 20`은 최근 명령과 로컬 날짜·시각·셸 사용자를 표시합니다. Atuin이 비활성화된 셸은 사용자 대신 `?`를 표시합니다. 셸 기본 기록은 `builtin history`입니다.
+
+GitHub 인증과 Git 작성자 정보는 별개입니다. 개인·회사 저장소에서 각각 `git config --show-origin --get user.email`로 검증하세요.
 
 [검색 가능한 전체 매뉴얼](https://archdsp.github.io/devenv/docs/) · [초기 설정](https://archdsp.github.io/devenv/docs/#setup) · [백업과 복원](https://archdsp.github.io/devenv/docs/#backup)
 

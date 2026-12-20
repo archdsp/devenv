@@ -7,6 +7,46 @@ confirm() {
   read -rp "$1 [y/N] " reply || return 1
   [[ $reply == [yY] ]]
 }
+meter() {
+  LC_ALL=C awk -v label="$1" -v used="$2" -v total="$3" -v color="$accent" -v end="$reset" '
+    BEGIN {
+      if (total <= 0) {print label ": n/a"; exit}
+      if (used > total) used=total
+      if (used < 0) used=0
+      pct=100*used/total
+      printf "%-8s %s[",label,color
+      for (i=0;i<18;i++) printf "%s", (i<int(pct*18/100+0.5)?"#":"-")
+      printf "]%s %3.0f%%  %.1f / %.1f GiB\n",end,pct,used/1048576,total/1048576
+    }'
+}
+dashboard() {
+  local accent='' reset='' tool mark used total free_kb i=0
+  if [[ -t 1 && -z ${NO_COLOR:-} && ${TERM:-} != dumb ]]; then
+    accent=$'\033[1;36m'; reset=$'\033[0m'
+  fi
+  printf '\n%sJISU%s  /  %s  /  %s\n' "$accent" "$reset" "$os" "$(hostname)"
+  read -r used total < <(LC_ALL=C df -Pk "$HOME" | awk 'END{print $3,$2}') || return 1
+  meter 'Disk' "$used" "$total"
+  if [[ $os == Darwin ]]; then
+    total=$(( $(sysctl -n hw.memsize) / 1024 ))
+    used=$(LC_ALL=C vm_stat | awk '/page size of/{size=$(NF-1)}
+      /^Pages active:|^Pages wired down:|^Pages occupied by compressor:/{pages+=$NF}
+      END {printf "%.0f",pages*size/1024}')
+    meter 'RAM est.' "$used" "$total"
+  else
+    read -r total free_kb < <(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{print t,a}' /proc/meminfo)
+    meter 'RAM' "$((total-free_kb))" "$total"
+  fi
+  printf '\n%sTOOLS%s  [x] 사용 가능   [ ] 찾지 못함\n' "$accent" "$reset"
+  for tool in git gh gpg emacs nvim vim doom tmux bash zsh conda python3 cc c++ make cmake codex claude agent cursor; do
+    mark='[ ]'
+    if command -v "$tool" >/dev/null; then mark="${accent}[x]${reset}"; fi
+    printf '%s %-9s' "$mark" "$tool"
+    i=$((i+1))
+    if (( i % 4 == 0 )); then echo; fi
+  done
+  echo
+}
 status() {
   printf '\nJISU   %s   %s / %s\n' "$(hostname)" "$os" "$(uname -m)"
   uptime
@@ -26,7 +66,7 @@ case $1 in
   --tui)
     actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue)
     while :; do
-      printf '\n\033[1;36mJISU\033[0m  /  %s\n' "$os"
+      dashboard
       for i in "${!actions[@]}"; do
         printf '%2d  %-13s' "$((i+1))" "${actions[i]}"
         if (( (i+1)%3 == 0 )); then echo; fi

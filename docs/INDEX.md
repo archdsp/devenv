@@ -1,11 +1,12 @@
 ---
 layout: manual
+permalink: /docs/
 title: 사용 매뉴얼
 ---
 
 # jisu 사용 매뉴얼
 
-macOS · Ubuntu 24.04 이상 · v0.2.2
+macOS · Ubuntu 24.04 이상 · v0.3.0
 
 처음이라면 설치 → 초기 설정 → 상태 확인 순서로 진행하세요.
 이미 설치했다면 [Touch ID](#touchid), [백업과 복원](#backup), [문제 해결](#trouble)로 바로 이동할 수 있습니다.
@@ -98,7 +99,9 @@ jisu setup
 4. **서명**: 기존 비밀키의 지문만 입력합니다. Enter는 기존 설정 유지입니다. 개인키 내용이나 암호를 입력하는 단계가 아닙니다.
 5. **인증**: login은 브라우저를 통한 GitHub HTTPS 로그인입니다. 기존 인증을 계속 쓸 경우 skip을 선택합니다.
 6. **패키지**: install은 개발 도구를 설치합니다. skip은 선택한 편집기와 셸이 이미 있는 경우에만 사용합니다.
-7. **확인**: 요약을 검토하고 y를 입력하세요. 마지막에 출력되는 백업 경로를 기록한 뒤 새 터미널을 엽니다.
+7. **개인 명령어**: 예시 이름 `cha suyeon`은 `suyeon`을 추천합니다. 마지막 단어를 소문자로 바꾸며, Enter로 수락하거나 원하는 영문 이름을 입력합니다. `-`는 생략합니다.
+8. **회사 Git**: 필요하면 y를 입력해 회사 폴더와 이름, 이메일, 서명 정책을 설정합니다. Enter로 기존 구성을 유지합니다.
+9. **확인**: 요약을 검토하고 y를 입력하세요. 마지막에 출력되는 백업 경로를 기록한 뒤 새 터미널을 엽니다.
 
 선택한 셸에 맞게 `exec zsh -l` 또는 `exec bash -l`을 실행해도 됩니다. 이후 아래 명령으로 확인하세요.
 
@@ -107,6 +110,25 @@ jisu doctor
 git config --show-origin --get user.email
 git config --get core.editor
 ```
+
+### 개인과 회사 Git 분리
+{: #profiles}
+
+예를 들어 개인 계정은 `cha suyeon` / `suyeon@example.invalid`, 회사 이메일은
+`suyeon@work.invalid`, 회사 폴더는 `~/Work`로 입력합니다. 예시 이메일은 실제 주소로 바꾸세요.
+회사 키 지문에서 Enter를 누르면 해당 경로의 커밋과 태그 자동 서명을 끕니다.
+개인 키 입력 단계에서 Enter는 기존 설정 유지입니다.
+
+아래 경로를 실제 Git 저장소 위치로 바꾸고 이메일이 다른지 비교합니다.
+
+```bash
+git -C ~/Personal/project config --show-origin --get user.email
+git -C ~/Work/project config --show-origin --get user.email
+git -C ~/Work/project config --get commit.gpgsign
+```
+
+회사 범위는 Git의 실제 저장소 디렉터리 기준입니다. 저장소 자체 설정이 우선할 수 있습니다.
+설정은 로컬 `~/.config/devenv/git/` 및 `work-root`에 저장됩니다. GitHub 인증과 SSH는 별개입니다.
 
 ## 05. 개발 도구와 AI
 {: #tools}
@@ -129,6 +151,9 @@ jisu --tui
 ```
 
 번호를 입력하고 Enter를 누르면 해당 작업이 실행됩니다. 메뉴로 돌아오면 0을 입력해 종료합니다.
+상단 Disk는 홈이 있는 파일 시스템의 사용량입니다. Linux RAM은 전체에서 사용 가능한 메모리를 뺀 값이고,
+macOS RAM est.는 활성·고정·압축기가 점유한 페이지 합계의 추정치입니다.
+도구 20종의 `[x]`는 현재 명령을 찾았다는 뜻이며 `[ ]`이면 설치 또는 PATH를 확인하세요.
 상태만 보고 싶으면 아래 명령 중 하나를 선택하세요.
 
 - `jisu status` 또는 `jisu-status`: 호스트, 루트 디스크, 메모리, 현재 계정의 프로세스 수와 도구 경로를 표시합니다.
@@ -167,6 +192,22 @@ if test -f /etc/pam.d/sudo_local; then grep -n '^auth' /etc/pam.d/sudo_local; fi
 
 암호 인증은 비상 수단으로 유지됩니다. 인증을 생략하는 설정이 아닙니다.
 
+### 명령 기록: history
+{: #history}
+
+```bash
+history
+history 20
+builtin history
+```
+
+Atuin이 활성화된 Zsh와 Bash 4 이상에서 기본 50개 또는 지정 개수의 최근 검색 결과를 표시합니다.
+예시: `2026-12-20 09:30:00  suyeon  git status`. 날짜는 로컬 시간이며 계정은
+명령 입력 당시의 셸 사용자입니다. Git 작성자나 sudo로 전환한 대상 계정이 아닙니다.
+Atuin이 없는 경우 셸 자체의 시각 정보를 사용하고 실행자는 `?`로 표시합니다.
+셸의 원래 이벤트 번호가 필요하면 `builtin history`를 사용하세요.
+관리 옵션은 셸 내장 명령으로 전달되며 Atuin 저장소는 별개입니다.
+
 ## 08. 디스크와 정리
 {: #clean}
 
@@ -189,14 +230,16 @@ jisu storage "$HOME/Downloads"
 ```bash
 jcat README.md
 jisu cat ~/.gitconfig
-jisu alias suyeon
 suyeon status
+suyeon-status
 scat README.md
 ```
 
 bat 또는 batcat이 파일 종류를 인식합니다. 없으면 일반 텍스트로 표시합니다.
 숨김 파일의 토큰이나 암호는 가려지지 않습니다. 화면을 공유할 때 주의하세요.
-별칭은 `~/.local/bin`에 생성됩니다. 기존 명령과 이름이 겹치면 중단합니다.
+설정에서 생략했다면 먼저 `jisu alias suyeon`을 실행하세요. 별칭은 `~/.local/bin`에 생성됩니다.
+이름은 영문 소문자로 시작하고 소문자, 숫자, 밑줄, 하이픈을 포함해 31자까지 허용합니다.
+기존 명령과 이름이 겹치면 중단합니다. 기존 별칭은 재설치해도 유지됩니다.
 다른 이름으로 바꾸려면 먼저 `jisu alias --remove`를 실행합니다.
 
 ## 10. 백업과 복원

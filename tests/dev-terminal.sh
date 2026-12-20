@@ -4,6 +4,8 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp" TERM=xterm-256color
+export XDG_DATA_HOME="$tmp/data" XDG_CONFIG_HOME="$tmp/.config"
+unset ATUIN_SESSION
 tool="$root/scripts/terminal.sh"
 mkdir -p "$HOME/.config/devenv"
 echo original > "$HOME/.config/devenv/prompt.sh"
@@ -19,6 +21,20 @@ export SSH_AUTH_SOCK="$tmp/forwarded"
 bash --noprofile --norc -ic '. "$HOME/.config/devenv/interactive.sh"; shopt -q histverify && test "$SSH_AUTH_SOCK" = "$HOME/forwarded"'
 zsh -fic '. "$HOME/.config/devenv/interactive.sh"; [[ -o histverify && -o autopushd && $SSH_AUTH_SOCK = "$HOME/forwarded" ]]'
 test -z "$(git -C "$root" ls-files -- .ssh)"
+if command -v atuin >/dev/null; then
+  for shell in bash zsh; do
+    opts=(--norc -ic)
+    if [[ $shell == zsh ]]; then opts=(-fic); fi
+    # shellcheck disable=SC2016
+    "$shell" "${opts[@]}" '
+      source "$HOME/.config/devenv/interactive.sh"
+      [[ -n $ATUIN_SESSION ]] || exit 0
+      h=$(atuin history start -- jisu-example) || exit 1
+      atuin history end --exit 0 "$h" || exit 1
+      history 1 | grep -E "[0-9]{4}-[0-9]{2}-[0-9]{2} .*  $(id -un)  jisu-example"
+    '
+  done
+fi
 (
   apt-cache() { echo 'Candidate: (none)'; }
   sudo() { [[ "$*" == 'apt-get install -y git '* && "$*" == *' tmux '* ]]; }

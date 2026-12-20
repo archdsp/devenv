@@ -26,7 +26,6 @@ case $action in
     name=${1:-}
     dir="$HOME/.local/bin"
     state="$HOME/.config/devenv/aliases"
-    mkdir -p "$dir" "$HOME/.config/devenv"
     if [[ $name == --remove ]]; then
       [[ -f $state ]] || exit 0
       while read -r link; do
@@ -37,26 +36,35 @@ case $action in
       exit
     fi
     [[ $name =~ ^[a-z][a-z0-9_-]{0,30}$ ]] || { echo 'jisu alias NAME | --remove'; exit 2; }
-    if ! command -v jisu >/dev/null || ! command -v jcat >/dev/null; then echo 'Install jisu and jcat on PATH first'; exit 2; fi
-    [[ ! -e $state ]] || { echo 'Run jisu alias --remove first'; exit 2; }
     short="${name:0:1}cat"
-    [[ $short != "$name" && $name != jisu && $name != jcat ]] || exit 2
-    for link in "$name" "$short"; do
+    [[ $short != "$name" && $name != jisu && $name != jcat && $name != jisu-status && $name != devenv ]] || exit 2
+    links=("$name" "$name-status" "$short")
+    if [[ -e $state ]]; then
+      [[ $(head -1 "$state") == "$name" ]] || { echo 'Run jisu alias --remove first'; exit 2; }
+      if grep -Fxq "$name-status" "$state" && [[ -x $dir/$name-status ]]; then exit 0; fi
+      links=("$name-status")
+    fi
+    for link in "${links[@]}"; do
       if [[ $link == jcat && $name != jcat ]]; then continue; fi
       if [[ -e $dir/$link || -L $dir/$link ]] || command -v "$link" >/dev/null; then
         echo "Command already exists: $link" >&2; exit 2
       fi
     done
+    if [[ ${2:-} == --check ]]; then exit 0; fi
+    mkdir -p "$dir" "$HOME/.config/devenv"
+    bindir=$(cd "$(dirname "$0")/../bin" && pwd -P)
     set -C
-    for link in "$name" "$short"; do
+    for link in "${links[@]}"; do
       [[ $link != jcat ]] || continue
       target=jisu
+      if [[ $link == "$name-status" ]]; then target=jisu-status; fi
       if [[ $link == "$short" ]]; then target=jcat; fi
-      printf '#!/bin/sh\n# jisu managed alias\nexec %s "$@"\n' "$target" > "$dir/$link"
+      if ! command -v "$target" >/dev/null; then target="$bindir/$target"; fi
+      printf '#!/bin/bash\n# jisu managed alias\nexec %q "$@"\n' "$target" > "$dir/$link"
       chmod 700 "$dir/$link"
       echo "$link" >> "$state"
     done
-    printf '%s / %s  (PATH: ~/.local/bin)\n' "$name" "$short" ;;
+    printf '%s / %s-status / %s  (PATH: ~/.local/bin)\n' "$name" "$name" "$short" ;;
   issue)
     echo 'Public GitHub issue: archdsp/devenv. Do not include secrets or private addresses.'
     read -rp '제목: ' title

@@ -7,7 +7,10 @@ export HOME="$tmp"
 cli=${1:-bin/devenv}
 test "$("$cli" version)" = "jisu $(cat VERSION)"
 "$cli" status
-printf '0\n' | "$cli" --tui
+printf '0\n' | "$cli" --tui > "$tmp/dashboard"
+grep -Fq '[x] git' "$tmp/dashboard"
+grep -Eq 'Disk .*% .*GiB' "$tmp/dashboard"
+grep -Eq 'RAM .*% .*GiB' "$tmp/dashboard"
 printf 'n\n' | "$cli" dns
 "$cli" doctor
 if "$cli" invalid; then exit 1; fi

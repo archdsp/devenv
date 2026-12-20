@@ -1,6 +1,29 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-[사용 매뉴얼](https://archdsp.github.io/devenv/docs/) · [설치 영상](https://archdsp.github.io/devenv/jisu-demo.mp4) · [문제 해결](https://archdsp.github.io/devenv/docs/#trouble) · [명령 요약](docs/usage.md) · [Wiki](https://github.com/archdsp/devenv/wiki)
+## 0.3.0 개인화
+
+`jisu setup`에서 개인 Git 이름을 **cha suyeon**으로 입력하면 마지막 단어를 소문자로 바꾼
+`suyeon`을 추천합니다. Enter로 수락하거나 다른 이름을 입력하세요. `-`는 생략입니다.
+원래의 `jisu`, `jisu-status`, `jcat`도 계속 사용할 수 있습니다.
+
+```bash
+suyeon --tui
+suyeon-status
+scat README.md
+```
+
+회사 프로필을 선택하면 지정한 홈 하위 디렉터리의 Git 저장소에만 별도의 이름·이메일·서명 정책을 적용합니다.
+입력하지 않으면 기존 회사 설정을 보존합니다. GitHub 로그인이나 SSH 키를 자동으로 바꾸지 않습니다.
+자세한 확인 방법은 [계정 분리 안내](https://archdsp.github.io/devenv/docs/#profiles)를 참고하세요.
+
+`jisu --tui` 상단에서 홈 디스크와 메모리 사용량, 현재 PATH에서 실행 가능한 도구 20종을 확인합니다.
+체크 표시는 설치 선택 버튼이 아니라 현재 상태입니다.
+
+`history`는 최근 50개, `history 20`은 최근 20개를 로컬 날짜·시각과 입력 계정으로 표시합니다.
+Atuin의 사용자 정보가 없는 셸 기록에는 `?`가 표시됩니다. 기존 사용자는 `jisu update` 후
+`jisu apply`를 실행하고 셸을 다시 여세요. 별칭과 회사 프로필은 `jisu setup`에서 선택합니다.
+
+[사용 매뉴얼](https://archdsp.github.io/devenv/docs/) · [설치 영상](https://archdsp.github.io/devenv/jisu-demo.mp4) · [문제 해결](https://archdsp.github.io/devenv/docs/#trouble) · [명령 요약](docs/USAGE.md) · [Wiki](https://github.com/archdsp/devenv/wiki)
 
 `jisu --tui`로 메뉴를 열고 `status`에서 상태를 확인하세요. 신규 설치에는 `jisu setup`,
 기존 환경의 도구 갱신에는 `jisu tools`를 사용합니다. 설치 스크립트는 일반 사용자로 실행합니다.
@@ -51,7 +74,7 @@ jisu setup
 | `jisu storage`, `jisu repo` | 디스크와 Git 저장소 분석 |
 | `jisu clean`, `dns`, `apps`, `security` | 캐시·DNS·앱·보안 제품 관리 |
 | `jisu hostname`, `jisu touchid` | 호스트명과 macOS sudo 인증 |
-| `jcat README.md`, `jisu alias suyeon` | 파일 강조 및 suyeon / scat 명령 생성 |
+| `jcat README.md`, `jisu alias suyeon` | 파일 강조 및 suyeon / suyeon-status / scat 명령 생성 |
 | `jisu issue`, `jisu deps` | 공개 이슈 등록, 선택형 주간 의존성 PR |
 | `jisu backup`, `jisu restore ID` | 관리 대상 설정 백업 및 복원 |
 | `jisu apply`, `jisu check` | 공통 설정 반영 및 비교 |
@@ -63,7 +86,7 @@ jisu setup
 ### 기여하기
 
 이 저장소에서 `git config --local core.hooksPath .githooks`로 문서 검사를 활성화합니다.
-기존 훅이 있으면 먼저 통합하세요. 매 커밋마다 README와 docs 아래 모든 문서를 변경에 맞게
+마크다운 파일명은 확장자 앞까지 대문자입니다(예: `docs/INDEX.md`). 기존 훅이 있으면 먼저 통합하세요. 매 커밋마다 README와 docs 아래 모든 문서를 변경에 맞게
 갱신하고 스테이징한 뒤 `bash scripts/check-docs.sh`를 실행합니다.
 
 ### 릴리스 관리
@@ -95,7 +118,7 @@ GPG 서명은 기존 비밀키의 지문을 입력하고, GitHub는 선택 시 �
 - 확인 후 선택한 셸에만 초기화 코드를 연결합니다. 로그인 셸은 바꾸지 않습니다.
   적용하려면 마지막에 출력된 `exec zsh -l` 또는 `exec bash -l`을 실행합니다.
 - 백업은 `~/.local/share/devenv/`에 저장됩니다. 기존 계정별 Git 설정이 있다면
-  적용 전 확인하세요. 이 도구는 개인용 전역 Git 사용자 정보를 설정합니다.
+  적용 전 확인하세요. 개인 정보는 전역 기본값이며 회사 정보는 Git 저장소 경로에 따라 적용됩니다.
 - `bash scripts/terminal.sh check`와 `git config --show-origin --get user.email`로 확인합니다.
 
 ## 기존 통합 구성
@@ -162,7 +185,7 @@ cp devenv/shell/{prompt.sh,cpu.zsh,starship.toml,interactive.sh} ~/.config/deven
 Ctrl-R로 명령 이력을 검색하고 z로 자주 가는 폴더로 이동합니다.
 macOS zsh는 자동 제안과 구문 강조도 사용합니다.
 
-### 개인과 회사 계정
+### 기존 통합 설치기(setup-dev.sh)의 개인과 회사 계정
 
 최초 설치 시 개인과 회사의 GitHub 로그인명, 이름, 이메일을 각각 입력합니다.
 ~/.config/devenv/git/ 아래 개인별 설정은 재설치 시 보존합니다.
@@ -396,7 +419,7 @@ set_touchid
 - bash: `.config/bash/` 아래 설정, 로그인 환경은 `.bash_profile`
 - 비밀값: 미추적 `~/.config/zsh/secrets`, API 키/토큰은 커밋하지 않음
 - Git: `.gitconfig`, `.gitmessage`, `.git-templates/`
-- Claude: `.claude/CLAUDE.md`, `.claude/commands/commit.md`
+- Claude: `.claude/CLAUDE.md`, `.claude/commands/COMMIT.md`
 - Codex: `.codex/AGENTS.md`; 개인 AI 설정 파일은 변경 전 비밀값을 확인
 
 ### 터미널 설정 관리

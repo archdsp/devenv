@@ -19,16 +19,19 @@ check_touchid
 mkdir -p docs/sub
 git init -q
 echo one > README.md
-echo two > docs/sub/test.md
+echo two > docs/sub/TEST.md
 git add README.md docs
 bash "$root/scripts/check-docs.sh"
 git -c user.name=Test -c user.email=test@example.invalid -c commit.gpgsign=false commit -qm initial
 echo three >> README.md
 git add README.md
 if bash "$root/scripts/check-docs.sh"; then exit 1; fi
-echo four >> docs/sub/test.md
+echo four >> docs/sub/TEST.md
 git add docs
 bash "$root/scripts/check-docs.sh"
+echo lowercase > lowercase.md
+git add lowercase.md
+if bash "$root/scripts/check-docs.sh"; then exit 1; fi
 if jisu alias bash; then exit 1; fi
 jisu alias suyeon
 suyeon version
