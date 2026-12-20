@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+if [[ -f "$root/share/archdsp-devenv/VERSION" ]]; then root="$root/share/archdsp-devenv"; fi
+case ${1:-help} in
+  version|--version|-V) printf 'devenv %s\n' "$(cat "$root/VERSION")" ;;
+  setup) exec bash "$root/scripts/setup.sh" ;;
+  doctor)
+    failed=0
+    for cmd in git bash; do command -v "$cmd" || failed=1; done
+    for cmd in zsh gh gpg direnv atuin delta tmux; do command -v "$cmd" || echo "optional: $cmd"; done
+    if [[ -f $HOME/.config/devenv/interactive.sh ]]; then
+      bash "$root/scripts/terminal.sh" check || failed=1
+    else echo 'Setup pending: devenv setup'; fi
+    exit "$failed" ;;
+  backup|restore|check|apply) exec bash "$root/scripts/terminal.sh" "$@" ;;
+  update|uninstall)
+    if [[ $root == /usr/share/archdsp-devenv ]]; then
+      if [[ $1 == update ]]; then sudo apt-get update; exec sudo apt-get install --only-upgrade archdsp-devenv; fi
+      exec sudo apt-get remove archdsp-devenv
+    elif [[ $root == */Cellar/archdsp-devenv/* ]]; then
+      if [[ $1 == update ]]; then exec brew upgrade archdsp/devenv/archdsp-devenv; fi
+      exec brew uninstall archdsp/devenv/archdsp-devenv
+    else echo 'Source checkout: manage with Git.' >&2; exit 2; fi ;;
+  help|--help|-h) echo 'devenv setup | doctor | backup | restore ID | apply | check | update | uninstall | version' ;;
+  *) echo "Unknown command: $1" >&2; exit 2 ;;
+esac

@@ -1,5 +1,54 @@
 # 개발 환경 | macOS / Ubuntu
 
+## 패키지 설치
+
+### macOS · Homebrew
+
+```bash
+brew tap archdsp/devenv https://github.com/archdsp/devenv.git
+brew install archdsp/devenv/archdsp-devenv
+devenv setup
+```
+
+### Ubuntu 24.04 이상 · APT
+
+`curl`과 `gpg`가 필요합니다. 전용 공개키의 지문을 확인한 뒤 이 저장소에만 사용합니다.
+
+```bash
+(
+  set -eu
+  url=https://github.com/archdsp/devenv/releases/latest/download
+  key=$(mktemp)
+  trap 'rm -f "$key"' EXIT
+  curl -fsSL "$url/devenv.gpg" -o "$key"
+  test "$(gpg --show-keys --with-colons "$key" | awk -F: '$1=="fpr"{print $10}')" = 9180AF15A882E5EE17C45FCEA2793D5BB23BF1AD
+  sudo install -Dm644 "$key" /etc/apt/keyrings/archdsp-devenv.gpg
+  echo "deb [signed-by=/etc/apt/keyrings/archdsp-devenv.gpg] $url ./" | sudo tee /etc/apt/sources.list.d/archdsp-devenv.list
+  sudo apt-get update
+  sudo apt-get install archdsp-devenv
+)
+devenv setup
+```
+
+다른 도구가 이미 `devenv` 명령을 제공한다면 설치 전에 충돌 여부를 확인하세요.
+설치만으로 홈 설정은 변경되지 않습니다. `setup`은 일반 사용자로 실행하세요.
+
+| 명령 | 동작 |
+| --- | --- |
+| `devenv version`, `devenv doctor` | 버전 및 도구 상태 확인 |
+| `devenv setup` | 대화형 개인 설정 |
+| `devenv backup`, `devenv restore ID` | 관리 대상 설정 백업 및 복원 |
+| `devenv apply`, `devenv check` | 패키지의 공통 설정 반영 및 비교 |
+| `devenv update`, `devenv uninstall` | 패키지 업데이트 및 제거. 사용자 설정은 유지 |
+
+### 릴리스 관리
+
+1. `VERSION`을 변경하고 배포할 파일을 커밋한 뒤 Linux에서 `bash scripts/package.sh dist`를 실행합니다.
+2. `Formula/archdsp-devenv.rb`에 새 버전 URL과 `sha256sum dist/*.tar` 결과를 반영합니다.
+3. 검증한 main 커밋에 서명 태그를 만들고 푸시합니다. 예: `git tag -s v0.1.0 -m v0.1.0`, `git push origin v0.1.0`.
+4. Actions가 체크섬과 APT 설치를 확인한 뒤 [GitHub Releases](https://github.com/archdsp/devenv/releases)에 게시합니다.
+   포크에서는 별도 APT 서명 키, `DEVENV_APT_SIGNING_KEY` 비밀값, 공개키 지문과 배포 URL을 설정해야 합니다.
+
 ## 개인용 빠른 설정
 
 `main`은 macOS와 Ubuntu 24.04 이상을 자동 감지합니다. Arch Linux와

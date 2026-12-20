@@ -71,6 +71,14 @@
 !WIP.md
 !scripts/
 !scripts/*.sh
+!bin/
+!bin/devenv
+!VERSION
+!Formula/
+!Formula/archdsp-devenv.rb
+!.github/
+!.github/workflows/
+!.github/workflows/release.yml
 !editors/
 !editors/*.env
 !editors/*.yml

@@ -1,0 +1,60 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate version and build
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+          git merge-base --is-ancestor HEAD origin/main
+          sudo apt-get update
+          sudo apt-get install -y apt-utils zsh vim
+          bash tests/dev-cli.sh
+          bash tests/dev-setup.sh
+          bash scripts/package.sh dist
+          sha=$(sha256sum dist/*.tar | cut -d' ' -f1)
+          grep -F "sha256 \"$sha\"" Formula/archdsp-devenv.rb
+          grep -F "/$GITHUB_REF_NAME/devenv-$(cat VERSION).tar" Formula/archdsp-devenv.rb
+      - name: Sign APT repository
+        env:
+          SIGNING_KEY: ${{ secrets.DEVENV_APT_SIGNING_KEY }}
+        run: |
+          GNUPGHOME="$(mktemp -d)"
+          export GNUPGHOME
+          trap 'rm -rf "$GNUPGHOME"' EXIT
+          printf '%s' "$SIGNING_KEY" | gpg --batch --import
+          unset SIGNING_KEY
+          cd dist
+          gpg --export 9180AF15A882E5EE17C45FCEA2793D5BB23BF1AD > devenv.gpg
+          test -s devenv.gpg
+          apt-ftparchive packages . > Packages
+          gzip -nk Packages
+          apt-ftparchive release . > ../Release
+          gpg --batch --clearsign -o InRelease ../Release
+          sha256sum -- *.deb *.tar devenv.gpg > SHA256SUMS
+          gpg --batch --detach-sign --armor SHA256SUMS
+      - name: Install via signed APT
+        run: |
+          sudo mkdir /opt/devenv-test
+          sudo cp dist/* /opt/devenv-test/
+          echo 'deb [signed-by=/opt/devenv-test/devenv.gpg] file:/opt/devenv-test ./' | sudo tee /etc/apt/sources.list.d/devenv.list
+          sudo apt-get update
+          sudo apt-get install -y archdsp-devenv
+          bash tests/dev-cli.sh /usr/bin/devenv
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes --latest

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+export HOME="$tmp"
+cli=${1:-bin/devenv}
+test "$("$cli" version)" = "devenv $(cat VERSION)"
+"$cli" doctor
+if "$cli" invalid; then exit 1; fi
+"$cli" apply
+"$cli" check
+id=$("$cli" backup)
+echo changed > "$HOME/.config/devenv/prompt.sh"
+if "$cli" check; then exit 1; fi
+"$cli" restore "$id"
+"$cli" check
