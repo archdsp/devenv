@@ -77,6 +77,7 @@ sec "셸 프롬프트"
 if have git && have bash; then check "jisu 별칭·문서 훅·관리 메뉴" bash tests/dev-jisu.sh; fi
 if have bash && have zsh; then
   check "셸 설치·복구 및 SSH 제외" bash tests/dev-terminal.sh
+  if have direnv; then check "direnv 홈 차단과 프로젝트 전환" bash tests/dev-direnv.sh; fi
   if have vim; then check "개인 설정 취소·반복 실행" bash tests/dev-setup.sh; else skp "vim 미설치"; fi
   check "개인/회사 경로, 프로세스, CPU 시간" bash tests/dev-prompt.sh
   if have starship && have git; then

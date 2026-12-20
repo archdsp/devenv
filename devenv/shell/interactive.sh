@@ -21,7 +21,30 @@ if [ -s "$HOME/.config/devenv/editor" ]; then
 fi
 _devenv_shell=bash
 [ -z "${ZSH_VERSION:-}" ] || _devenv_shell=zsh
-if command -v direnv >/dev/null 2>&1; then eval "$(direnv hook "$_devenv_shell")"; fi
+if command -v direnv >/dev/null 2>&1; then
+  eval "$(direnv hook "$_devenv_shell")"
+  if [ -f "$HOME/.envrc" ]; then
+    _jisu_direnv_home=$(cd -P -- "$HOME" && pwd -P)
+    # Preserve direnv's own hook (including unload and exit status handling).
+    _jisu_direnv_errors() {
+      local line
+      while IFS= read -r line || [ -n "$line" ]; do
+        case "$line" in
+          *"direnv: error $HOME/.envrc is blocked."*|*"direnv: error $_jisu_direnv_home/.envrc is blocked."*) continue ;;
+        esac
+        printf '%s\n' "$line" >&2
+      done
+    }
+    _jisu_hook=$(typeset -f _direnv_hook)
+    if [[ $_jisu_hook == _direnv_hook* ]]; then
+      eval "_jisu_direnv_original${_jisu_hook#_direnv_hook}"
+      _direnv_hook() {
+        _jisu_direnv_original 2> >(_jisu_direnv_errors)
+      }
+    fi
+    unset _jisu_hook
+  fi
+fi
 if command -v atuin >/dev/null 2>&1 && [ -r "$HOME/.config/devenv/atuin/config.toml" ]; then
   export ATUIN_CONFIG_DIR="$HOME/.config/devenv/atuin"
   if [ "$_devenv_shell" = zsh ] || [ "${BASH_VERSINFO[0]:-0}" -ge 4 ]; then

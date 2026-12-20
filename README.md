@@ -405,7 +405,8 @@ set_touchid
   SSH 설정과 작업 계정, 실제 경로는 저장소에 추가하지 않는다.
 - Zsh와 Bash 4 이상은 Atuin을 자동 동기화 없이 사용한다. 기존 Ctrl+R은 유지하고
   `ah`로 기록을 검색한다. Bash 3.2는 기본 기록을 사용한다. 신뢰하는 프로젝트에서만
-  `.envrc`를 검토하고 `direnv allow`를 실행한다.
+  `.envrc`를 검토하고 `direnv allow`를 실행한다. 0.2.1부터 `jisu setup`은 홈의
+  미승인 `~/.envrc` 차단 안내만 숨긴다. 기존 사용자는 `jisu apply` 후 새 셸을 연다.
 - Ctrl+X Ctrl+E는 Emacs 편집, tmux 접두 키 다음 E는 현재 경로에서 Emacs 열기다.
 - `bash scripts/terminal.sh apply`는 관리하는 셸·Atuin·Git 공통 설정을 먼저 백업한다.
   `backup`은 백업 ID를 출력하고 `restore 백업ID`는 복구 전에도 백업한다.
