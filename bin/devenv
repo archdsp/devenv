@@ -2,8 +2,14 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 if [[ -f "$root/share/archdsp-devenv/VERSION" ]]; then root="$root/share/archdsp-devenv"; fi
+if [[ ${2:-} == --tui ]]; then set -- --tui; fi
 case ${1:-help} in
-  version|--version|-V) printf 'devenv %s\n' "$(cat "$root/VERSION")" ;;
+  version|--version|-V) printf 'jisu %s\n' "$(cat "$root/VERSION")" ;;
+  --tui|status|monitor|profile|storage|clean|dns|apps|security|hostname|touchid|repo)
+    exec bash "$root/scripts/manage.sh" "$@" ;;
+  tools) exec bash "$root/scripts/tools.sh" ;;
+  deps) shift; exec bash "$root/scripts/deps.sh" "$@" ;;
+  alias|cat|issue) exec bash "$root/scripts/personal.sh" "$@" ;;
   setup) exec bash "$root/scripts/setup.sh" ;;
   doctor)
     failed=0
@@ -11,17 +17,19 @@ case ${1:-help} in
     for cmd in zsh gh gpg direnv atuin delta tmux; do command -v "$cmd" || echo "optional: $cmd"; done
     if [[ -f $HOME/.config/devenv/interactive.sh ]]; then
       bash "$root/scripts/terminal.sh" check || failed=1
-    else echo 'Setup pending: devenv setup'; fi
+    else echo 'Setup pending: jisu setup'; fi
     exit "$failed" ;;
   backup|restore|check|apply) exec bash "$root/scripts/terminal.sh" "$@" ;;
   update|uninstall)
     if [[ $root == /usr/share/archdsp-devenv ]]; then
-      if [[ $1 == update ]]; then sudo apt-get update; exec sudo apt-get install --only-upgrade archdsp-devenv; fi
-      exec sudo apt-get remove archdsp-devenv
-    elif [[ $root == */Cellar/archdsp-devenv/* ]]; then
-      if [[ $1 == update ]]; then exec brew upgrade archdsp/devenv/archdsp-devenv; fi
-      exec brew uninstall archdsp/devenv/archdsp-devenv
+      if [[ $1 == update ]]; then sudo apt-get update; exec sudo apt-get install --only-upgrade jisu; fi
+      exec sudo apt-get remove jisu
+    elif [[ $root == */Cellar/jisu/* ]]; then
+      if [[ $1 == update ]]; then exec brew upgrade archdsp/devenv/jisu; fi
+      exec brew uninstall archdsp/devenv/jisu
     else echo 'Source checkout: manage with Git.' >&2; exit 2; fi ;;
-  help|--help|-h) echo 'devenv setup | doctor | backup | restore ID | apply | check | update | uninstall | version' ;;
+  help|--help|-h) printf '%s\n' 'jisu --tui | setup | tools | status | doctor | monitor | profile | storage [DIR]' \
+    'jisu clean | dns | apps | security | hostname | touchid | repo [DIR]' \
+    'jisu alias NAME | cat FILE... | issue | deps [run|off] | backup | restore ID | apply | check | update | uninstall | version' ;;
   *) echo "Unknown command: $1" >&2; exit 2 ;;
 esac

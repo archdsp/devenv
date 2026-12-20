@@ -4,9 +4,6 @@ on:
     workflows: [Release]
     types: [completed]
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/install.yml']
 permissions:
   contents: read
 jobs:
@@ -26,15 +23,16 @@ jobs:
           sudo install -Dm644 key.gpg /etc/apt/keyrings/archdsp-devenv.gpg
           echo "deb [signed-by=/etc/apt/keyrings/archdsp-devenv.gpg] $url ./" | sudo tee /etc/apt/sources.list.d/archdsp-devenv.list
           sudo apt-get update
-          sudo apt-get install -y archdsp-devenv
+          sudo apt-get install -y jisu
       - name: Install from Homebrew
         if: runner.os == 'macOS'
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
         run: |
           brew tap archdsp/devenv https://github.com/archdsp/devenv.git
-          if brew help trust >/dev/null 2>&1; then brew trust --formula archdsp/devenv/archdsp-devenv; fi
-          brew install archdsp/devenv/archdsp-devenv
+          if brew help trust >/dev/null 2>&1; then brew trust --formula archdsp/devenv/jisu; fi
+          brew install archdsp/devenv/jisu
       - run: |
-          devenv version
-          devenv doctor
+          jisu version
+          jisu doctor
+          jisu-status

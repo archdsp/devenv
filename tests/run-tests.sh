@@ -74,6 +74,7 @@ if have git; then
 else skp "git 미설치"; fi
 
 sec "셸 프롬프트"
+if have git && have bash; then check "jisu 별칭·문서 훅·관리 메뉴" bash tests/dev-jisu.sh; fi
 if have bash && have zsh; then
   check "셸 설치·복구 및 SSH 제외" bash tests/dev-terminal.sh
   if have vim; then check "개인 설정 취소·반복 실행" bash tests/dev-setup.sh; else skp "vim 미설치"; fi

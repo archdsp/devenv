@@ -26,8 +26,8 @@ jobs:
           bash tests/dev-setup.sh
           bash scripts/package.sh dist
           sha=$(sha256sum dist/*.tar | cut -d' ' -f1)
-          grep -F "sha256 \"$sha\"" Formula/archdsp-devenv.rb
-          grep -F "/$GITHUB_REF_NAME/devenv-$(cat VERSION).tar" Formula/archdsp-devenv.rb
+          grep -F "sha256 \"$sha\"" Formula/jisu.rb
+          grep -F "/$GITHUB_REF_NAME/devenv-$(cat VERSION).tar" Formula/jisu.rb
       - name: Sign APT repository
         env:
           SIGNING_KEY: ${{ secrets.DEVENV_APT_SIGNING_KEY }}
@@ -52,8 +52,8 @@ jobs:
           sudo cp dist/* /opt/devenv-test/
           echo 'deb [signed-by=/opt/devenv-test/devenv.gpg] file:/opt/devenv-test ./' | sudo tee /etc/apt/sources.list.d/devenv.list
           sudo apt-get update
-          sudo apt-get install -y archdsp-devenv
-          bash tests/dev-cli.sh /usr/bin/devenv
+          sudo apt-get install -y jisu
+          bash tests/dev-cli.sh /usr/bin/jisu
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

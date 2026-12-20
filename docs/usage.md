@@ -1,0 +1,45 @@
+# jisu 사용 안내
+
+0.2.0 설치 후 `jisu version`과 `jisu-status`로 버전과 명령 연결을 확인하세요.
+
+## 시작
+
+[설치 절차](../README.md)에서 운영체제를 선택한 뒤 일반 사용자로 `jisu setup`을 실행하세요.
+Git 이름과 이메일은 로컬에 저장됩니다. GPG 지문과 GitHub 로그인은 선택 사항입니다.
+시스템 도구 설치를 선택하면 Python, GCC/G++, Clang, Make, CMake, Bash와 Zsh를
+Homebrew 또는 Ubuntu 저장소에서 갱신합니다. 운영체제에 따라 최신 upstream 버전과 다를 수 있습니다.
+macOS의 기본 컴파일러와 셸은 교체하지 않습니다. 기존 conda 환경은 보존하며 새 Anaconda
+설치 프로그램은 공식 아카이브의 SHA256을 확인합니다. 설치 시 라이선스를 검토하세요.
+
+AI 설치는 기본 예(Y)입니다. macOS에서는 ChatGPT·Claude·Cursor 앱과 Codex·Claude Code·Cursor CLI를
+사용합니다. Intel Mac의 ChatGPT는 웹을 사용하세요. Ubuntu 데스크톱에서는 ChatGPT·Claude 웹 바로가기와
+Cursor 앱을 사용합니다. 로그인은 서비스별로 직접 합니다. 서버에서는 GUI를 건너뜁니다.
+
+## 읽기와 관리
+
+- `jisu --tui`는 번호로 선택하며 0으로 종료합니다. `jisu status`와 `jisu-status`는 같습니다.
+- `jcat .bashrc settings.json`은 bat/batcat으로 Markdown, JSON, YAML, TOML, 소스와 설정을 강조합니다.
+  미설치 시 cat으로 표시합니다. 출력에 비밀값이 포함될 수 있습니다.
+- `jisu alias suyeon` 후 `suyeon status`, `scat README.md`를 사용합니다. PATH에 ~/.local/bin이 필요합니다.
+  `jisu alias --remove`로 해제합니다. 기존 명령이나 파일과 충돌하면 중단합니다.
+- `jisu storage ~/Downloads`로 큰 폴더를 찾습니다. `jisu repo .`는 Git 객체 사용량과 병합 브랜치를 보여주고
+  확인 후 객체 정리를 수행합니다. 작업 파일을 지우지 않습니다.
+- `jisu clean`은 패키지·conda 캐시, `jisu dns`는 DNS 캐시를 처리합니다. `apps`는 설치된 패키지를
+  선택해 제거합니다. macOS에서는 Homebrew Cask만 직접 제거합니다.
+- `jisu security`는 TouchEn, CrossEX, KeySharp, AhnLab, VeraPort 등 이름으로 후보를 찾습니다.
+  검색 결과만으로 제품을 확정하지 마세요. 패키지 관리자 밖에서 설치한 제품은 공식 제거기를 사용합니다.
+  전역 백그라운드 항목 초기화나 임의 경로 삭제는 하지 않습니다.
+- `jisu hostname`은 새 이름을 확인한 뒤 적용합니다. `jisu touchid`는 macOS 로컬 sudo용입니다.
+  사용자 정책을 백업하고 암호 인증을 유지합니다. SSH·원격 세션은 Touch ID 대상이 아닙니다.
+
+## 협업
+
+`jisu issue`는 제목과 본문을 확인한 후 공개 저장소에 등록합니다. gh 인증이 필요합니다.
+로그, 회사명, 비밀번호, 내부 주소를 포함하지 마세요.
+
+`jisu deps`는 codex, claude, agent 중 하나를 선택해 macOS launchd 또는 Ubuntu cron에
+월요일 오전 10시 작업을 등록합니다. npm, git, gh, AI CLI 로그인, GPG 서명, 푸시 권한이 필요합니다.
+공개 저장소를 임시로 복제해 편집기 npm 도구 버전을 갱신하고, 변경 검토를 선택한 AI에 요청합니다.
+AI 결과는 공개 초안 PR 본문에 사용됩니다. 외부 사용자는 포크가 생성될 수 있습니다. 자동 병합은 하지 않습니다.
+수동 실행은 `jisu deps run`, 예약 해제는 `jisu deps off`입니다. 백그라운드 인증이 실패하면
+~/.local/share/jisu/weekly.log를 확인하세요. 패키지를 제거하기 전에 예약과 별칭을 해제하세요.

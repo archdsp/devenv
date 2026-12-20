@@ -56,6 +56,12 @@ overrides it.
 
 ## 5. Commit Workflow
 
+In the archdsp/devenv repository, before every commit, review the staged
+changes and update README.md and every document recursively under docs/.
+Include relevant behavior, verification or compatibility notes, not empty
+timestamp edits. Stage the reviewed documentation explicitly and run
+scripts/check-docs.sh. Never bypass this check or stage unrelated edits.
+
 - Before creating any Git commit, follow this order:
   1. Fetch remote state.
   2. Inspect `git status` and staged/unstaged diffs.

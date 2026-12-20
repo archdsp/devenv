@@ -26,7 +26,7 @@ choose() {
   done
   exit 1
 }
-printf '\n=== devenv | %s ===\n' "$os"
+printf '\n=== jisu | %s ===\n' "$os"
 editor=$(choose '편집기' emacs nvim vim doomemacs)
 shell=$(choose '대화형 셸' zsh bash)
 read -rp 'Git 이름: ' author
@@ -38,7 +38,7 @@ if [[ -n $key ]]; then
   gpg --list-secret-keys "$key" >/dev/null
 fi
 auth=$(choose 'GitHub HTTPS 인증' skip login)
-packages=$(choose '시스템 도구 설치' skip install)
+packages=$(choose '시스템 도구 설치 (기본: 개발 도구 + AI 앱 + Anaconda)' install skip)
 printf '\n%s | %s | %s | GitHub: %s | packages: %s\n' "$os" "$editor" "$shell" "$auth" "$packages"
 read -rp '사용자 Git 설정과 선택한 셸에 적용할까요? [y/N] ' confirm
 [[ $confirm == [yY] ]] || { echo '취소했습니다.'; exit 0; }
@@ -49,12 +49,11 @@ case $editor in
   vim) cmd=vim; pkg=vim ;;
 esac
 if [[ $packages == install ]]; then
+  bash "$root/scripts/tools.sh"
+  if [[ -x $HOME/anaconda3/bin/conda ]]; then export PATH="$HOME/anaconda3/bin:$PATH"; fi
   if [[ $os == macos ]]; then
-    brew bundle install --no-upgrade --file="$root/devenv/Brewfile"
     brew install "$pkg"
   else
-    sudo apt-get update
-    bash "$root/scripts/ubuntu-tools.sh"
     sudo apt-get install -y "$pkg"
   fi
   if [[ $editor == doomemacs ]]; then bash "$root/scripts/setup-editors.sh"; fi

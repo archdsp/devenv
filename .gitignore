@@ -73,6 +73,17 @@
 !scripts/*.sh
 !bin/
 !bin/devenv
+!bin/jisu
+!bin/jisu-status
+!bin/jcat
+!.githooks/
+!.githooks/pre-commit
+!docs/
+!docs/**/
+!docs/**/*.md
+!index.html
+!jisu-demo.mp4
+!Formula/jisu.rb
 !VERSION
 !Formula/
 !Formula/archdsp-devenv.rb

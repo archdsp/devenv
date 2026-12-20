@@ -5,7 +5,10 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp"
 cli=${1:-bin/devenv}
-test "$("$cli" version)" = "devenv $(cat VERSION)"
+test "$("$cli" version)" = "jisu $(cat VERSION)"
+"$cli" status
+printf '0\n' | "$cli" --tui
+printf 'n\n' | "$cli" dns
 "$cli" doctor
 if "$cli" invalid; then exit 1; fi
 "$cli" apply

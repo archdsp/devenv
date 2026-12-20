@@ -12,20 +12,25 @@ trap 'rm -rf "$tmp"' EXIT
 base="$tmp/pkg/usr/share/archdsp-devenv"
 mkdir -p "$base" "$tmp/pkg/usr/bin" "$tmp/pkg/DEBIAN"
 chmod 755 "$tmp/pkg"
-git -c tar.umask=0022 archive "${2:-HEAD}" -- VERSION bin/devenv scripts/{setup,setup-editors,terminal,ubuntu-tools}.sh \
+git -c tar.umask=0022 archive "${2:-HEAD}" -- VERSION bin/{jisu,jisu-status,devenv,jcat} scripts/{setup,setup-editors,terminal,ubuntu-tools,manage,tools,deps,personal,setup-touchid}.sh \
   devenv/{Brewfile,ubuntu.list,shell,git/common.gitconfig} editors .emacs .emacs.d |
   tar xf - -C "$base"
-install -m755 "$base/bin/devenv" "$tmp/pkg/usr/bin/devenv"
+install -m755 "$base/bin/"{devenv,jisu,jisu-status,jcat} "$tmp/pkg/usr/bin/"
 tar_cmd=tar
 if command -v gtar >/dev/null; then tar_cmd=gtar; fi
 "$tar_cmd" --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --format=gnu \
   -C "$tmp/pkg/usr/share" -cf "$out/devenv-$version.tar" archdsp-devenv
 cat > "$tmp/pkg/DEBIAN/control" <<EOF
-Package: archdsp-devenv
+Package: jisu
+Replaces: archdsp-devenv (<< 0.2.0)
+Breaks: archdsp-devenv (<< 0.2.0)
 Version: $version
 Architecture: all
 Maintainer: archdsp <archdsp@users.noreply.github.com>
-Depends: bash, git
+Depends: bash, git, bat, procps
 Description: Interactive terminal and editor setup for Ubuntu
 EOF
-dpkg-deb --root-owner-group --build "$tmp/pkg" "$out/archdsp-devenv_${version}_all.deb"
+dpkg-deb --root-owner-group --build "$tmp/pkg" "$out/jisu_${version}_all.deb"
+mkdir -p "$tmp/transition/DEBIAN"
+printf 'Package: archdsp-devenv\nVersion: %s\nArchitecture: all\nDepends: jisu (= %s)\nMaintainer: archdsp <archdsp@users.noreply.github.com>\nDescription: Transitional package for jisu\n' "$version" "$version" > "$tmp/transition/DEBIAN/control"
+dpkg-deb --root-owner-group --build "$tmp/transition" "$out/archdsp-devenv_${version}_all.deb"

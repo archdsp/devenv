@@ -1,4 +1,9 @@
-# 개발 환경 | macOS / Ubuntu
+# jisu | macOS와 Ubuntu 개발 환경 관리
+
+[설치 영상](https://archdsp.github.io/devenv/jisu-demo.mp4) · [사용 안내](docs/usage.md) · [Wiki](https://github.com/archdsp/devenv/wiki)
+
+`jisu --tui`로 메뉴를 열고 `status`에서 상태를 확인하세요. 신규 설치에는 `jisu setup`,
+기존 환경의 도구 갱신에는 `jisu tools`를 사용합니다. 설치 스크립트는 일반 사용자로 실행합니다.
 
 ## 패키지 설치
 
@@ -7,9 +12,9 @@
 ```bash
 brew tap archdsp/devenv https://github.com/archdsp/devenv.git
 # Homebrew에서 신뢰 확인을 요청하면 Formula 내용을 검토한 후 실행합니다.
-brew trust --formula archdsp/devenv/archdsp-devenv
-brew install archdsp/devenv/archdsp-devenv
-devenv setup
+brew trust --formula archdsp/devenv/jisu
+brew install archdsp/devenv/jisu
+jisu setup
 ```
 
 ### Ubuntu 24.04 이상 · APT
@@ -27,9 +32,9 @@ devenv setup
   sudo install -Dm644 "$key" /etc/apt/keyrings/archdsp-devenv.gpg
   echo "deb [signed-by=/etc/apt/keyrings/archdsp-devenv.gpg] $url ./" | sudo tee /etc/apt/sources.list.d/archdsp-devenv.list
   sudo apt-get update
-  sudo apt-get install archdsp-devenv
+  sudo apt-get install jisu
 )
-devenv setup
+jisu setup
 ```
 
 다른 도구가 이미 `devenv` 명령을 제공한다면 설치 전에 충돌 여부를 확인하세요.
@@ -37,17 +42,32 @@ devenv setup
 
 | 명령 | 동작 |
 | --- | --- |
-| `devenv version`, `devenv doctor` | 버전 및 도구 상태 확인 |
-| `devenv setup` | 대화형 개인 설정 |
-| `devenv backup`, `devenv restore ID` | 관리 대상 설정 백업 및 복원 |
-| `devenv apply`, `devenv check` | 패키지의 공통 설정 반영 및 비교 |
-| `devenv update`, `devenv uninstall` | 패키지 업데이트 및 제거. 사용자 설정은 유지 |
+| `jisu version`, `jisu doctor` | 버전 및 도구 상태 확인 |
+| `jisu setup`, `jisu --tui` | 초기 설정, 통합 관리 메뉴 |
+| `jisu-status`, `jisu monitor`, `jisu profile` | 상태, 실시간 모니터, 프로세스 및 I/O |
+| `jisu storage`, `jisu repo` | 디스크와 Git 저장소 분석 |
+| `jisu clean`, `dns`, `apps`, `security` | 캐시·DNS·앱·보안 제품 관리 |
+| `jisu hostname`, `jisu touchid` | 호스트명과 macOS sudo 인증 |
+| `jcat README.md`, `jisu alias suyeon` | 파일 강조 및 suyeon / scat 명령 생성 |
+| `jisu issue`, `jisu deps` | 공개 이슈 등록, 선택형 주간 의존성 PR |
+| `jisu backup`, `jisu restore ID` | 관리 대상 설정 백업 및 복원 |
+| `jisu apply`, `jisu check` | 공통 설정 반영 및 비교 |
+| `jisu update`, `jisu uninstall` | 패키지 업데이트 및 제거. 사용자 설정은 유지 |
+
+기존 Homebrew 사용자는 먼저 `brew uninstall archdsp/devenv/archdsp-devenv` 후
+새 Formula를 설치합니다. 기존 설정은 유지됩니다. Ubuntu는 이전 패키지도 jisu로 연결합니다.
+
+### 기여하기
+
+이 저장소에서 `git config --local core.hooksPath .githooks`로 문서 검사를 활성화합니다.
+기존 훅이 있으면 먼저 통합하세요. 매 커밋마다 README와 docs 아래 모든 문서를 변경에 맞게
+갱신하고 스테이징한 뒤 `bash scripts/check-docs.sh`를 실행합니다.
 
 ### 릴리스 관리
 
 1. `VERSION`을 변경하고 배포할 파일을 커밋한 뒤 Linux에서 `bash scripts/package.sh dist`를 실행합니다.
-2. `Formula/archdsp-devenv.rb`에 새 버전 URL과 `sha256sum dist/*.tar` 결과를 반영합니다.
-3. 검증한 main 커밋에 서명 태그를 만들고 푸시합니다. 예: `git tag -s v0.1.0 -m v0.1.0`, `git push origin v0.1.0`.
+2. `Formula/jisu.rb`에 새 버전 URL과 `sha256sum dist/*.tar` 결과를 반영합니다.
+3. 검증한 main 커밋에 서명 태그를 만들고 푸시합니다. 예: `git tag -s v0.2.0 -m v0.2.0`, `git push origin v0.2.0`.
 4. Actions가 체크섬과 APT 설치를 확인한 뒤 [GitHub Releases](https://github.com/archdsp/devenv/releases)에 게시합니다.
    포크에서는 별도 APT 서명 키, `DEVENV_APT_SIGNING_KEY` 비밀값, 공개키 지문과 배포 URL을 설정해야 합니다.
 

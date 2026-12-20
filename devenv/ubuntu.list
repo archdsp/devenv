@@ -1,4 +1,12 @@
 git
+build-essential
+clang
+cmake
+make
+python3
+bash
+nodejs
+npm
 gh
 gnupg
 pinentry-curses
