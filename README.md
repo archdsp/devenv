@@ -2,7 +2,7 @@
 
 ## v0.9.0 명령 찾기
 
-`jisu update` 후 `jisu version`으로 버전을 확인하세요. 기존 셸에서 Tab 완성이 없다면 Zsh는 `source <(jisu completion zsh)`, Bash는 `source <(jisu completion bash)`를 실행하세요.
+`jisu update` 후 `jisu version`으로 버전을 확인하세요. 기존 셸에서 Tab 완성이 없다면 Zsh는 `source <(jisu completion zsh)`, Bash는 `eval "$(jisu completion bash)"`를 실행하세요.
 
 - `jisu -h`로 기능별 목록을, `jisu gpg github --help`로 사용 예·출력·저장 위치를 확인합니다. 설치 후 `man jisu`로 전체 매뉴얼을 읽습니다.
 - `jisu log`에서 Enter로 커밋 본문을 열고 Esc로 닫습니다. `jisu issue`는 편집기에서 초안을 쓰고 e로 수정, Esc로 취소합니다.

@@ -6,6 +6,8 @@ permalink: /docs/usage.html
 
 ## v0.9.0 빠른 관리
 
+macOS 기본 Bash 3.2에서도 자동완성을 사용할 수 있습니다. 직접 활성화하려면 `eval "$(jisu completion bash)"`로 등록한 뒤 `jisu gpg` 다음에 공백과 Tab을 입력하세요.
+
 `jisu update` 후 `jisu version`의 출력은 `jisu 0.9.0`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
 
 - `jisu --help`, `jisu log -h`, `man jisu`로 사용법을 확인합니다. Zsh와 Bash에서 하위 명령을 Tab으로 탐색합니다.

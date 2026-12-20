@@ -12,7 +12,7 @@ jisu() {
       if [ -n "${ZSH_VERSION:-}" ]; then
         source <(command jisu completion zsh)
       else
-        source <(command jisu completion bash)
+        eval "$(command jisu completion bash)"
       fi
       if [ "${1:-}" != alias ] && command -v starship >/dev/null && [ -r "$HOME/.config/devenv/prompt.sh" ]; then
         . "$HOME/.config/devenv/prompt.sh"
@@ -144,7 +144,7 @@ else
   HISTFILESIZE=100000
   HISTCONTROL=ignoreboth:erasedups
   shopt -s histappend checkwinsize histverify
-  if command -v jisu >/dev/null; then source <(command jisu completion bash 2>/dev/null); fi
+  if command -v jisu >/dev/null; then eval "$(command jisu completion bash 2>/dev/null)"; fi
   if [ "${BASH_VERSINFO[0]}" -ge 4 ]; then shopt -s globstar dirspell; fi
   bind -m emacs-standard '"\C-x\C-e": edit-and-execute-command'
   [ ! -r /usr/share/bash-completion/bash_completion ] || . /usr/share/bash-completion/bash_completion

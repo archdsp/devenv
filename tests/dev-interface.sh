@@ -18,7 +18,7 @@ jisu __complete help gpg github | grep -x -- --tui
 mkdir -p .local/share/devenv/terminal/backup.1234
 touch .local/share/devenv/terminal/backup.1234/complete
 jisu __complete restore | grep -x backup.1234
-bash -c 'source <(jisu completion bash); COMP_WORDS=(jisu gpg github --t); COMP_CWORD=3; _jisu_complete; [[ ${COMPREPLY[0]} == --tui ]]'
+/bin/bash -c 'eval "$(jisu completion bash)"; COMP_WORDS=(jisu gpg github --t); COMP_CWORD=3; _jisu_complete; [[ ${COMPREPLY[0]} == --tui ]]'
 if command -v zsh >/dev/null; then
   zsh -fc 'compdef(){ :; }; compadd(){ print -l -- "$@"; }; source <(jisu completion zsh); words=(jisu gpg github ""); CURRENT=4; _jisu_complete' | grep -x -- --tui
 fi

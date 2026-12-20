@@ -41,5 +41,5 @@
 관리|version||설치 버전 확인 (-V, --version)|version|jisu @VERSION@|설치본 VERSION 읽기
 관리|completion||현재 셸에 맞는 자동완성 코드 출력|completion zsh|#compdef jisu|표준 출력 · 파일 변경 없음
 관리|completion zsh||Zsh에서 compinit 후 자동완성 등록|completion zsh|#compdef jisu|~/.zshrc에서 source <(jisu completion zsh)
-관리|completion bash||Bash에서 자동완성 등록|completion bash|# jisu bash|~/.bashrc에서 source <(jisu completion bash)
+관리|completion bash||Bash에서 자동완성 등록|completion bash|# jisu bash|~/.bashrc에서 eval "$(jisu completion bash)"
 관리|help|[COMMAND ...]|명령 경로별 도움말 보기|help gpg github|jisu gpg github|설치본 scripts/commands.tsv 읽기

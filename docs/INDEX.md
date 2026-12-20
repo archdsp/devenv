@@ -23,7 +23,7 @@ macOS · Ubuntu 24.04 이상 · v0.9.0
 | Git 이력 | `jisu log [DIR]`에서 방향키로 이동, Enter 상세, PgUp/PgDn 본문, Esc 닫기 |
 | Markdown | `jcat README.md` 또는 개인 별칭으로 제목과 표 표시, 파이프는 원문 |
 
-관리 셸이 아니라면 Zsh에서는 compinit 이후 `source <(jisu completion zsh)`, Bash에서는 `source <(jisu completion bash)`를 실행합니다. `restore`는 로컬 백업 ID, `backup --dir`은 폴더를 제안합니다. Git 트리는 로컬 참조 기준이며 원격 이력이 필요하면 먼저 fetch하세요.
+관리 셸이 아니라면 Zsh에서는 compinit 이후 `source <(jisu completion zsh)`, Bash에서는 `eval "$(jisu completion bash)"`를 실행합니다. `restore`는 로컬 백업 ID, `backup --dir`은 폴더를 제안합니다. Git 트리는 로컬 참조 기준이며 원격 이력이 필요하면 먼저 fetch하세요.
 
 ## GPG와 SSH 공개키
 {: #gpg}
