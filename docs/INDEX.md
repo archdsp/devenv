@@ -6,9 +6,9 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
-macOS · Ubuntu 24.04 이상 · v0.10.3
+macOS · Ubuntu 24.04 이상 · v0.11.0
 
-[v0.10.3 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.10.3) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.11.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.11.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 
@@ -59,6 +59,17 @@ Ctrl-R은 분기 전후를 간단한 그림으로 보여줍니다. Ctrl-N은 공
 수정과 체리픽은 작업 폴더가 깨끗해야 합니다. `yes`를 입력하기 전에는 Enter로 취소할 수 있습니다. 충돌하면 `git status`를 확인하고 해결 후 `git cherry-pick --continue` 또는 취소하려면 `git cherry-pick --abort`를 사용합니다. 자동 푸시는 없습니다.
 
 TUI의 cat은 저장소 안의 추적된 Markdown 문서를 표시합니다. 표를 열고 Esc로 목록에 돌아갑니다. 편집기 안에서는 해당 편집기의 저장·종료 키를 사용하세요.
+
+## Rebase와 복구
+{: #rebase}
+
+1. `jgit graph`에서 분기·병합선을 따라 대상 커밋을 선택합니다. 필터를 지워야 모든 선이 연결됩니다. Ctrl-R은 조회만 하며 Ctrl-T는 실행 검토입니다.
+2. Ctrl-T로 예상 그래프를 보고 Enter를 누릅니다. 현재 브랜치와 대상 해시를 확인하고 `rebase`를 입력하면 로컬 백업을 만든 뒤 실행합니다. Esc 또는 빈 입력은 취소입니다. 작업 파일과 인덱스가 깨끗해야 하고 재작성 구간에 병합 커밋이 있으면 차단합니다.
+3. 충돌 시 e로 파일을 골라 편집하고 저장·종료한 뒤 `add`로 해당 파일만 해결 표시합니다. 삭제·이름 변경 등은 별도 터미널에서 직접 해결할 수 있습니다. c로 스테이징 내용을 확인한 뒤 `yes`로 계속하거나 a → `abort`로 작업 중 편집을 버리고 원래 위치로 돌아갑니다.
+4. Enter로 보류한 작업은 같은 저장소의 Ctrl-B에서 다시 엽니다. 직접 Git으로 마무리한 작업은 자동 복원 기록에 반영되지 않습니다.
+5. 완료 직후 Ctrl-U에서 이전 해시를 확인하고 `undo`를 입력하면 현재 위치도 백업한 뒤 복원합니다. 이후 커밋이나 파일 변경이 있으면 차단합니다. 이전 백업은 `git for-each-ref refs/jgit/backups/`로 확인합니다.
+
+백업은 로컬 커밋 참조이며 미추적 파일이나 외부 저장소 백업이 아닙니다. 재작성하면 커밋 ID와 서명이 달라질 수 있습니다. 공유 브랜치에서는 먼저 협의하세요. jgit은 자동 푸시하지 않습니다.
 
 ## GPG와 SSH 공개키
 {: #gpg}

@@ -16,7 +16,7 @@ tree() {
   branch=$(git symbolic-ref -q --short HEAD || :)
   {
     git for-each-ref --format='ref%09%(objectname)%09%(refname)%09%(symref)%09%(*objectname)' refs/heads refs/remotes refs/tags
-    git --no-pager -c log.graphColors=cyan,magenta,yellow,green,blue,red log --all HEAD --graph --date=short --no-show-signature --no-notes --no-decorate --color="$color" \
+    git --no-pager -c log.graphColors=cyan,magenta,yellow,green,blue,red log '--exclude=refs/jgit/*' --all HEAD --graph --date=short --no-show-signature --no-notes --no-decorate --color="$color" \
       --format='%x09%H%x09%h  %ad%x09%s'
   } | LC_ALL=C awk -F '\t' -v compact="$compact" -v head="$head" -v branch="$branch" -v color="$color" '
     function paint(text,c) {return color=="always" ? "\033[" c "m" text "\033[0m" : text}
@@ -55,6 +55,10 @@ tree() {
         if (short!="") label=short " "
       }
       print $2 "\t" prefix $3 "  " label $4
+      next
+    }
+    NF==1 && length($1) {
+      print "edge\t" $1
     }'
 }
 color=never compact=0
@@ -68,13 +72,20 @@ while :; do
   # fzf passes only the hidden object ID. Detail and preview return to the same node.
   # shellcheck disable=SC2016
   if ! result=$(tree | fzf --ansi --layout=reverse --border=rounded --no-sort --delimiter=$'\t' --with-nth=2.. \
-    --prompt='Git › ' --header=$'↑↓ 이동  Enter 상세  Esc 뒤로\nCtrl-E HEAD 수정  Ctrl-P 체리픽  Ctrl-R 전후  Ctrl-N 번호' \
-    --expect=ctrl-e,ctrl-p \
+    --prompt='Git › ' --header=$'↑↓ 이동  Enter 상세  Esc 뒤로\nCtrl-E HEAD 수정  Ctrl-P 체리픽  Ctrl-R 전후  Ctrl-N 번호\nCtrl-T rebase  Ctrl-B 충돌  Ctrl-U 복원' \
+    --expect=ctrl-e,ctrl-p,ctrl-t,ctrl-b,ctrl-u \
     --bind='enter:execute(bash "$JISU_GRAPH_ACTION" detail {1}),ctrl-r:execute(bash "$JISU_GRAPH_ACTION" preview {1}),ctrl-n:execute(bash "$JISU_GRAPH_ACTION" numbers {1})'); then exit 0; fi
   key=${result%%$'\n'*}
   row=${result#*$'\n'}
   oid=${row%%$'\t'*}
-  case $key in ctrl-e) action=amend ;; ctrl-p) action=pick ;; *) continue ;; esac
+  if [[ $oid == edge && $key != ctrl-b && $key != ctrl-u ]]; then continue; fi
+  case $key in
+    ctrl-t|ctrl-b|ctrl-u)
+      case $key in ctrl-t) op=start ;; ctrl-b) op=resume ;; ctrl-u) op=undo ;; esac
+      bash "$(dirname "$self")/rebase.sh" "$op" "$oid" || echo '작업을 완료하지 못했습니다.'
+      read -rp 'Enter · 트리로 돌아가기 ' _ || exit 0
+      continue ;;
+    ctrl-e) action=amend ;; ctrl-p) action=pick ;; *) continue ;; esac
   if ! bash "$viewer" "$action" "$oid"; then
     read -rp 'Enter · 트리로 돌아가기 ' _ || exit 0
   fi

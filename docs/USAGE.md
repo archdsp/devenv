@@ -4,7 +4,9 @@ permalink: /docs/usage.html
 
 # jisu 사용 안내
 
-## v0.10.3 빠른 관리
+## v0.11.0 빠른 관리
+
+`jgit graph`의 연결선은 병합과 분기를 나타냅니다. 대상 커밋에서 Ctrl-T → Enter → `rebase`로 실행합니다. 충돌은 Ctrl-B로 다시 열 수 있고, 완료 후 새 변경이 없다면 Ctrl-U → `undo`로 복원합니다. 로컬 백업은 원격에 업로드되지 않습니다.
 
 `jgit graph`는 HEAD·LOCAL·REMOTE·REMOTE HEAD를 구분합니다. Ctrl-R로 분기 모양을, Ctrl-N으로 전후 번호를 비교하세요. 새 번호의 ′는 실제 해시가 아닌 예상 위치입니다.
 
@@ -16,7 +18,7 @@ permalink: /docs/usage.html
 
 macOS 기본 Bash 3.2에서도 자동완성을 사용할 수 있습니다. 직접 활성화하려면 `eval "$(jisu completion bash)"`로 등록한 뒤 `jisu gpg` 다음에 공백과 Tab을 입력하세요.
 
-`jisu update` 후 `jisu version`의 출력은 `jisu 0.10.3`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
+`jisu update` 후 `jisu version`의 출력은 `jisu 0.11.0`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
 
 - `jisu --help`, `jisu log -h`, `man jisu`로 사용법을 확인합니다. Zsh와 Bash에서 하위 명령을 Tab으로 탐색합니다.
 - `jisu log`는 커밋을 한 줄씩 보여줍니다. Enter로 메시지 상세 창을 열고 Esc로 닫습니다.

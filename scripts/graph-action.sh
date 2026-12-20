@@ -3,6 +3,7 @@ set -euo pipefail
 umask 077
 action=$1
 oid=$2
+[[ $oid != edge ]] || exit 0
 [[ $oid =~ ^[a-f0-9]{40}([a-f0-9]{24})?$ ]] || exit 2
 git cat-file -e "$oid^{commit}"
 tmp=$(mktemp -d)
@@ -12,6 +13,11 @@ head=$(git rev-parse HEAD)
 safe_text() { LC_ALL=C tr -d '\000-\010\013-\037\177'; }
 modal() {
   if [[ ! -t 1 ]]; then cat; return; fi
+  if [[ $action == review ]]; then
+    fzf --ansi --disabled --no-sort --layout=reverse --border=rounded --margin=5%,6% \
+      --header='Rebase · Enter 실행 검토  Esc 취소' --prompt=' ' --no-info >/dev/null
+    return
+  fi
   fzf --ansi --disabled --no-sort --layout=reverse --border=rounded --margin=5%,6% \
     --header="$1 · ↑↓ 본문  Esc 닫기" --prompt=' ' --bind='enter:abort' \
     --no-info >/dev/null || [[ $? == 130 ]]
@@ -28,11 +34,11 @@ if [[ $action == detail ]]; then
     modal "커밋  ${oid:0:10}"
   exit
 fi
-if [[ $action == preview || $action == numbers ]]; then
+if [[ $action == preview || $action == review || $action == numbers ]]; then
   base=$(git merge-base "$head" "$oid") || { echo '공통 조상이 없습니다.'; exit 1; }
   git --no-pager log --reverse --topo-order --no-merges --no-show-signature --no-notes --format='%H%x09%h%x09%s' "$oid..$head" |
     LC_ALL=C tr -d '\000-\010\013-\037\177' > "$tmp/replay"
-  if [[ $action == preview ]]; then
+  if [[ $action != numbers ]]; then
     moved=$(awk 'END {print NR+0}' "$tmp/replay")
     ahead=$(git rev-list --count "$base..$oid")
     cyan='' gold='' reset=''
@@ -68,7 +74,11 @@ if [[ $action == preview || $action == numbers ]]; then
         printf '  ◆ 공통 조상   %s● 대상 %d개%s   %s○ 이동 %d개%s\n' "$cyan" "$ahead" "$reset" "$gold" "$moved" "$reset"
         echo '  ○′ 재작성 예상   ┄ 중간 생략'
       fi
-      printf '\n  예시만 표시 · 실제 rebase는 실행하지 않습니다.\n'
+      if [[ $action == review ]]; then
+        printf '\n  Enter로 진행 · 다음 단계에서 rebase 입력 필요\n'
+      else
+        printf '\n  미리보기 · Esc 후 Ctrl-T로 실행 검토\n'
+      fi
     } | modal 'Rebase 예상'
     exit
   fi

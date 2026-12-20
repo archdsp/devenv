@@ -10,5 +10,5 @@ case ${1:-help} in
   -h|--help|help) ;;
   *) echo 'Usage: jgit graph [DIR]' >&2; exit 2 ;;
 esac
-printf '%s\n' 'Usage: jgit graph [DIR]' '  Enter 상세  Ctrl-E HEAD 메시지  Ctrl-P 체리픽  Ctrl-R 전후  Ctrl-N 번호  Esc 뒤로'
+printf '%s\n' 'Usage: jgit graph [DIR]' '  Enter 상세  Ctrl-E HEAD 메시지  Ctrl-P 체리픽  Ctrl-R 전후  Ctrl-N 번호  Esc 뒤로' '  Ctrl-T rebase  Ctrl-B 충돌 해결/중단  Ctrl-U 복원'
 exec "$(dirname "$0")/jisu" log -h
