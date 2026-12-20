@@ -38,7 +38,11 @@ if [ -n "${ZSH_VERSION:-}" ]; then
     if fzf --zsh >/dev/null 2>&1; then eval "$(fzf --zsh)"; fi
   fi
   if command -v zoxide >/dev/null 2>&1; then eval "$(zoxide init zsh)"; fi
-  if command -v starship >/dev/null 2>&1; then eval "$(starship init zsh)"; fi
+  if command -v starship >/dev/null 2>&1; then
+    eval "$(starship init zsh)"
+    . "$HOME/.config/devenv/cpu.zsh"
+    . "$HOME/.config/devenv/prompt.sh"
+  fi
   for plugin in "$HOME/.local/share/devenv/zsh-autosuggestions/zsh-autosuggestions.zsh" \
                 "$HOME/.local/share/devenv/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"; do
     [ ! -r "$plugin" ] || . "$plugin"
@@ -55,5 +59,8 @@ else
     elif [ -r /usr/share/doc/fzf/examples/key-bindings.bash ]; then . /usr/share/doc/fzf/examples/key-bindings.bash; fi
   fi
   if command -v zoxide >/dev/null 2>&1; then eval "$(zoxide init bash)"; fi
-  if command -v starship >/dev/null 2>&1; then eval "$(starship init bash)"; fi
+  if command -v starship >/dev/null 2>&1; then
+    eval "$(starship init bash)"
+    . "$HOME/.config/devenv/prompt.sh"
+  fi
 fi

@@ -1,38 +1,92 @@
 add_newline = true
 command_timeout = 800
 format = """
-[╭─](bold cyan)$os$username$hostname$directory$git_branch$git_status$python$cmd_duration$time
-[╰─](bold cyan)$status$character"""
-[os]
-disabled = false
-style = "bold blue"
+[╭─ ](bold cyan)${env_var.DEVENV_CONTEXT}$username$hostname$time
+[│  ](cyan)$directory$git_branch$git_status${custom.signature}$python
+[╰─ ](bold cyan)${env_var.DEVENV_OK}$status$cmd_duration${env_var.DEVENV_CPU}${env_var.DEVENV_ACCOUNT}
+$character"""
+
+[env_var.DEVENV_CONTEXT]
+format = '[$env_value](bold cyan) '
+
 [username]
-show_always = false
+show_always = true
+format = '[$user]($style)'
+style_user = "bold blue"
+
 [hostname]
-ssh_only = true
+ssh_only = false
+format = '[@$hostname](bold blue)  '
+
+[time]
+disabled = false
+time_format = "%Y-%m-%d %a %H:%M:%S"
+format = '[$time](white)'
+
+[env_var.DEVENV_ACCOUNT]
+format = '[$env_value](white)'
+
 [directory]
 truncation_length = 4
 truncate_to_repo = false
 style = "bold cyan"
+
 [git_branch]
 symbol = " "
+format = '[$symbol$branch]($style) '
 style = "bold purple"
+
 [git_status]
 format = '([$all_status$ahead_behind]($style) )'
 style = "bold yellow"
+
+# Inspect only the commit headers. Never launch a repo-configured verifier here.
+[custom.signature]
+require_repo = true
+when = true
+shell = ["sh"]
+command = '''
+if [ "$(git rev-parse --show-toplevel 2>/dev/null)" = "$HOME" ] && [ "$(pwd -P)" != "$HOME" ]; then
+  printf 'repo:~ '
+fi
+GIT_NO_LAZY_FETCH=1 git cat-file commit HEAD 2>/dev/null | awk '
+  NR == 1 { sig = "unsigned" }
+  /^$/ { exit }
+  /^gpgsig(-sha256)? / {
+    sig = "signed"
+    if ($0 ~ /BEGIN PGP SIGNATURE/) sig = "GPG"
+    if ($0 ~ /BEGIN SSH SIGNATURE/) sig = "SSH"
+    if ($0 ~ /BEGIN SIGNED MESSAGE/) sig = "X.509"
+  }
+  END { if (sig) printf "HEAD:%s ", sig }'
+case "$(git config --bool --get commit.gpgsign 2>/dev/null)" in
+  true) printf 'sign:on' ;;
+  *)    printf 'sign:off' ;;
+esac
+'''
+format = '[$output](yellow) '
+
 [python]
 format = '[${symbol}${pyenv_prefix}(${version} )($virtualenv )]($style)'
 symbol = " "
+
 [cmd_duration]
-min_time = 1500
-format = '[took $duration]($style) '
-[time]
-disabled = false
-time_format = "%H:%M:%S"
-format = '[ $time](dimmed white)'
+min_time = 0
+show_milliseconds = true
+format = '[real $duration](bold yellow) '
+
+[env_var.DEVENV_CPU]
+format = '[CPU ${env_value}s](cyan) [│](dimmed cyan) '
+
+[env_var.DEVENV_OK]
+format = '[✓ exit:$env_value](bold green) '
+
 [status]
 disabled = false
-format = '[exit:$status ](bold red)'
+symbol = '✗'
+style = 'bold red'
+format = '[$symbol exit:$status]($style) '
+
 [character]
 success_symbol = '[❯](bold green)'
 error_symbol = '[❯](bold red)'

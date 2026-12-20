@@ -33,7 +33,32 @@ D2KodingLigature Nerd Font Mono 14pt, 스크롤 10,000줄, Shift+Enter를 설정
 기존 JSON은 같은 폴더에 before-devenv 백업을 만들며 JSONC 주석은 재작성 시 사라집니다.
 백업에도 키가 포함될 수 있으므로 공유하지 마세요.
 
-Starship은 경로, Git 변경, Python, 실행 시간과 종료 상태를 보여 줍니다.
+Starship은 날짜·요일·시각, 계정과 호스트, 경로, Git 변경, Python 환경을 표시합니다.
+실제 경로가 `~/Workspaces/Work`이거나 그 하위이면 🏢 회사, 그 외에는 🏠 개인입니다.
+
+```text
+╭─ 🏠 개인 user@mac  2026-12-20 Sun 15:30:00
+│  ~/project  main HEAD:GPG sign:on
+╰─ ✓ exit:0 real 125ms CPU 0.04s │ proc 240/8000  CPU 113.2%  RSS 8.3GiB
+❯
+```
+
+- `exit`는 직전 명령줄의 셸 종료 코드, `real`은 경과 시간입니다. 파이프라인은 한 번에 표시합니다.
+- macOS zsh의 `CPU`는 셸과 종료한 자식 프로세스의 사용자·시스템 CPU 시간 증가분입니다.
+  0.01초 단위 근삿값이며 백그라운드 작업이 동시에 끝나면 포함될 수 있습니다.
+- `proc`은 현재 OS 계정의 프로세스 수와 이 셸의 사용자별 소프트 한도(`ulimit -Su`)입니다.
+  `CPU %`는 해당 계정 프로세스의 `ps` CPU 사용률 합계로, 여러 코어를 쓰면 100%를 넘을 수 있습니다.
+  `RSS`는 같은 프로세스들의 상주 메모리 합계로, 공유 메모리는 중복 집계될 수 있습니다.
+- `HEAD:GPG`는 현재 커밋에 OpenPGP 서명이 있음을 나타냅니다. 서명이 없으면 `HEAD:unsigned`입니다.
+  서명 검증은 `git verify-commit HEAD`로 실행합니다. `sign:on/off`는 현재 저장소의 `commit.gpgsign` 설정입니다.
+  홈 저장소를 상속한 하위 디렉터리에는 `repo:~`가 표시됩니다.
+
+셸 설정만 갱신할 때는 저장소 루트에서 아래 명령을 실행하고 새 터미널을 여세요.
+
+```sh
+cp devenv/shell/{prompt.sh,cpu.zsh,starship.toml,interactive.sh} ~/.config/devenv/
+```
+
 Ctrl-R로 명령 이력을 검색하고 z로 자주 가는 폴더로 이동합니다.
 macOS zsh는 자동 제안과 구문 강조도 사용합니다.
 

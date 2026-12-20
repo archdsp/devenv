@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+HOME=$(cd "$tmp" && pwd -P)
+export HOME
+export TERM=xterm-256color STARSHIP_CONFIG="$root/devenv/shell/starship.toml"
+unset STARSHIP_SHELL STARSHIP_START_TIME STARSHIP_DURATION STARSHIP_CMD_STATUS
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+cd "$HOME"
+
+if [ "${1:-}" = render ]; then
+  export DEVENV_OK=0 DEVENV_CPU=0.03
+  output=$(starship prompt -s 0 -d 0)
+  [[ $output == *exit:0*'real 0ms'*'CPU 0.03s'* && $output != *sign:* ]]
+  unset DEVENV_OK
+  git init --quiet
+  git config commit.gpgsign false
+  output=$(starship prompt -s 7 -d 25)
+  [[ $output == *sign:off*exit:7*'real 25ms'* && $output != *HEAD:* ]]
+  # Use existing objects and a temporary index. Leave the source repo untouched.
+  if source_git=$(git -C "$root" rev-parse --absolute-git-dir 2>/dev/null); then
+    output=$(GIT_DIR="$source_git" GIT_INDEX_FILE="$tmp/index" GIT_WORK_TREE="$tmp" \
+      GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=commit.gpgsign GIT_CONFIG_VALUE_0=true \
+      starship prompt -s 0 -d 0)
+    [[ $output == *HEAD:*sign:on* ]]
+  fi
+  exit 0
+fi
+
+mkdir -p Workspaces/Work/project Workspaces/Work-other
+ln -s Workspaces/Work/project link
+# shellcheck source=../devenv/shell/prompt.sh
+source "$root/devenv/shell/prompt.sh"
+for dir in Workspaces/Work Workspaces/Work/project link; do
+  cd "$HOME/$dir"
+  _devenv_prompt_context
+  [[ $DEVENV_CONTEXT == '🏢 회사' ]]
+done
+cd "$HOME/Workspaces/Work-other"
+_devenv_prompt_context
+[[ $DEVENV_CONTEXT == '🏠 개인' ]]
+[[ $DEVENV_ACCOUNT == "proc "*/"$(ulimit -Su)  CPU "*"%  RSS "*GiB ]]
+
+zsh -efc '
+  autoload -Uz add-zsh-hook
+  source "$1/devenv/shell/cpu.zsh"
+  source "$1/devenv/shell/prompt.sh"
+  _devenv_cpu_start
+  awk "BEGIN {for (i=0;i<3000000;i++) j++}"
+  STARSHIP_DURATION=100 STARSHIP_CMD_STATUS=0
+  _devenv_cpu_finish
+  _devenv_prompt_context
+  [[ $DEVENV_OK == 0 && $DEVENV_CONTEXT == "🏠 개인" ]]
+  (( DEVENV_CPU > 0 ))
+  unset STARSHIP_DURATION STARSHIP_CMD_STATUS
+  _devenv_cpu_finish
+  _devenv_prompt_context
+  [[ -z ${DEVENV_CPU-} && -z ${DEVENV_OK-} ]]
+' zsh "$root"

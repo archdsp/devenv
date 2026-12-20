@@ -91,8 +91,7 @@ if [ "$PLATFORM" = macos ]; then
     git -C "$dest" checkout --detach "$rev"
   done < "$ROOT/devenv/shell/plugins.lock"
 fi
-cp "$ROOT/devenv/shell/interactive.sh" "$HOME/.config/devenv/interactive.sh"
-cp "$ROOT/devenv/shell/starship.toml" "$HOME/.config/devenv/starship.toml"
+cp "$ROOT"/devenv/shell/{prompt.sh,cpu.zsh,starship.toml,interactive.sh} "$HOME/.config/devenv/"
 # Append a small portable hook; keep existing conda and personal settings.
 if [ "$PLATFORM" = macos ]; then RC="$HOME/.zshrc"; else RC="$HOME/.bashrc"; fi
 HOOK='[ ! -r "$HOME/.config/devenv/interactive.sh" ] || . "$HOME/.config/devenv/interactive.sh"'

@@ -85,6 +85,7 @@
 !devenv/*.env
 !devenv/*/
 !devenv/shell/*.sh
+!devenv/shell/*.zsh
 !devenv/shell/*.toml
 !devenv/shell/*.lock
 !devenv/git/*.gitconfig

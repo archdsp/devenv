@@ -40,15 +40,17 @@ check() {
 }
 
 BASH_FILES=".bash_profile .bash_logout .profile \
+devenv/shell/interactive.sh devenv/shell/prompt.sh scripts/setup-dev.sh tests/dev-prompt.sh \
 .config/bash/.bashrc .config/bash/bash_aliases \
 .config/bash/bash_functions .config/bash/bash_variables .config/bash/config"
 
 ZSH_FILES=".zshrc .config/zsh/aliases .config/zsh/config \
+devenv/shell/interactive.sh devenv/shell/prompt.sh devenv/shell/cpu.zsh \
 .config/zsh/functions .config/zsh/variables"
 
 FISH_FILES=".config/fish/config.fish"
 JSON_FILES=".claude/settings.json"
-TOML_FILES=".codex/config.toml"
+TOML_FILES=".codex/config.toml devenv/shell/starship.toml"
 ELISP_FILES=".emacs .emacs.d/init.el .emacs.d/cursor-like.el"
 
 sec "셸 문법: bash"
@@ -70,6 +72,14 @@ sec "git 설정 파싱"
 if have git; then
   [ -f .gitconfig ] && check ".gitconfig 파싱" git config -f .gitconfig --list
 else skp "git 미설치"; fi
+
+sec "셸 프롬프트"
+if have bash && have zsh; then
+  check "개인/회사 경로, 프로세스, CPU 시간" bash tests/dev-prompt.sh
+  if have starship && have git; then
+    check "Starship 실행 결과와 서명 표시" bash tests/dev-prompt.sh render
+  else skp "Starship 또는 git 미설치"; fi
+else skp "bash 또는 zsh 미설치"; fi
 
 sec "JSON 유효성"
 if have python3; then
