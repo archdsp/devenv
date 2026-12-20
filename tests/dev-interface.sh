@@ -14,6 +14,10 @@ while IFS='|' read -r _ path _; do
 done < "$root/scripts/commands.tsv"
 [[ ! -e .config && ! -e .local ]]
 jisu help gpg github | grep '출력 예'
+printf '?1\n0\n' | jisu --tui > menu
+grep -F 'Usage     jisu status' menu
+awk -F '[|]' '$8 {n++} END {exit n!=20}' "$root/scripts/commands.tsv"
+grep -F 'security   보안 프로그램' menu
 jisu __complete help gpg github | grep -x -- --tui
 mkdir -p .local/share/devenv/terminal/backup.1234
 touch .local/share/devenv/terminal/backup.1234/complete

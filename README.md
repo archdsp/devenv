@@ -1,6 +1,8 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## v0.9.0 명령 찾기
+## v0.9.1 명령 찾기
+
+`jisu --tui`의 20개 메뉴는 선택만 해도 실행 예, 변경 범위, 저장 위치를 보여줍니다. Ctrl-/로 설명을 접고 PgUp·PgDn으로 읽습니다. 번호 메뉴에서는 `?1`로 첫 항목을 실행하지 않고 확인합니다.
 
 `jisu update` 후 `jisu version`으로 버전을 확인하세요. 기존 셸에서 Tab 완성이 없다면 Zsh는 `source <(jisu completion zsh)`, Bash는 `eval "$(jisu completion bash)"`를 실행하세요.
 

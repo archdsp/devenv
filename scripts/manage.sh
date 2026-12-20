@@ -75,11 +75,26 @@ case $1 in
     }
     export JISU_GPG_TUI=1
     actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue gpg packages log)
+    menu_rows() {
+      awk -F '[|]' -v keys="$*" '
+        $8 {desc[$2]=$4}
+        END {
+          n=split(keys,items," ")
+          for (i=1;i<=n;i++) printf "%-10s %s\n",items[i],desc[items[i]]
+        }' "$root/scripts/commands.tsv"
+    }
+    export JISU_MENU_HELP="$root/scripts/help.sh"
     while :; do
       dashboard
       if [[ -t 0 && -t 1 ]] && command -v fzf >/dev/null; then
-        choice=$(printf '%s\n' 'packages   프로그램 선택 설치·삭제' 'setup      개인 설정 변경' 'gpg        GitHub 키 · 등록 / 교체 / 삭제' 'log        Git 커밋 트리' 'status     시스템 상태' "${actions[@]:2:15}" |
-          FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=55% --layout=reverse --border=rounded --pointer=▸ --color=hl:cyan,hl+:yellow,pointer:green --no-sort --expect=ctrl-e --prompt='jisu › ' --header='↑↓ 이동  Enter 실행  Ctrl-E 설정 수정  Esc 종료') || break
+        preview='right,48%,wrap,border-left'
+        if (( $(tput cols 2>/dev/null || echo 80) < 110 )); then preview='down,50%,wrap,border-top'; fi
+        # shellcheck disable=SC2016
+        choice=$(menu_rows packages setup gpg log status "${actions[@]:2:15}" |
+          FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=80% --layout=reverse --border=rounded --pointer=▸ --color=hl:cyan,hl+:yellow,pointer:green --no-sort --expect=ctrl-e --prompt='jisu › ' \
+            --preview='bash "$JISU_MENU_HELP" help {1}' --preview-window="$preview" \
+            --bind='ctrl-/:toggle-preview,pgup:preview-page-up,pgdn:preview-page-down' \
+            --header='↑↓ 이동  Enter 실행  Ctrl-E 설정  Ctrl-/ 설명  Esc 종료') || break
         if [[ $choice == ctrl-e* ]]; then choice=setup; else choice=${choice#*$'\n'}; fi
         if [[ ${choice%% *} == backup ]]; then backup_menu
         else "$root/bin/jisu" "${choice%% *}"; fi || echo '작업을 완료하지 못했습니다.'
@@ -87,12 +102,15 @@ case $1 in
         read -rp 'Enter: 메뉴로 돌아가기 ' _ || break
         continue
       fi
-      for i in "${!actions[@]}"; do
-        printf '%2d  %-13s' "$((i+1))" "${actions[i]}"
-        if (( (i+1)%3 == 0 )); then echo; fi
-      done
+      menu_rows "${actions[@]}" | awk '{printf "%2d  %s\n",NR,$0}'
+      echo '  ?번호 상세 설명 · 번호 실행 · 0 종료'
       printf '\n 0  종료\n'
       read -rp '선택 > ' n || break
+      if [[ $n =~ ^\?([1-9][0-9]?)$ ]]; then
+        i=${BASH_REMATCH[1]}
+        if (( i <= ${#actions[@]} )); then bash "$JISU_MENU_HELP" help "${actions[i-1]}"; fi
+        continue
+      fi
       [[ $n != 0 ]] || break
       [[ $n =~ ^[1-9][0-9]?$ ]] || continue
       (( n <= ${#actions[@]} )) || continue

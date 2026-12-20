@@ -25,6 +25,7 @@ if [[ -t 1 && -z ${NO_COLOR:-} && ${TERM:-} != dumb ]]; then color=1; fi
 JISU_PATH="$path" awk -F '[|]' -v mode="$mode" -v color="$color" -v version="$(cat ../VERSION)" '
 function heading(t) {printf "\n%s%s%s\n", start,t,endc}
 function details() {
+  if ($8) printf "  %s\n\n",$8
   printf "  %s\n\n  Usage     jisu %s %s\n  실행 예   jisu %s\n  출력 예   %s\n  경로      %s\n",$4,$2,$3,$5,$6,$7
 }
 BEGIN {
@@ -48,6 +49,7 @@ BEGIN {
   name=$2
   sub(/^.* /,"",name)
   if (mode=="man") {
+    if ($8) $4=$4 "\n.PP\n" $8
     print ".SH \"jisu " $2 " " $3 "\"\n" $4 "\n.PP\n실행: jisu " $5 "\n.br\n출력: " $6 "\n.br\n경로: " $7
   } else if (mode=="complete") {
     if (parent==p) print name

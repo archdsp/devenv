@@ -6,12 +6,14 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
-macOS · Ubuntu 24.04 이상 · v0.9.0
+macOS · Ubuntu 24.04 이상 · v0.9.1
 
-[v0.9.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.9.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.9.1 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.9.1) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## 명령 찾기와 메뉴
 {: #interface}
+
+20개 메뉴에서 커서를 옮기면 해당 작업의 사용 상황, 접근 권한과 변경 내용, 실행·출력 예시, 참조 경로가 표시됩니다. 110열 이상에서는 오른쪽, 좁은 화면에서는 아래쪽에 표시됩니다. PgUp·PgDn으로 설명을 읽고 Ctrl-/로 접거나 펼칩니다. Enter를 눌러야 실행됩니다. 번호 메뉴는 `?1`처럼 물음표 다음에 번호를 입력하면 설명만 표시합니다.
 
 | 상황 | 명령 또는 키 |
 | --- | --- |

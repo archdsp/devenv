@@ -4,11 +4,13 @@ permalink: /docs/usage.html
 
 # jisu 사용 안내
 
-## v0.9.0 빠른 관리
+## v0.9.1 빠른 관리
+
+`jisu --tui`에서 메뉴를 이동하며 상세 설명을 확인하세요. Ctrl-/는 설명 표시 전환, PgUp·PgDn은 본문 이동입니다. 번호 메뉴는 `?번호`로 상세 설명을 확인하고 번호만 입력하면 실행합니다.
 
 macOS 기본 Bash 3.2에서도 자동완성을 사용할 수 있습니다. 직접 활성화하려면 `eval "$(jisu completion bash)"`로 등록한 뒤 `jisu gpg` 다음에 공백과 Tab을 입력하세요.
 
-`jisu update` 후 `jisu version`의 출력은 `jisu 0.9.0`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
+`jisu update` 후 `jisu version`의 출력은 `jisu 0.9.1`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
 
 - `jisu --help`, `jisu log -h`, `man jisu`로 사용법을 확인합니다. Zsh와 Bash에서 하위 명령을 Tab으로 탐색합니다.
 - `jisu log`는 커밋을 한 줄씩 보여줍니다. Enter로 메시지 상세 창을 열고 Esc로 닫습니다.
