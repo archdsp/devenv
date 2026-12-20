@@ -1,6 +1,10 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## v0.13.0 MCP 계정 로그인
+## v0.13.1 터미널 꼬부기
+
+첫 실행, 설치·설정, 업데이트에 서로 다른 표정이 표시됩니다. `JISU_ART=0`으로 끄거나 `NO_COLOR=1`로 흑백을 사용하세요. [사용 안내](docs/USAGE.md) · [터미널 설정](https://archdsp.github.io/devenv/docs/#art)
+
+## MCP 계정 로그인
 
 `jisu mcp login NAME cursor`로 등록과 인증을 시작합니다. `claude`는 Claude Code, `chatgpt`는 웹에서 직접 승인합니다. 비밀번호나 토큰은 jisu에 저장하지 않습니다.
 

@@ -9,7 +9,9 @@ permalink: /docs/usage.html
 Doom: LSP 후보와 별도로 `C-c a t`로 버퍼별 gptel 자동 전송을 승인하고 `C-c a y/n`으로 제안을 수락/취소합니다.
 Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다. GNOME 한영 키 설정은 전체 설치에서 선택하며 기존 설정은 `~/.local/share/devenv/keyboard.*`에 보관합니다.
 
-## v0.13.0 빠른 관리
+## v0.13.1 빠른 관리
+
+`JISU_ART=0 jisu -h`로 그림 없이 전체 Usage를, `jisu mcp login -h`로 `Usage  jisu mcp login NAME APP`을 확인합니다. `NO_COLOR=1`은 꼬부기를 흑백으로 표시합니다.
 
 `jisu mcp login NAME APP`에서 APP은 `cursor`, `claude`, `chatgpt` 중 하나입니다. 로그인 승인과 로그아웃은 해당 앱에서 관리합니다.
 
@@ -27,7 +29,7 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 
 macOS 기본 Bash 3.2에서도 자동완성을 사용할 수 있습니다. 직접 활성화하려면 `eval "$(jisu completion bash)"`로 등록한 뒤 `jisu gpg` 다음에 공백과 Tab을 입력하세요.
 
-`jisu update` 후 `jisu version`의 출력은 `jisu 0.13.0`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
+`jisu update` 후 `jisu version`의 출력은 `jisu 0.13.1`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
 
 - `jisu --help`, `jisu log -h`, `man jisu`로 사용법을 확인합니다. Zsh와 Bash에서 하위 명령을 Tab으로 탐색합니다.
 - `jisu log`는 커밋을 한 줄씩 보여줍니다. Enter로 메시지 상세 창을 열고 Esc로 닫습니다.

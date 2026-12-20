@@ -6,6 +6,12 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
+<a id="art"></a>
+
+### 터미널 꼬부기
+
+30열 이상 대화형 터미널에서는 첫 실행에 기본 표정, `jisu setup`에 웃음, `jisu update`에 윙크를 표시합니다. Homebrew 설치 안내는 흑백입니다. 최초 실행 기록은 `~/.local/state/jisu/welcomed`에 남으며 XDG_STATE_HOME을 따릅니다. 파이프·자동완성·CI에서는 명령 결과에 그림을 넣지 않습니다.
+
 <a id="completion"></a>
 ### Doom 자동완성과 Ubuntu 키보드
 
@@ -46,9 +52,9 @@ ChatGPT는 웹 설정에서 앱을 만들거나 기존 연결을 선택한 뒤 �
 - Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
 - ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
 
-macOS · Ubuntu 24.04 이상 · v0.13.0
+macOS · Ubuntu 24.04 이상 · v0.13.1
 
-[v0.13.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.13.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.13.1 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.13.1) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 

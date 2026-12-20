@@ -6,6 +6,20 @@ case ${1:-help} in
   __complete) shift; exec bash "$root/scripts/help.sh" complete "$@" ;;
 esac
 path_args=()
+if [[ -t 1 && -t 2 && -z ${CI:-} && ${TERM:-} != dumb && ${JISU_ART:-1} != 0 &&
+      $(stty size 2>/dev/null | awk '{print $2}' || echo 80) -ge 30 ]]; then
+  art_state="${XDG_STATE_HOME:-$HOME/.local/state}/jisu"
+  case ${1:-help} in
+    completion|refresh|uninstall) ;;
+    setup|update)
+      bash "$root/scripts/squirtle.sh" "$1" >&2 || :
+      mkdir -p "$art_state/welcomed" 2>/dev/null || : ;;
+    *)
+      if [[ ! -d $art_state/welcomed ]] && mkdir -p "$art_state" 2>/dev/null && mkdir "$art_state/welcomed" 2>/dev/null; then
+        bash "$root/scripts/squirtle.sh" welcome >&2 || :
+      fi ;;
+  esac
+fi
 for arg in "$@"; do
   case $arg in
     -h|--help) exec bash "$root/scripts/help.sh" help ${path_args[@]+"${path_args[@]}"} ;;

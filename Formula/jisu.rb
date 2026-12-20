@@ -1,8 +1,8 @@
 class Jisu < Formula
   desc "Terminal setup, diagnostics and maintenance for developers"
   homepage "https://archdsp.github.io/devenv/"
-  url "https://github.com/archdsp/devenv/releases/download/v0.13.0/devenv-0.13.0.tar"
-  sha256 "7c4dc06c49116265ba9d332e28296660193b8f99b7a1399922d3d03100f58579"
+  url "https://github.com/archdsp/devenv/releases/download/v0.13.1/devenv-0.13.1.tar"
+  sha256 "a924a7ab3940c7b65967277514a98a921e5ae58ecaf5039c2451ddc1a058eafd"
 
   depends_on "bat"
   depends_on "fzf"
@@ -21,6 +21,12 @@ class Jisu < Formula
       zsh_completion.install_symlink libexec/"scripts/_jisu"
     end
     (libexec/"bin").children.each { |exe| bin.write_exec_script exe }
+  end
+
+  def caveats
+    return if ENV["JISU_ART"] == "0" || !File.file?(libexec/"scripts/squirtle.sh")
+
+    Utils.safe_popen_read("/bin/bash", libexec/"scripts/squirtle.sh", "brew")
   end
 
   test do
