@@ -18,8 +18,8 @@ done
 [ "$EDITOR" = emacs ] && export EDITOR='emacs -nw' VISUAL='emacs -nw'
 
 # ── GPG / SSH via gpg-agent ────────────────────────────────────────────────
-export GPG_TTY="${TTY:-$(tty)}"
-if command -v gpgconf >/dev/null 2>&1; then
+if [ -t 0 ]; then export GPG_TTY="${TTY:-$(tty)}"; fi
+if [ -z "${SSH_AUTH_SOCK:-}" ] && command -v gpgconf >/dev/null 2>&1; then
   unset SSH_AGENT_PID
   export SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)"
 fi

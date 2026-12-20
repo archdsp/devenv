@@ -1,11 +1,30 @@
 # Shared interactive additions. Works in bash and zsh; no package installs here.
 case $- in *i*) ;; *) return ;; esac
+[ -z "${_devenv_loaded:-}" ] || return 0
+_devenv_loaded=1
 export PATH="$HOME/.local/bin:$PATH"
 export STARSHIP_CONFIG="$HOME/.config/devenv/starship.toml"
 export EDITOR='emacs -nw' VISUAL='emacs -nw'
 export LESS='-R -S -F -X'
 export LESSCHARSET=utf-8
-export GPG_TTY=$(tty)
+if [ -t 0 ]; then GPG_TTY=$(tty); export GPG_TTY; fi
+if [ -z "${SSH_AUTH_SOCK:-}" ] && command -v gpgconf >/dev/null 2>&1; then
+  SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
+  export SSH_AUTH_SOCK
+fi
+if command -v emacsclient >/dev/null 2>&1; then
+  export EDITOR='emacsclient -t -a emacs' VISUAL='emacsclient -t -a emacs'
+fi
+_devenv_shell=bash
+[ -z "${ZSH_VERSION:-}" ] || _devenv_shell=zsh
+if command -v direnv >/dev/null 2>&1; then eval "$(direnv hook "$_devenv_shell")"; fi
+if command -v atuin >/dev/null 2>&1 && [ -r "$HOME/.config/devenv/atuin/config.toml" ]; then
+  export ATUIN_CONFIG_DIR="$HOME/.config/devenv/atuin"
+  if [ "$_devenv_shell" = zsh ] || [ "${BASH_VERSINFO[0]:-0}" -ge 4 ]; then
+    eval "$(atuin init "$_devenv_shell" --disable-up-arrow --disable-ctrl-r)"
+  fi
+  alias ah='atuin search -i'
+fi
 export FZF_DEFAULT_OPTS='--height=45% --layout=reverse --border --info=inline --color=fg:#cdd6f4,bg:#1e1e2e,hl:#f38ba8,fg+:#cdd6f4,bg+:#313244,hl+:#f38ba8'
 if command -v rg >/dev/null 2>&1; then
   export FZF_DEFAULT_COMMAND='rg --files --hidden --glob !.git'
@@ -31,6 +50,11 @@ if [ -n "${ZSH_VERSION:-}" ]; then
   SAVEHIST=50000
   setopt HIST_IGNORE_ALL_DUPS SHARE_HISTORY HIST_REDUCE_BLANKS INTERACTIVE_COMMENTS
   bindkey -e
+  setopt HIST_VERIFY HIST_IGNORE_SPACE HIST_FIND_NO_DUPS EXTENDED_HISTORY
+  setopt AUTO_PUSHD PUSHD_IGNORE_DUPS LONG_LIST_JOBS
+  autoload -Uz edit-command-line
+  zle -N edit-command-line
+  bindkey '^X^E' edit-command-line
   autoload -Uz compinit
   compinit -d "$HOME/.cache/devenv/zcompdump"
   zstyle ':completion:*' menu select
@@ -52,7 +76,9 @@ else
   HISTSIZE=50000
   HISTFILESIZE=100000
   HISTCONTROL=ignoreboth:erasedups
-  shopt -s histappend checkwinsize
+  shopt -s histappend checkwinsize histverify
+  if [ "${BASH_VERSINFO[0]}" -ge 4 ]; then shopt -s globstar dirspell; fi
+  bind -m emacs-standard '"\C-x\C-e": edit-and-execute-command'
   [ ! -r /usr/share/bash-completion/bash_completion ] || . /usr/share/bash-completion/bash_completion
   if command -v fzf >/dev/null 2>&1; then
     if fzf --bash >/dev/null 2>&1; then eval "$(fzf --bash)"

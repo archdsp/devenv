@@ -32,11 +32,11 @@ if [ "$SKIP_SYSTEM" = 0 ]; then
       if [ -x /opt/homebrew/bin/brew ]; then eval "$(/opt/homebrew/bin/brew shellenv)";
       else eval "$(/usr/local/bin/brew shellenv)"; fi
     fi
-    brew install git gh gnupg pinentry-mac zsh fzf zoxide eza bat git-delta pam-reattach
+    brew bundle install --no-upgrade --file="$ROOT/devenv/Brewfile"
     if [ ! -d /Applications/Wave.app ]; then brew install --cask wave; fi
   else
     sudo apt-get update
-    sudo apt-get install -y git gh gnupg pinentry-curses bash-completion fzf zoxide bat eza curl unzip fontconfig
+    bash "$ROOT/scripts/ubuntu-tools.sh"
   fi
   bash "$ROOT/scripts/setup-editors.sh"
 else
@@ -91,15 +91,16 @@ if [ "$PLATFORM" = macos ]; then
     git -C "$dest" checkout --detach "$rev"
   done < "$ROOT/devenv/shell/plugins.lock"
 fi
-cp "$ROOT"/devenv/shell/{prompt.sh,cpu.zsh,starship.toml,interactive.sh} "$HOME/.config/devenv/"
+bash "$ROOT/scripts/terminal.sh" apply
 # Append a small portable hook; keep existing conda and personal settings.
-if [ "$PLATFORM" = macos ]; then RC="$HOME/.zshrc"; else RC="$HOME/.bashrc"; fi
+for RC in "$HOME/.zshrc" "$HOME/.bashrc"; do
 HOOK='[ ! -r "$HOME/.config/devenv/interactive.sh" ] || . "$HOME/.config/devenv/interactive.sh"'
 if ! grep -Fqx "$HOOK" "$RC" 2>/dev/null; then
   [ ! -f "$RC" ] || cp -p "$RC" "$STATE/$(basename "$RC").before-setup-$(date +%Y%m%d-%H%M%S)"
   printf '\n# devenv interactive shell\n%s\n' "$HOOK" >> "$RC"
 fi
-if [ "$PLATFORM" = linux ]; then
+done
+if [ -f "$HOME/.bash_profile" ]; then
   # Wave uses login bash; an existing .bash_profile must also load interactive bashrc.
   LOGIN_HOOK='case $- in *i*) [ ! -r "$HOME/.bashrc" ] || . "$HOME/.bashrc" ;; esac'
   if ! grep -Fqx "$LOGIN_HOOK" "$HOME/.bash_profile" 2>/dev/null; then

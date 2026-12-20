@@ -15,8 +15,15 @@
 [fetch]
     prune = true
 [diff]
+    algorithm = histogram
     colorMoved = default
 [merge]
     conflictstyle = zdiff3
 [init]
     defaultBranch = main
+[rerere]
+    enabled = true
+[help]
+    autocorrect = prompt
+[include]
+    path = ~/.config/devenv/git/pager.gitconfig

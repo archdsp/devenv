@@ -13,6 +13,7 @@ else
 fi
 unset __conda_setup
 # <<< conda initialize <<<
+case $- in *i*) [ ! -r "$HOME/.bashrc" ] || . "$HOME/.bashrc" ;; esac
 
 
 # Managed editor binaries, after conda initialization. Does not shadow Python.

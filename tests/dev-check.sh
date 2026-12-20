@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
-tmp=$(mktemp -d "$HOME/Workspaces/Work/.check.XXXXXXXX")
+work="$HOME/Workspaces/Work"
+if [ -s "$HOME/.config/devenv/work-root" ]; then work=$(cat "$HOME/.config/devenv/work-root"); fi
+tmp=$(mktemp -d "$work/.check.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 git init -q "$tmp"
 test "$(git -C "$tmp" config user.email)" = "$(git config -f ~/.config/devenv/git/work.gitconfig user.email)"

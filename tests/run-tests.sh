@@ -50,7 +50,7 @@ devenv/shell/interactive.sh devenv/shell/prompt.sh devenv/shell/cpu.zsh \
 
 FISH_FILES=".config/fish/config.fish"
 JSON_FILES=".claude/settings.json"
-TOML_FILES=".codex/config.toml devenv/shell/starship.toml"
+TOML_FILES=".codex/config.toml devenv/shell/starship.toml devenv/shell/atuin.toml"
 ELISP_FILES=".emacs .emacs.d/init.el .emacs.d/cursor-like.el"
 
 sec "셸 문법: bash"
@@ -75,6 +75,7 @@ else skp "git 미설치"; fi
 
 sec "셸 프롬프트"
 if have bash && have zsh; then
+  check "셸 설치·복구 및 SSH 제외" bash tests/dev-terminal.sh
   check "개인/회사 경로, 프로세스, CPU 시간" bash tests/dev-prompt.sh
   if have starship && have git; then
     check "Starship 실행 결과와 서명 표시" bash tests/dev-prompt.sh render

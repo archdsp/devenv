@@ -27,7 +27,14 @@
 !.gnupg/gpg.conf
 !.gnupg/gpg-agent.conf
 
-!.ssh/config
+/.ssh/
+**/00-personal.conf
+**/10-comapany.conf
+**/company.conf
+**/10-personal.conf
+**/20-*.conf
+/.config/devenv/
+/.local/share/devenv/
 
 !.emacs
 !.emacs.d/init.el
@@ -83,6 +90,8 @@
 # Development environment templates (never runtime credentials).
 !devenv/
 !devenv/*.env
+!devenv/Brewfile
+!devenv/ubuntu.list
 !devenv/*/
 !devenv/shell/*.sh
 !devenv/shell/*.zsh

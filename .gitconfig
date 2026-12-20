@@ -108,5 +108,4 @@
 [include]
     path = ~/.config/devenv/git/common.gitconfig
     path = ~/.config/devenv/git/personal.gitconfig
-[includeIf "gitdir:~/Workspaces/Work/"]
-    path = ~/.config/devenv/git/work.gitconfig
+    path = ~/.config/devenv/git/scope.gitconfig

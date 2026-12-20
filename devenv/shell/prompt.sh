@@ -1,6 +1,6 @@
 # Sourced after Starship has registered its status and duration hooks.
 _devenv_prompt_context() {
-  local here rows elapsed limit
+  local here rows elapsed limit work
   # Starship's zsh hook has already stopped its timer. Bash stops it later.
   if [ -n "${ZSH_VERSION:-}" ]; then
     elapsed=${STARSHIP_DURATION:-}
@@ -13,8 +13,10 @@ _devenv_prompt_context() {
   fi
 
   here=$(pwd -P 2>/dev/null) || here=$PWD
+  work="$HOME/Workspaces/Work"
+  if [ -s "$HOME/.config/devenv/work-root" ]; then work=$(< "$HOME/.config/devenv/work-root"); fi
   case "$here/" in
-    "$HOME/Workspaces/Work/"*) export DEVENV_CONTEXT='🏢 회사' ;;
+    "$work/"*) export DEVENV_CONTEXT='🏢 회사' ;;
     *) export DEVENV_CONTEXT='🏠 개인' ;;
   esac
 

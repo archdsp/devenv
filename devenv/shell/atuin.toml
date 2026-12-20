@@ -1,0 +1,7 @@
+auto_sync = false
+update_check = false
+secrets_filter = true
+history_filter = ["^ "]
+filter_mode = "directory"
+bind_ctrl_r = false
+bind_up_arrow = false

@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
+# Git expands literal ~/ paths when reading the config, including after migration.
+# shellcheck disable=SC2088
 set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 DEST="$HOME/.config/devenv"
-mkdir -p "$DEST/git/work-templates" "$HOME/Workspaces/Work" "$HOME/.local/bin"
+work="$HOME/Workspaces/Work"
+if [ -s "$DEST/work-root" ]; then work=$(cat "$DEST/work-root"); fi
+[[ "$work" == /* && "$work" != */ && "$work" != "$HOME" ]] || exit 1
+case "$work" in *'*'*|*'?'*|*'['*|*$'\n'*) echo "Invalid work-root" >&2; exit 1 ;; esac
+mkdir -p "$DEST/git/work-templates" "$work" "$HOME/.local/bin"
+[[ "$(cd "$work" && pwd -P)" == "$work" ]] || { echo "Use the physical work-root path" >&2; exit 1; }
 # Keep arbitrary existing local includes intact, but apply scoped settings after them.
 # Local identities survive upgrades and are never copied back to the repository.
 umask 077
@@ -40,12 +47,14 @@ fi
 # Idempotently move only OUR include entries to the end. Existing settings are preserved.
 git config --global --fixed-value --unset-all include.path '~/.config/devenv/git/common.gitconfig' || [ "$?" = 5 ]
 git config --global --fixed-value --unset-all include.path '~/.config/devenv/git/personal.gitconfig' || [ "$?" = 5 ]
-git config --global --fixed-value --unset-all 'includeIf.gitdir:~/Workspaces/Work/.path' '~/.config/devenv/git/work.gitconfig' || [ "$?" = 5 ]
+scope=$(mktemp "$DEST/git/scope.XXXXXXXX")
+git config -f "$scope" "includeIf.gitdir:$work/.path" '~/.config/devenv/git/work.gitconfig'
+mv "$scope" "$DEST/git/scope.gitconfig"
+git config --global --fixed-value --unset-all include.path '~/.config/devenv/git/scope.gitconfig' || [ "$?" = 5 ]
 cat >> "$HOME/.gitconfig" <<'CONFIG'
 [include]
     path = ~/.config/devenv/git/common.gitconfig
     path = ~/.config/devenv/git/personal.gitconfig
-[includeIf "gitdir:~/Workspaces/Work/"]
-    path = ~/.config/devenv/git/work.gitconfig
+    path = ~/.config/devenv/git/scope.gitconfig
 CONFIG
 echo 'Git identities and HTTPS credentials configured. SSH remotes keep their SSH identity.'

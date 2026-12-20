@@ -298,3 +298,19 @@ set_touchid
 - Git: `.gitconfig`, `.gitmessage`, `.git-templates/`
 - Claude: `.claude/CLAUDE.md`, `.claude/commands/commit.md`
 - Codex: `.codex/AGENTS.md`; 개인 AI 설정 파일은 변경 전 비밀값을 확인
+
+### 터미널 설정 관리
+
+- macOS는 `devenv/Brewfile`, Ubuntu 24.04 이상은 `devenv/ubuntu.list`를 사용한다.
+  Ubuntu의 `?` 항목은 apt 후보가 없으면 설치된 Linuxbrew로 보완하며, 둘 다 없으면 설치 명령을 출력한다.
+- 사용자 작업 경로는 `~/.config/devenv/work-root`에 절대 물리 경로 한 줄로 저장하고
+  `bash scripts/setup-git.sh`를 실행한다. 기본값은 `~/Workspaces/Work`다.
+  SSH 설정과 작업 계정, 실제 경로는 저장소에 추가하지 않는다.
+- Zsh와 Bash 4 이상은 Atuin을 자동 동기화 없이 사용한다. 기존 Ctrl+R은 유지하고
+  `ah`로 기록을 검색한다. Bash 3.2는 기본 기록을 사용한다. 신뢰하는 프로젝트에서만
+  `.envrc`를 검토하고 `direnv allow`를 실행한다.
+- Ctrl+X Ctrl+E는 Emacs 편집, tmux 접두 키 다음 E는 현재 경로에서 Emacs 열기다.
+- `bash scripts/terminal.sh apply`는 관리하는 셸·Atuin·Git 공통 설정을 먼저 백업한다.
+  `backup`은 백업 ID를 출력하고 `restore 백업ID`는 복구 전에도 백업한다.
+  `check`로 설치본을 검사한다. 백업은 `~/.local/share/devenv/terminal`에만 저장하며
+  SSH, 개인키, 셸 기록과 개인 계정 설정은 포함하지 않는다.
