@@ -15,6 +15,10 @@ fi
 if command -v emacsclient >/dev/null 2>&1; then
   export EDITOR='emacsclient -t -a emacs' VISUAL='emacsclient -t -a emacs'
 fi
+if [ -s "$HOME/.config/devenv/editor" ]; then
+  IFS= read -r EDITOR < "$HOME/.config/devenv/editor"
+  export EDITOR VISUAL="$EDITOR"
+fi
 _devenv_shell=bash
 [ -z "${ZSH_VERSION:-}" ] || _devenv_shell=zsh
 if command -v direnv >/dev/null 2>&1; then eval "$(direnv hook "$_devenv_shell")"; fi
@@ -36,7 +40,7 @@ alias lgn='git lgn'
 alias gs='git status -sb'
 alias gd='git diff'
 alias nv='nvim'
-alias e='emacs -nw'
+alias e="$EDITOR"
 if command -v eza >/dev/null 2>&1; then
   alias ll='eza -lah --git --icons'
   alias lt='eza --tree --level=2 --icons'

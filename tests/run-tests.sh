@@ -76,6 +76,7 @@ else skp "git 미설치"; fi
 sec "셸 프롬프트"
 if have bash && have zsh; then
   check "셸 설치·복구 및 SSH 제외" bash tests/dev-terminal.sh
+  if have vim; then check "개인 설정 취소·반복 실행" bash tests/dev-setup.sh; else skp "vim 미설치"; fi
   check "개인/회사 경로, 프로세스, CPU 시간" bash tests/dev-prompt.sh
   if have starship && have git; then
     check "Starship 실행 결과와 서명 표시" bash tests/dev-prompt.sh render

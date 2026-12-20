@@ -1,4 +1,30 @@
-# 개인 개발 환경 — macOS / Ubuntu
+# 개발 환경 | macOS / Ubuntu
+
+## 개인용 빠른 설정
+
+`main`은 macOS와 Ubuntu 24.04 이상을 자동 감지합니다. Arch Linux와
+FreeBSD는 각각 `archlinux`, `freebsd` 브랜치입니다. 별도 macOS 브랜치는 없습니다.
+
+```bash
+git clone https://github.com/archdsp/devenv.git
+cd devenv
+bash scripts/setup.sh
+```
+
+Git과 Bash가 필요합니다. 번호로 편집기(Emacs, Neovim, Vim, Doom Emacs)와
+셸(Zsh, Bash)을 선택합니다. 이름과 이메일은 로컬 Git 설정에 저장합니다.
+GPG 서명은 기존 비밀키의 지문을 입력하고, GitHub는 선택 시 브라우저에서 로그인합니다.
+암호·토큰·개인키를 입력란에 붙여 넣지 마세요. SSH 설정은 읽거나 복사하지 않습니다.
+
+- 설치를 생략하면 선택한 프로그램이 이미 있어야 합니다. macOS 패키지 설치에는 Homebrew,
+  Ubuntu에는 sudo가 필요합니다. Doom 설치는 기존 통합 편집기 설치기와 conda가 필요합니다.
+- 확인 후 선택한 셸에만 초기화 코드를 연결합니다. 로그인 셸은 바꾸지 않습니다.
+  적용하려면 마지막에 출력된 `exec zsh -l` 또는 `exec bash -l`을 실행합니다.
+- 백업은 `~/.local/share/devenv/`에 저장됩니다. 기존 계정별 Git 설정이 있다면
+  적용 전 확인하세요. 이 도구는 개인용 전역 Git 사용자 정보를 설정합니다.
+- `bash scripts/terminal.sh check`와 `git config --show-origin --get user.email`로 확인합니다.
+
+## 기존 통합 구성
 
 주력 편집기는 **Doom Emacs (Evil 끔)**, 보조 편집기는 **Neovim**입니다.
 C/C++, Python/Anaconda, CMake, Make, Markdown, YAML, TOML, JSON을 편집합니다.
