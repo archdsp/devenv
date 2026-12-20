@@ -68,9 +68,9 @@ while :; do
   # fzf passes only the hidden object ID. Detail and preview return to the same node.
   # shellcheck disable=SC2016
   if ! result=$(tree | fzf --ansi --layout=reverse --border=rounded --no-sort --delimiter=$'\t' --with-nth=2.. \
-    --prompt='Git › ' --header=$'↑↓ 이동  Enter 상세  Esc 뒤로\nCtrl-E HEAD 수정  Ctrl-P 체리픽  Ctrl-R rebase 예시' \
+    --prompt='Git › ' --header=$'↑↓ 이동  Enter 상세  Esc 뒤로\nCtrl-E HEAD 수정  Ctrl-P 체리픽  Ctrl-R 전후  Ctrl-N 번호' \
     --expect=ctrl-e,ctrl-p \
-    --bind='enter:execute(bash "$JISU_GRAPH_ACTION" detail {1}),ctrl-r:execute(bash "$JISU_GRAPH_ACTION" preview {1})'); then exit 0; fi
+    --bind='enter:execute(bash "$JISU_GRAPH_ACTION" detail {1}),ctrl-r:execute(bash "$JISU_GRAPH_ACTION" preview {1}),ctrl-n:execute(bash "$JISU_GRAPH_ACTION" numbers {1})'); then exit 0; fi
   key=${result%%$'\n'*}
   row=${result#*$'\n'}
   oid=${row%%$'\t'*}

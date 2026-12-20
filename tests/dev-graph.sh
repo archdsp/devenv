@@ -26,7 +26,8 @@ git update-ref refs/remotes/origin/main "$head"
 git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
 tree=$("$root/bin/jgit" graph)
 [[ $tree == *'[HEAD → main]'*'[LOCAL main]'*'[REMOTE HEAD origin/HEAD → origin/main]'*'[REMOTE origin/main]'* ]]
-action preview "$feature" | grep -F '#01 → #02′'
+action preview "$feature" | grep -F '◆─●─○′ HEAD'
+action numbers "$feature" | grep -F '#01 → #02′'
 action preview "$base" | grep -F '변경 없음'
 [[ $(git rev-parse HEAD) == "$head" ]]
 if action amend "$base"; then exit 1; fi

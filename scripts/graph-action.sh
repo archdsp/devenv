@@ -28,10 +28,50 @@ if [[ $action == detail ]]; then
     modal "커밋  ${oid:0:10}"
   exit
 fi
-if [[ $action == preview ]]; then
+if [[ $action == preview || $action == numbers ]]; then
   base=$(git merge-base "$head" "$oid") || { echo '공통 조상이 없습니다.'; exit 1; }
   git --no-pager log --reverse --topo-order --no-merges --no-show-signature --no-notes --format='%H%x09%h%x09%s' "$oid..$head" |
     LC_ALL=C tr -d '\000-\010\013-\037\177' > "$tmp/replay"
+  if [[ $action == preview ]]; then
+    moved=$(awk 'END {print NR+0}' "$tmp/replay")
+    ahead=$(git rev-list --count "$base..$oid")
+    cyan='' gold='' reset=''
+    if [[ -t 1 && -z ${NO_COLOR:-} && ${TERM:-} != dumb ]]; then
+      cyan=$'\033[1;36m'; gold=$'\033[1;33m'; reset=$'\033[0m'
+    fi
+    # A bounded sketch, not a simulation of patch application.
+    chain() {
+      case $1 in
+        0) printf '─' ;;
+        1) printf '─%s' "$2" ;;
+        2) printf '─%s─%s' "$2" "$2" ;;
+        *) printf '─%s┄%s─%s' "$2" "$2" "$2" ;;
+      esac
+    }
+    target=$(chain "$ahead" '●')
+    old=$(chain "$moved" '○')
+    new=$(chain "$moved" '○′')
+    {
+      printf '  %s @ %.7s  →  %.7s\n\n' "${branch:-HEAD}" "$head" "$oid"
+      if [[ $base == "$oid" ]]; then
+        printf '  ●%s%s%s HEAD   →   ●%s%s%s HEAD\n\n  변경 없음 · 이미 포함된 대상입니다.\n' "$gold" "$old" "$reset" "$gold" "$old" "$reset"
+      elif [[ $base == "$head" ]]; then
+        printf '  적용 전 → 적용 후\n'
+        printf '  HEAD●%s%s%s   →   ●%s%s%s HEAD\n\n  Fast-forward · HEAD만 이동합니다.\n' "$cyan" "$target" "$reset" "$cyan" "$target" "$reset"
+      elif (( moved == 0 )); then
+        echo '  재적용할 일반 커밋이 없습니다. 병합 이력을 확인하세요.'
+      else
+        printf '  적용 전                 적용 후\n\n'
+        printf '  %s╭%s%s HEAD\n' "$gold" "$old" "$reset"
+        printf '  ◆                 →     ◆%s%s%s%s%s%s HEAD\n' "$cyan" "$target" "$reset" "$gold" "$new" "$reset"
+        printf '  %s╰%s%s 대상\n\n' "$cyan" "$target" "$reset"
+        printf '  ◆ 공통 조상   %s● 대상 %d개%s   %s○ 이동 %d개%s\n' "$cyan" "$ahead" "$reset" "$gold" "$moved" "$reset"
+        echo '  ○′ 재작성 예상   ┄ 중간 생략'
+      fi
+      printf '\n  예시만 표시 · 실제 rebase는 실행하지 않습니다.\n'
+    } | modal 'Rebase 예상'
+    exit
+  fi
   {
     printf '현재  %s\n' "${branch:-HEAD}"
     if [[ $base == "$oid" ]]; then
