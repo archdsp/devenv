@@ -74,6 +74,7 @@ if have git; then
 else skp "git 미설치"; fi
 
 sec "셸 프롬프트"
+check "선택 설치·삭제와 14일 업데이트 확인" bash tests/dev-menu.sh
 if have git && have bash; then check "jisu 별칭·문서 훅·관리 메뉴" bash tests/dev-jisu.sh; fi
 if have bash && have zsh; then
   check "셸 설치·복구 및 SSH 제외" bash tests/dev-terminal.sh

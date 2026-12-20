@@ -3,14 +3,21 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 if [[ -f "$root/share/archdsp-devenv/VERSION" ]]; then root="$root/share/archdsp-devenv"; fi
 if [[ ${2:-} == --tui ]]; then set -- --tui; fi
+if [[ -t 0 && -t 2 && -z ${JISU_CHECKED:-} && ${JISU_UPDATE_CHECK:-1} != 0 ]]; then
+  case ${1:-help} in
+    update|uninstall|version|-V|--version|cat|deps) ;;
+    *) export JISU_CHECKED=1; bash "$root/scripts/notice.sh" "$(cat "$root/VERSION")" >&2 || : ;;
+  esac
+fi
 case ${1:-help} in
   version|--version|-V) printf 'jisu %s\n' "$(cat "$root/VERSION")" ;;
   --tui|status|monitor|profile|storage|clean|dns|apps|security|hostname|touchid|repo)
     exec bash "$root/scripts/manage.sh" "$@" ;;
   tools) exec bash "$root/scripts/tools.sh" ;;
+  packages) exec bash "$root/scripts/packages.sh" ;;
   deps) shift; exec bash "$root/scripts/deps.sh" "$@" ;;
   alias|cat|issue) exec bash "$root/scripts/personal.sh" "$@" ;;
-  setup) exec bash "$root/scripts/setup.sh" ;;
+  setup) shift; exec bash "$root/scripts/setup.sh" "$@" ;;
   doctor)
     failed=0
     for cmd in git bash; do command -v "$cmd" || failed=1; done
@@ -29,7 +36,7 @@ case ${1:-help} in
       exec brew uninstall archdsp/devenv/jisu
     else echo 'Source checkout: manage with Git.' >&2; exit 2; fi ;;
   help|--help|-h) printf '%s\n' 'jisu --tui | setup | tools | status | doctor | monitor | profile | storage [DIR]' \
-    'jisu clean | dns | apps | security | hostname | touchid | repo [DIR]' \
+    'jisu packages | clean | dns | apps | security | hostname | touchid | repo [DIR]' \
     'jisu alias NAME | cat FILE... | issue | deps [run|off] | backup | restore ID | apply | check | update | uninstall | version' ;;
   *) echo "Unknown command: $1" >&2; exit 2 ;;
 esac

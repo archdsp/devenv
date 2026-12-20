@@ -39,18 +39,19 @@ case $action in
     short="${name:0:1}cat"
     [[ $short != "$name" && $name != jisu && $name != jcat && $name != jisu-status && $name != devenv ]] || exit 2
     links=("$name" "$name-status" "$short")
-    if [[ -e $state ]]; then
+    if [[ -e $state && ${2:-} != --replace-check ]]; then
       [[ $(head -1 "$state") == "$name" ]] || { echo 'Run jisu alias --remove first'; exit 2; }
       if grep -Fxq "$name-status" "$state" && [[ -x $dir/$name-status ]]; then exit 0; fi
       links=("$name-status")
     fi
     for link in "${links[@]}"; do
       if [[ $link == jcat && $name != jcat ]]; then continue; fi
+      if [[ ${2:-} == --replace-check && -f $dir/$link ]] && grep -Fxq "$link" "$state" && grep -Fxq '# jisu managed alias' "$dir/$link"; then continue; fi
       if [[ -e $dir/$link || -L $dir/$link ]] || command -v "$link" >/dev/null; then
         echo "Command already exists: $link" >&2; exit 2
       fi
     done
-    if [[ ${2:-} == --check ]]; then exit 0; fi
+    if [[ ${2:-} == --check || ${2:-} == --replace-check ]]; then exit 0; fi
     mkdir -p "$dir" "$HOME/.config/devenv"
     bindir=$(cd "$(dirname "$0")/../bin" && pwd -P)
     set -C

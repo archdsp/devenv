@@ -64,9 +64,16 @@ status() {
 }
 case $1 in
   --tui)
-    actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue)
+    actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue packages)
     while :; do
       dashboard
+      if [[ -t 0 && -t 1 ]] && command -v fzf >/dev/null; then
+        choice=$(printf '%s\n' 'packages   프로그램 선택 설치·삭제' 'setup      개인 설정 변경' "${actions[0]}" "${actions[@]:2:15}" |
+          FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=45% --layout=reverse --no-sort --prompt='jisu > ' --header='↑↓ 이동  Enter 실행  Esc 종료') || break
+        "$root/bin/jisu" "${choice%% *}" || echo '작업을 완료하지 못했습니다.'
+        read -rp 'Enter: 메뉴로 돌아가기 ' _ || break
+        continue
+      fi
       for i in "${!actions[@]}"; do
         printf '%2d  %-13s' "$((i+1))" "${actions[i]}"
         if (( (i+1)%3 == 0 )); then echo; fi
