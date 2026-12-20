@@ -1,10 +1,18 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## v0.12.0 Doom Emacs와 Ubuntu
+## v0.13.0 MCP 계정 로그인
+
+`jisu mcp login NAME cursor`로 등록과 인증을 시작합니다. `claude`는 Claude Code, `chatgpt`는 웹에서 직접 승인합니다. 비밀번호나 토큰은 jisu에 저장하지 않습니다.
+
+## Doom Emacs와 Ubuntu
 
 [자동완성과 단축키](https://archdsp.github.io/devenv/docs/#completion) · Doom에서 LSP 후보와 선택형 gptel 제안을 함께 사용합니다. Ubuntu는 tmux 기반 Byobu와 GNOME 한영 키 설정을 지원합니다.
 
 ### AI 공통 지침
+
+Node.js 18 이상에서 `jisu mcp add NAME HTTPS_URL`로 신뢰하는 원격 서버를 저장하고
+`jisu mcp apply NAME cursor` 또는 `jisu mcp apply NAME claude`로 등록합니다.
+`chatgpt`는 웹 연결 안내를 출력합니다. [MCP 사용법](docs/INDEX.md#mcp)
 
 `~/AGENTS.md`가 있으면 `jisu apply`가 Codex·Claude Code와 홈 Cursor 프로젝트에 참조를 추가합니다. 다른 Cursor 프로젝트는 `.cursor/rules/jisu.mdc`를 로컬 Git 제외 목록에 넣고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. ChatGPT에는 `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 직접 입력하세요. [설정 범위](https://archdsp.github.io/devenv/docs/#agent-rules)
 

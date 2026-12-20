@@ -1,3 +1,9 @@
+AI|mcp||HTTPS MCP 서버 관리|mcp list|서버 목록|~/.config/devenv/mcp.json
+AI|mcp list||로컬 서버 이름과 출처 보기|mcp list|demo https://example.org|~/.config/devenv/mcp.json
+AI|mcp add|NAME URL|신뢰하는 서버 주소 저장|mcp add demo https://example.org/mcp|목록에 저장|~/.config/devenv/mcp.json
+AI|mcp apply|NAME APP|Cursor·Claude 등록 또는 ChatGPT 안내|mcp apply demo cursor|Cursor 등록|~/.cursor/mcp.json 또는 Claude Code 사용자 범위
+AI|mcp login|NAME APP|계정 로그인: cursor, claude, chatgpt|mcp login demo claude|OAuth 승인 또는 브라우저 안내|각 앱의 인증 저장소
+AI|mcp remove|NAME|로컬 목록에서만 삭제|mcp remove demo|앱 연결 유지|~/.config/devenv/mcp.json
 시작|--tui||방향키로 관리 메뉴 열기|--tui|프로그램 선택 설치·삭제|~/.config/devenv/ · 선택한 작업에 따라 달라짐
 시작|setup||기존 설정을 읽고 변경할 항목 선택|setup|개인 설정 변경|~/.config/devenv/ · ~/.zshrc 또는 ~/.bashrc|편집기, 셸, 개인·회사 Git 설정과 별칭을 바꿉니다. 기존 설정은 항목별로 선택하고 전체 설정은 별도 선택합니다. 적용 전에 변경 내용을 확인하세요.
 시작|setup --full||편집기·셸·Git·인증을 처음부터 설정|setup --full|개인 Git 이름|~/.config/devenv/git/ · ~/.gitconfig · 셸 시작 파일

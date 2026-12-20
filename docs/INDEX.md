@@ -14,6 +14,28 @@ title: 사용 매뉴얼
 - Ubuntu: `byobu`를 새로 시작하고 `Ctrl-]`를 누른 뒤 `c` 새 창, `n/p` 다음/이전 창, `v/s` 좌우/상하 분할, `h/j/k/l` 이동, `d` 분리. 기존 Byobu 설정은 변경 전 같은 경로에 백업합니다.
 - GNOME 전체 설치에서 키보드 변경을 승인하면 IBus Hangul을 추가합니다. 다시 로그인하고 Super+Space로 한국어(Hangul)를 선택하세요. Caps Lock은 꺼지고 오른쪽 Alt가 한영 키가 됩니다. SSH 세션에서는 변경하지 않습니다.
 
+<a id="mcp"></a>
+### MCP 서버 관리
+
+Node.js 18 이상에서 신뢰하는 공급자의 HTTPS 엔드포인트만 사용하세요. 토큰은 주소나 경로에 넣지 말고 앱에서 인증하세요.
+
+```bash
+jisu mcp add demo https://example.org/mcp
+jisu mcp list
+jisu mcp apply demo cursor
+jisu mcp apply demo claude
+jisu mcp login demo cursor
+jisu mcp login demo claude
+jisu mcp login demo chatgpt
+jisu mcp apply demo chatgpt
+jisu mcp remove demo
+```
+
+예시 주소는 실제 서버로 교체하세요. Cursor는 사용자 설정(~/.cursor/mcp.json)을 백업하고 병합합니다. Claude Code는 설치된 CLI의 user 범위를 사용합니다. 로그인은 등록을 겸합니다. Cursor CLI와 Claude Code의 mcp login 명령으로 공급자 OAuth를 시작합니다. 브라우저의 계정과 권한을 확인한 뒤 승인하세요. 지원하지 않는 서버는 apply만 사용하세요.
+
+ChatGPT는 웹 설정에서 앱을 만들거나 기존 연결을 선택한 뒤 인증해야 합니다. SSH에서는 URL만 표시합니다. 계정·워크스페이스 정책에 따라 제한될 수 있습니다.
+목록은 ~/.config/devenv/mcp.json에 저장합니다. remove는 로컬 목록만 변경하며 각 앱의 연결 및 권한은 별도로 해제해야 합니다. 일반 jisu apply는 서버를 등록하지 않습니다.
+
 <a id="agent-rules"></a>
 ### AI 공통 지침
 
@@ -24,9 +46,9 @@ title: 사용 매뉴얼
 - Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
 - ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
 
-macOS · Ubuntu 24.04 이상 · v0.12.0
+macOS · Ubuntu 24.04 이상 · v0.13.0
 
-[v0.12.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.12.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.13.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.13.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 
