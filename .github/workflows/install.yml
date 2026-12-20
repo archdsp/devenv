@@ -37,5 +37,6 @@ jobs:
           jisu gpg github -h | grep 'Usage'
           jisu completion zsh | grep '#compdef'
           jisu completion bash | grep 'complete -F'
+          jgit graph --help | grep 'jgit graph'
           jisu doctor
           jisu-status

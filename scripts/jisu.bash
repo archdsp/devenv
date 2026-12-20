@@ -14,6 +14,15 @@ _jisu_complete() {
   return 0
 }
 complete -F _jisu_complete jisu devenv
+_jgit_complete() {
+  if (( COMP_CWORD == 1 )); then
+    COMPREPLY=()
+    if [[ graph == "${COMP_WORDS[1]}"* ]]; then COMPREPLY=(graph); fi
+  else
+    compopt -o dirnames 2>/dev/null || :
+  fi
+}
+complete -F _jgit_complete jgit
 if [[ -r $HOME/.config/devenv/aliases ]]; then
   read -r _jisu_alias < "$HOME/.config/devenv/aliases" || :
   if [[ $_jisu_alias =~ ^[a-z][a-z0-9_-]*$ ]]; then complete -F _jisu_complete "$_jisu_alias"; fi

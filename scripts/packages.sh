@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# shellcheck source=scripts/menu.sh
+source "$(dirname "$0")/menu.sh"
 os=$(uname -s)
 command -v fzf >/dev/null || { echo 'fzf가 필요합니다.'; exit 1; }
 pick() {
   FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --layout=reverse --height=80% --border --no-sort "$@"
 }
-mode=$(printf '설치\n삭제\n' | pick --prompt='프로그램 > ') || exit 0
+mode=$(printf '설치\n삭제\n' | pick --header='Enter 선택  Esc 뒤로' --prompt='프로그램 > ') || exit 0
 case $mode in 설치) action=install ;; 삭제) action=remove ;; *) exit 0 ;; esac
 catalog=(tmux btop duf hyperfine direnv zoxide eza lazygit atuin neovim vim emacs ripgrep cmake)
 if [[ $os == Darwin ]]; then
@@ -75,8 +77,8 @@ if [[ $os != Darwin ]]; then
   apt-get -s "$action" "${cli[@]}"
   if [[ $action == install ]]; then apt_action=--no-remove; else apt_action=; fi
 fi
-read -rp "y 실행  e 선택 수정  Enter 취소 › " reply
-if [[ $reply == [eE] ]]; then continue; fi
+reply=$(menu_review)
+if [[ $reply == edit ]]; then continue; fi
 break
 done
 [[ $reply == [yY] ]] || exit 0

@@ -20,14 +20,20 @@ tree() {
 }
 if [[ ! -t 1 || ! -t 0 ]]; then tree | cut -f2-; exit; fi
 command -v fzf >/dev/null || { echo 'fzf가 필요합니다.'; exit 1; }
-export JISU_LOG_VIEWER="$self"
-# Keep the commit subject out of the shell command. Only field 1 is an object ID.
-# fzf expands the selected ID and preview environment in its child shell.
-# shellcheck disable=SC2016
-tree | fzf --layout=reverse --border=rounded --no-sort --delimiter=$'\t' --with-nth=2.. \
-  --prompt='Git  › ' --header='↑↓ 이동   Enter 상세   PgUp/PgDn 본문   Esc 닫기 / 뒤로' \
-  --preview='bash "$JISU_LOG_VIEWER" --detail {1}' \
-  --preview-window='hidden,down,75%,wrap,border-rounded' \
-  --bind='enter:toggle-preview,pgup:preview-page-up,pgdn:preview-page-down' \
-  --bind='esc:transform:if [ -n "$FZF_PREVIEW_LINES" ]; then echo hide-preview; else echo abort; fi' \
-  >/dev/null || { code=$?; [[ $code == 130 || $code == 1 ]] || exit "$code"; }
+viewer=$(dirname "$self")/graph-action.sh
+export JISU_GRAPH_ACTION=$viewer
+while :; do
+  # fzf passes only the hidden object ID. Detail and preview return to the same node.
+  # shellcheck disable=SC2016
+  if ! result=$(tree | fzf --layout=reverse --border=rounded --no-sort --delimiter=$'\t' --with-nth=2.. \
+    --prompt='Git › ' --header=$'↑↓ 이동  Enter 상세  Esc 뒤로\nCtrl-E HEAD 수정  Ctrl-P 체리픽  Ctrl-R rebase 예시' \
+    --expect=ctrl-e,ctrl-p \
+    --bind='enter:execute(bash "$JISU_GRAPH_ACTION" detail {1}),ctrl-r:execute(bash "$JISU_GRAPH_ACTION" preview {1})'); then exit 0; fi
+  key=${result%%$'\n'*}
+  row=${result#*$'\n'}
+  oid=${row%%$'\t'*}
+  case $key in ctrl-e) action=amend ;; ctrl-p) action=pick ;; *) continue ;; esac
+  if ! bash "$viewer" "$action" "$oid"; then
+    read -rp 'Enter · 트리로 돌아가기 ' _ || exit 0
+  fi
+done

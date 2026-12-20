@@ -26,6 +26,7 @@ printf '3\n1\nTest User\ntest@example.invalid\n\n1\n2\n-\nn\ny\n' |
   bash "$root/scripts/setup.sh" --full >/dev/null
 grep -q 'interactive.sh' .zshrc
 # Exercise Linux detection without modifying the host OS release file.
+cp "$root/scripts/menu.sh" "$tmp/menu.sh"
 sed -e 's|^    \. /etc/os-release$|    ID=ubuntu VERSION_ID=24.04|' -e 's/uname -s/echo Linux/' "$root/scripts/setup.sh" > "$tmp/linux.sh"
 (
   printf '3\n2\nTest User\ntest@example.invalid\n\n1\n1\n-\nn\nn\n' |

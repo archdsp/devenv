@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+action=$1
+oid=$2
+[[ $oid =~ ^[a-f0-9]{40}([a-f0-9]{24})?$ ]] || exit 2
+git cat-file -e "$oid^{commit}"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+branch=$(git symbolic-ref --quiet --short HEAD || :)
+head=$(git rev-parse HEAD)
+safe_text() { LC_ALL=C tr -d '\000-\010\013-\037\177'; }
+modal() {
+  if [[ ! -t 1 ]]; then cat; return; fi
+  fzf --disabled --no-sort --layout=reverse --border=rounded --margin=5%,6% \
+    --header="$1 · ↑↓ 본문  Esc 닫기" --prompt=' ' --bind='enter:abort' \
+    --no-info >/dev/null || [[ $? == 130 ]]
+}
+summary() {
+  git --no-pager show --no-show-signature --no-notes -s --format='%h  %s' "$1" | safe_text
+}
+if [[ $action == detail ]]; then
+  bash "$(dirname "$0")/log.sh" --detail "$oid" |
+    fold -s -w "$(( $(tput cols 2>/dev/null || echo 80)*8/10 + 1 ))" |
+    modal "커밋  ${oid:0:10}"
+  exit
+fi
+if [[ $action == preview ]]; then
+  base=$(git merge-base "$head" "$oid") || { echo '공통 조상이 없습니다.'; exit 1; }
+  {
+    printf '현재  %s\n' "${branch:-HEAD}"
+    if [[ $head == "$oid" ]]; then
+      echo '선택한 커밋은 HEAD입니다. 다른 브랜치의 커밋을 선택하세요.'
+    else
+      git --no-pager log --graph --oneline --no-color --no-show-signature --boundary "$head" "$oid" "^$base" | safe_text
+    fi
+    printf '\n예상  선택한 커밋 위에 현재 브랜치의 변경을 재적용\n'
+    printf '●  '; summary "$oid"
+    git --no-pager log --reverse --no-merges --no-show-signature --format='│%n○  %h′  %s' "$oid..$head" | safe_text
+    printf '\n○ 새 커밋 예시 · 충돌, 중복 패치, 병합에 따라 달라집니다.\n실제 rebase는 실행하지 않습니다.\n'
+  } | modal 'Rebase · 미리보기'
+  exit
+fi
+ready() {
+  [[ -n $branch && $(git symbolic-ref --quiet --short HEAD) == "$branch" &&
+    $(git rev-parse HEAD) == "$head" ]] || return 1
+  local state changes
+  for state in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply sequencer; do
+    [[ ! -e $(git rev-parse --git-path "$state") ]] || return 1
+  done
+  changes=$(git status --porcelain --untracked-files=normal) || return 1
+  [[ -z $changes ]]
+}
+ready || { echo '작업을 먼저 정리하세요. 깨끗한 브랜치에서만 실행할 수 있습니다.'; exit 1; }
+printf '대상 브랜치  %s\n현재  ' "$branch"
+summary "$head"
+case $action in
+  amend)
+    [[ $oid == "$head" ]] || { echo 'HEAD 커밋만 수정할 수 있습니다.'; exit 1; }
+    git --no-pager show --no-notes --no-show-signature -s --format=%B "$head" > "$tmp/original"
+    cp "$tmp/original" "$tmp/MESSAGE.md"
+    editor=${VISUAL:-${EDITOR:-vi}}
+    if [[ -s $HOME/.config/devenv/editor ]]; then IFS= read -r editor < "$HOME/.config/devenv/editor" || :; fi
+    if [[ -x $editor && ! -d $editor ]]; then cmd=("$editor"); else read -ra cmd <<< "$editor"; fi
+    "${cmd[@]}" "$tmp/MESSAGE.md" || exit 0
+    [[ -f $tmp/MESSAGE.md && ! -L $tmp/MESSAGE.md ]] || exit 1
+    if cmp -s "$tmp/original" "$tmp/MESSAGE.md" || ! grep -q '[^[:space:]]' "$tmp/MESSAGE.md"; then exit 0; fi
+    safe_text < "$tmp/MESSAGE.md"
+    echo '커밋 ID와 기존 서명이 바뀝니다. 원격에는 푸시하지 않습니다.' ;;
+  pick)
+    [[ $(git rev-list --parents -n1 "$oid" | awk '{print NF}') -le 2 ]] || { echo '병합 커밋은 지원하지 않습니다.'; exit 1; }
+    if git merge-base --is-ancestor "$oid" "$head"; then echo '현재 브랜치에 이미 포함되어 있습니다.'; exit 1; fi
+    if git rev-parse --verify --quiet "$oid^" >/dev/null; then
+      equivalent=$(git cherry "$head" "$oid" "$oid^")
+      if [[ $equivalent == "- $oid" ]]; then echo '동일한 변경이 이미 적용됐습니다.'; exit 1; fi
+    fi
+    printf '선택  '; summary "$oid"
+    git --no-pager show --stat --format= --no-ext-diff --no-textconv "$oid" | safe_text
+    echo '선택한 변경을 현재 브랜치에 새 커밋으로 적용합니다.' ;;
+  *) exit 2 ;;
+esac
+read -rp '실행하려면 yes 입력 · Enter 취소 › ' answer || exit 0
+[[ $answer == yes ]] || exit 0
+ready || { echo '작업 상태가 변경되어 중단했습니다.'; exit 1; }
+if [[ $action == amend ]]; then
+  git commit --amend --only -F "$tmp/MESSAGE.md"
+elif ! git cherry-pick "$oid"; then
+  echo '충돌 시 git status로 확인하고 git cherry-pick --continue 또는 --abort를 사용하세요.'
+  exit 1
+fi

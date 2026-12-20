@@ -6,14 +6,14 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
-macOS · Ubuntu 24.04 이상 · v0.9.1
+macOS · Ubuntu 24.04 이상 · v0.10.0
 
-[v0.9.1 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.9.1) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.10.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.10.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## 명령 찾기와 메뉴
 {: #interface}
 
-20개 메뉴에서 커서를 옮기면 해당 작업의 사용 상황, 접근 권한과 변경 내용, 실행·출력 예시, 참조 경로가 표시됩니다. 110열 이상에서는 오른쪽, 좁은 화면에서는 아래쪽에 표시됩니다. PgUp·PgDn으로 설명을 읽고 Ctrl-/로 접거나 펼칩니다. Enter를 눌러야 실행됩니다. 번호 메뉴는 `?1`처럼 물음표 다음에 번호를 입력하면 설명만 표시합니다.
+21개 메뉴에서 커서를 옮기면 해당 작업의 사용 상황, 접근 권한과 변경 내용, 실행·출력 예시, 참조 경로가 표시됩니다. 110열 이상에서는 오른쪽, 좁은 화면에서는 아래쪽에 표시됩니다. PgUp·PgDn으로 설명을 읽고 Ctrl-/로 접거나 펼칩니다. Enter를 눌러야 실행됩니다. 번호 메뉴는 `?1`처럼 물음표 다음에 번호를 입력하면 설명만 표시합니다.
 
 | 상황 | 명령 또는 키 |
 | --- | --- |
@@ -21,11 +21,27 @@ macOS · Ubuntu 24.04 이상 · v0.9.1
 | 전체 매뉴얼 | 설치 후 `man jisu`, /로 검색, q로 종료 |
 | 자동완성 | `jisu gpg` 다음 공백과 Tab, `github` 뒤에서도 Tab |
 | 설정·키 수정 | 메인 메뉴 Ctrl-E로 설정, 설정 목록 Ctrl-E로 수정, 키 메뉴 Ctrl-E로 ID 수정 |
-| 패키지 수정 | Space 체크, Enter 검토, e로 수정, Esc로 이전 선택 화면 |
+| 패키지 수정 | Space 체크, Enter 검토, Ctrl-E로 수정, Esc로 이전 선택 화면 |
 | Git 이력 | `jisu log [DIR]`에서 방향키로 이동, Enter 상세, PgUp/PgDn 본문, Esc 닫기 |
 | Markdown | `jcat README.md` 또는 개인 별칭으로 제목과 표 표시, 파이프는 원문 |
 
 관리 셸이 아니라면 Zsh에서는 compinit 이후 `source <(jisu completion zsh)`, Bash에서는 `eval "$(jisu completion bash)"`를 실행합니다. `restore`는 로컬 백업 ID, `backup --dir`은 폴더를 제안합니다. Git 트리는 로컬 참조 기준이며 원격 이력이 필요하면 먼저 fetch하세요.
+
+## Git 커밋 트리
+{: #graph}
+
+`jgit graph`, `jisu log`, TUI의 log는 같은 로컬 그래프입니다. 원격 변경은 먼저 fetch하세요. 검색 후 방향키로 커밋을 고릅니다.
+
+| 키 | 작업 |
+| --- | --- |
+| Enter / Esc | 메시지 상세 창 열기 / 닫기 |
+| Ctrl-E | HEAD 메시지만 설정한 편집기로 수정합니다. 커밋 ID와 서명이 바뀌므로 공유한 커밋은 주의하세요. |
+| Ctrl-P | 선택한 커밋의 변경 통계와 현재 브랜치를 확인하고 체리픽합니다. 병합 커밋은 제외합니다. |
+| Ctrl-R | 선택한 커밋 위로 현재 브랜치를 옮긴 예시입니다. 실제 rebase는 실행하지 않습니다. |
+
+수정과 체리픽은 작업 폴더가 깨끗해야 합니다. `yes`를 입력하기 전에는 Enter로 취소할 수 있습니다. 충돌하면 `git status`를 확인하고 해결 후 `git cherry-pick --continue` 또는 취소하려면 `git cherry-pick --abort`를 사용합니다. 자동 푸시는 없습니다.
+
+TUI의 cat은 저장소 안의 추적된 Markdown 문서를 표시합니다. 표를 열고 Esc로 목록에 돌아갑니다. 편집기 안에서는 해당 편집기의 저장·종료 키를 사용하세요.
 
 ## GPG와 SSH 공개키
 {: #gpg}

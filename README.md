@@ -1,13 +1,17 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## v0.9.1 명령 찾기
+## v0.10.0 Git 그래프
 
-`jisu --tui`의 20개 메뉴는 선택만 해도 실행 예, 변경 범위, 저장 위치를 보여줍니다. Ctrl-/로 설명을 접고 PgUp·PgDn으로 읽습니다. 번호 메뉴에서는 `?1`로 첫 항목을 실행하지 않고 확인합니다.
+`jgit graph [DIR]` 또는 `jisu --tui` → log에서 방향키로 커밋을 선택합니다. Enter로 상세 창, Ctrl-E로 HEAD 메시지 수정, Ctrl-P로 체리픽, Ctrl-R로 rebase 예시를 엽니다. 변경은 깨끗한 브랜치에서만 가능하며 `yes`가 필요합니다. 원격에 푸시하지 않습니다.
+
+## 명령 찾기
+
+`jisu --tui`의 21개 메뉴는 선택만 해도 실행 예, 변경 범위, 저장 위치를 보여줍니다. Ctrl-/로 설명을 접고 PgUp·PgDn으로 읽습니다. 번호 메뉴에서는 `?1`로 첫 항목을 실행하지 않고 확인합니다.
 
 `jisu update` 후 `jisu version`으로 버전을 확인하세요. 기존 셸에서 Tab 완성이 없다면 Zsh는 `source <(jisu completion zsh)`, Bash는 `eval "$(jisu completion bash)"`를 실행하세요.
 
 - `jisu -h`로 기능별 목록을, `jisu gpg github --help`로 사용 예·출력·저장 위치를 확인합니다. 설치 후 `man jisu`로 전체 매뉴얼을 읽습니다.
-- `jisu log`에서 Enter로 커밋 본문을 열고 Esc로 닫습니다. `jisu issue`는 편집기에서 초안을 쓰고 e로 수정, Esc로 취소합니다.
+- `jisu log`에서 Enter로 커밋 본문을 열고 Esc로 닫습니다. `jisu issue`는 편집기에서 초안을 쓰고 Ctrl-E로 수정, Esc로 취소합니다.
 - `jisu storage`와 `jisu security`는 검사 결과와 권한 문제를 구분합니다. [관리 메뉴와 자동완성](https://archdsp.github.io/devenv/docs/#interface)
 
 ## 백업 내보내기

@@ -80,6 +80,7 @@
 !bin/jisu
 !bin/jisu-status
 !bin/jcat
+!bin/jgit
 !.githooks/
 !.githooks/pre-commit
 !docs/

@@ -4,17 +4,19 @@ permalink: /docs/usage.html
 
 # jisu 사용 안내
 
-## v0.9.1 빠른 관리
+## v0.10.0 빠른 관리
+
+`jgit graph`에서 Enter로 선택 커밋의 상세 창을 열고 Esc로 닫습니다. Ctrl-E는 HEAD 메시지, Ctrl-P는 체리픽, Ctrl-R은 rebase 예시입니다. [작업 전 주의사항](https://archdsp.github.io/devenv/docs/#graph)을 확인하세요. TUI의 cat에서는 Markdown 표를 읽을 수 있습니다.
 
 `jisu --tui`에서 메뉴를 이동하며 상세 설명을 확인하세요. Ctrl-/는 설명 표시 전환, PgUp·PgDn은 본문 이동입니다. 번호 메뉴는 `?번호`로 상세 설명을 확인하고 번호만 입력하면 실행합니다.
 
 macOS 기본 Bash 3.2에서도 자동완성을 사용할 수 있습니다. 직접 활성화하려면 `eval "$(jisu completion bash)"`로 등록한 뒤 `jisu gpg` 다음에 공백과 Tab을 입력하세요.
 
-`jisu update` 후 `jisu version`의 출력은 `jisu 0.9.1`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
+`jisu update` 후 `jisu version`의 출력은 `jisu 0.10.0`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
 
 - `jisu --help`, `jisu log -h`, `man jisu`로 사용법을 확인합니다. Zsh와 Bash에서 하위 명령을 Tab으로 탐색합니다.
 - `jisu log`는 커밋을 한 줄씩 보여줍니다. Enter로 메시지 상세 창을 열고 Esc로 닫습니다.
-- `jisu issue`는 설정한 편집기에서 작성합니다. e로 다시 편집하고 Esc로 취소하세요.
+- `jisu issue`는 설정한 편집기에서 작성합니다. Ctrl-E로 다시 편집하고 Esc로 취소하세요.
 - `jcat README.md`는 한글 표와 단계별 제목을 표시합니다. `jisu security`에서 권한 오류가 표시되면 검사하지 못한 경로가 남아 있습니다.
 
 - `jisu --tui` → backup에서 로컬, 지정 폴더, 개인 비공개 GitHub 저장소를 선택합니다. 폴더는 평문입니다.

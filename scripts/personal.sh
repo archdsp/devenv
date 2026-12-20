@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# shellcheck source=scripts/menu.sh
+source "$(dirname "$0")/menu.sh"
 umask 077
 action=$1
 shift
@@ -11,8 +13,8 @@ case $action in
     for file in "$@"; do
       case $file in
         *.md|*.MD|*.markdown)
-          if [[ -t 1 && ${TERM:-} != dumb ]] && command -v perl >/dev/null; then
-            perl "$(dirname "$0")/markdown.pl" "$(tput cols 2>/dev/null || echo 80)" < "$file"
+          if [[ ( -t 1 || ${JISU_RENDER:-0} == 1 ) && ${TERM:-} != dumb ]] && command -v perl >/dev/null; then
+            perl "$(dirname "$0")/markdown.pl" "${JISU_COLS:-$(tput cols 2>/dev/null || echo 80)}" < "$file"
           else cat -- "$file"; fi
           continue ;;
       esac
@@ -104,9 +106,9 @@ case $action in
       else read -ra cmd <<< "$editor"; fi
       if [[ -z ${cmd[0]:-} ]] || ! command -v "${cmd[0]}" >/dev/null; then echo 'jisu setup에서 편집기를 확인하세요.'; exit 1; fi
       printf '\n\n<!-- 첫 줄: 제목, 다음 줄부터 본문. 빈 파일 또는 저장하지 않고 종료하면 취소됩니다. -->\n' > "$draft"
-      printf '  %s   ·   Enter 작성   Esc 취소\n' "$editor"
+      printf '  %s   ·   Enter / Ctrl-E 작성   Esc 뒤로\n' "$editor"
       IFS= read -rsn1 reply || cancel
-      [[ -z $reply ]] || cancel
+      [[ -z $reply || $reply == $'\005' ]] || cancel
     fi
     while :; do
       if [[ -t 0 ]]; then "${cmd[@]}" "$draft" || cancel; fi
@@ -121,11 +123,9 @@ case $action in
         printf '\n  archdsp/devenv  ·  공개 예정\n\n'
         { printf '%s\n' "$title"; cat "$tmp/body"; } | LC_ALL=C tr -d '\000-\010\013-\037\177'
       fi
-      printf '\n  y 공개 등록  e 다시 편집  Esc/Enter 취소 › '
-      IFS= read -rsn1 reply || cancel
-      echo
-      case $reply in
-        e|E) [[ -t 0 ]] || cancel ;;
+      printf '\n  공개 등록 · archdsp/devenv'
+      case $(menu_review) in
+        edit) [[ -t 0 ]] || cancel ;;
         y|Y)
           grep -q '[^[:space:]]' "$tmp/body" || cancel
           gh issue create --repo archdsp/devenv --title "$title" --body-file "$tmp/body"

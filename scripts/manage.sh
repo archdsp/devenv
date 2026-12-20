@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# shellcheck source=scripts/menu.sh
+source "$(dirname "$0")/menu.sh"
 root=$(cd "$(dirname "$0")/.." && pwd)
 os=$(uname -s)
 confirm() {
@@ -66,7 +68,13 @@ case $1 in
   --tui)
     backup_menu() {
       local mode target
-      read -rp '백업  1 로컬  2 폴더  3 비공개 GitHub  Enter 취소 › ' mode || return
+      if [[ -t 0 && -t 1 ]] && command -v fzf >/dev/null; then
+        mode=$(printf '%s\n' '1  로컬 백업' '2  지정 폴더로 내보내기' '3  비공개 GitHub 암호화 백업' |
+          FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --no-sort --layout=reverse --height=45% --border --prompt='백업 › ' --header='Enter 선택  Esc 뒤로') || return 0
+        mode=${mode%% *}
+      else
+        read -rp '백업  1 로컬  2 폴더  3 비공개 GitHub  Enter 취소 › ' mode || return
+      fi
       case $mode in
         1) "$root/bin/jisu" backup ;;
         2) read -rp '폴더 절대 경로 › ' target && [[ $target == /* ]] && "$root/bin/jisu" backup --dir "$target" ;;
@@ -74,7 +82,23 @@ case $1 in
       esac
     }
     export JISU_GPG_TUI=1
-    actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue gpg packages log)
+    markdown_menu() {
+      local file
+      command -v fzf >/dev/null || { echo 'fzf가 필요합니다.'; return 1; }
+      while :; do
+        file=$({
+          if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+            git -c core.quotePath=false ls-files -- '*.md' '*.MD' '*.markdown'
+          else
+            find . -maxdepth 2 -type f -iname '*.md'
+          fi
+        } | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --border --layout=reverse --prompt='Markdown › ' --header='Enter 열기  Esc 뒤로') || return 0
+        [[ -f $file ]] || continue
+        JISU_RENDER=1 JISU_COLS=$(( $(tput cols 2>/dev/null || echo 80) - 9 )) "$root/bin/jcat" "./$file" |
+          FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --ansi --disabled --no-sort --layout=reverse --border --header='↑↓ 스크롤  Esc 뒤로' --bind='enter:abort,q:abort' >/dev/null || :
+      done
+    }
+    actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue gpg packages log cat)
     menu_rows() {
       awk -F '[|]' -v keys="$*" '
         $8 {desc[$2]=$4}
@@ -90,16 +114,17 @@ case $1 in
         preview='right,48%,wrap,border-left'
         if (( $(tput cols 2>/dev/null || echo 80) < 110 )); then preview='down,50%,wrap,border-top'; fi
         # shellcheck disable=SC2016
-        choice=$(menu_rows packages setup gpg log status "${actions[@]:2:15}" |
-          FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=80% --layout=reverse --border=rounded --pointer=▸ --color=hl:cyan,hl+:yellow,pointer:green --no-sort --expect=ctrl-e --prompt='jisu › ' \
+        choice=$(menu_rows packages setup gpg log cat status "${actions[@]:2:15}" |
+          FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=80% --layout=reverse --border=rounded --pointer=▸ --color=hl:cyan,hl+:yellow,pointer:green --exact --expect=ctrl-e --prompt='jisu › ' \
             --preview='bash "$JISU_MENU_HELP" help {1}' --preview-window="$preview" \
             --bind='ctrl-/:toggle-preview,pgup:preview-page-up,pgdn:preview-page-down' \
             --header='↑↓ 이동  Enter 실행  Ctrl-E 설정  Ctrl-/ 설명  Esc 종료') || break
         if [[ $choice == ctrl-e* ]]; then choice=setup; else choice=${choice#*$'\n'}; fi
-        if [[ ${choice%% *} == backup ]]; then backup_menu
+        if [[ ${choice%% *} == cat ]]; then markdown_menu
+        elif [[ ${choice%% *} == backup ]]; then backup_menu
         else "$root/bin/jisu" "${choice%% *}"; fi || echo '작업을 완료하지 못했습니다.'
-        case ${choice%% *} in log|packages|setup|gpg|issue) continue ;; esac
-        read -rp 'Enter: 메뉴로 돌아가기 ' _ || break
+        case ${choice%% *} in log|cat|packages|setup|gpg|issue) continue ;; esac
+        menu_back
         continue
       fi
       menu_rows "${actions[@]}" | awk '{printf "%2d  %s\n",NR,$0}'
@@ -114,7 +139,8 @@ case $1 in
       [[ $n != 0 ]] || break
       [[ $n =~ ^[1-9][0-9]?$ ]] || continue
       (( n <= ${#actions[@]} )) || continue
-      if [[ ${actions[n-1]} == backup ]]; then backup_menu
+      if [[ ${actions[n-1]} == cat ]]; then markdown_menu
+      elif [[ ${actions[n-1]} == backup ]]; then backup_menu
       else "$root/bin/jisu" "${actions[n-1]}"; fi || echo '작업을 완료하지 못했습니다.'
     done ;;
   status) status ;;

@@ -1,6 +1,10 @@
-#compdef jisu devenv
+#compdef jisu devenv jgit
 _jisu_complete() {
   local -a args candidates
+  if [[ ${words[1]} == jgit ]]; then
+    if (( CURRENT == 2 )); then compadd graph; else _files -/; fi
+    return
+  fi
   if (( CURRENT > 2 )); then args=("${words[@]:1:$((CURRENT-2))}"); fi
   candidates=("${(@f)$(command jisu __complete "${args[@]}")}")
   case "${args[*]}" in
@@ -10,7 +14,7 @@ _jisu_complete() {
   esac
 }
 if [[ $ZSH_EVAL_CONTEXT == *:file* && -z ${compstate[context]:-} ]]; then
-  compdef _jisu_complete jisu devenv
+  compdef _jisu_complete jisu devenv jgit
   if [[ -r $HOME/.config/devenv/aliases ]]; then
     read -r _jisu_alias < "$HOME/.config/devenv/aliases" || :
     if [[ $_jisu_alias =~ ^[a-z][a-z0-9_-]*$ ]]; then compdef _jisu_complete "$_jisu_alias"; fi

@@ -3,6 +3,8 @@
 # shellcheck disable=SC2088,SC2016
 # Personal setup. Never copy the repository owner's home directory.
 set -euo pipefail
+# shellcheck source=scripts/menu.sh
+source "$(dirname "$0")/menu.sh"
 umask 077
 root=$(cd "$(dirname "$0")/.." && pwd)
 dest="$HOME/.config/devenv"
@@ -18,6 +20,12 @@ case $(uname -s) in
 esac
 choose() {
   local answer
+  if [[ -t 0 && -t 2 ]] && command -v fzf >/dev/null; then
+    local title=$1
+    shift
+    printf '%s\n' "$@" | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=50% --border --layout=reverse --no-sort --prompt="$title › " --header='Enter 선택  Esc 뒤로'
+    return
+  fi
   printf '%s\n' "$1" >&2
   shift
   select answer in "$@"; do
@@ -142,7 +150,8 @@ fi
 printf '\n%s | %s | %s | GitHub: %s | packages: %s\n' "$os" "$editor" "$shell" "$auth" "$packages"
 if [[ $mode == personal ]]; then printf '개인: %s <%s>\n' "$author" "$email"; fi
 if [[ $mode == alias ]]; then printf '별칭: %s → %s\n' "${alias_old:-없음}" "${alias_name:-유지}"; fi
-read -rp '선택한 설정을 적용할까요? [y/N] ' confirm
+confirm=$(menu_review)
+if [[ $confirm == edit ]]; then exec bash "$0" "$@"; fi
 [[ $confirm == [yY] ]] || { echo '취소했습니다.'; exit 0; }
 if editing editor; then
 case $editor in
