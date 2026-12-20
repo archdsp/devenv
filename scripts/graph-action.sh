@@ -12,7 +12,7 @@ head=$(git rev-parse HEAD)
 safe_text() { LC_ALL=C tr -d '\000-\010\013-\037\177'; }
 modal() {
   if [[ ! -t 1 ]]; then cat; return; fi
-  fzf --disabled --no-sort --layout=reverse --border=rounded --margin=5%,6% \
+  fzf --ansi --disabled --no-sort --layout=reverse --border=rounded --margin=5%,6% \
     --header="$1 · ↑↓ 본문  Esc 닫기" --prompt=' ' --bind='enter:abort' \
     --no-info >/dev/null || [[ $? == 130 ]]
 }
@@ -20,23 +20,40 @@ summary() {
   git --no-pager show --no-show-signature --no-notes -s --format='%h  %s' "$1" | safe_text
 }
 if [[ $action == detail ]]; then
-  bash "$(dirname "$0")/log.sh" --detail "$oid" |
+  {
+    git for-each-ref --points-at="$oid" --format='%(refname) %(symref)' refs/heads refs/remotes
+    bash "$(dirname "$0")/log.sh" --detail "$oid"
+  } |
     fold -s -w "$(( $(tput cols 2>/dev/null || echo 80)*8/10 + 1 ))" |
     modal "커밋  ${oid:0:10}"
   exit
 fi
 if [[ $action == preview ]]; then
   base=$(git merge-base "$head" "$oid") || { echo '공통 조상이 없습니다.'; exit 1; }
+  git --no-pager log --reverse --topo-order --no-merges --no-show-signature --no-notes --format='%H%x09%h%x09%s' "$oid..$head" |
+    LC_ALL=C tr -d '\000-\010\013-\037\177' > "$tmp/replay"
   {
     printf '현재  %s\n' "${branch:-HEAD}"
-    if [[ $head == "$oid" ]]; then
-      echo '선택한 커밋은 HEAD입니다. 다른 브랜치의 커밋을 선택하세요.'
+    if [[ $base == "$oid" ]]; then
+      echo '현재 브랜치가 이미 선택한 커밋을 포함합니다. 변경 없음.'
+      summary "$head"
+    elif [[ $base == "$head" ]]; then
+      echo 'Fast-forward · 새 커밋을 만들지 않고 HEAD만 이동합니다.'
+      printf 'HEAD  %.10s → %.10s\n' "$head" "$oid"
     else
-      git --no-pager log --graph --oneline --no-color --no-show-signature --boundary "$head" "$oid" "^$base" | safe_text
+      printf '공통 조상 %.10s   대상 %.10s\n' "$base" "$oid"
+      offset=$(git rev-list --count "$base..$oid")
+      printf '\nBEFORE · 공통 조상 이후 적용 순번과 기존 해시\n'
+      git --no-pager log --graph --no-color --no-show-signature --no-notes --format='%x09%H%x09%h %s' --boundary "$head" "$oid" "^$base" |
+        LC_ALL=C tr -d '\000-\010\013-\037\177' |
+        awk -F '\t' 'FILENAME==ARGV[1] {num[$1]=FNR; next}
+          {print $1 (($2 in num)?sprintf("#%02d ",num[$2]):"") $3}' "$tmp/replay" -
+      printf '\nAFTER · 현재 브랜치 재적용 예시 (위쪽이 새 HEAD)\n'
+      awk -F '\t' -v offset="$offset" '{row[NR]=$2 "  " $3}
+        END {for(i=NR;i>0;i--) printf "○ #%02d → #%02d′  %s%s\n│\n",i,i+offset,row[i],(i==NR?"  [HEAD]":"")}' "$tmp/replay"
+      printf '● #%02d  ' "$offset"; summary "$oid"
+      printf '\n번호 뒤 ′는 새 커밋입니다. 해시는 기존 값이며 새 해시는 실행 후 정해집니다.\n'
     fi
-    printf '\n예상  선택한 커밋 위에 현재 브랜치의 변경을 재적용\n'
-    printf '●  '; summary "$oid"
-    git --no-pager log --reverse --no-merges --no-show-signature --format='│%n○  %h′  %s' "$oid..$head" | safe_text
     printf '\n○ 새 커밋 예시 · 충돌, 중복 패치, 병합에 따라 달라집니다.\n실제 rebase는 실행하지 않습니다.\n'
   } | modal 'Rebase · 미리보기'
   exit

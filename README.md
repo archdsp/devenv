@@ -1,10 +1,14 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## v0.10.1 Zsh 프롬프트
+## v0.10.2 Git 그래프
+
+`jgit graph`에서 로컬과 원격 추적 브랜치, 각 HEAD를 확인합니다. Ctrl-R은 공통 조상 이후 커밋 순번의 예상 변화를 보여줍니다. 예: `#01 → #02′`. 실제 rebase나 원격 조회는 하지 않습니다.
+
+## Zsh 프롬프트
 
 Homebrew에서 Zsh를 업데이트한 뒤 이전 셸이 `zsh/rlimits`를 찾지 못해도 시스템 Bash로 프로세스 한도를 확인합니다. 기존 창에서는 `jisu update` 후 `exec /opt/homebrew/bin/zsh -l`로 Apple Silicon용 셸을 새로 시작할 수 있습니다.
 
-## Git 그래프
+## 그래프 조작
 
 `jgit graph [DIR]` 또는 `jisu --tui` → log에서 방향키로 커밋을 선택합니다. Enter로 상세 창, Ctrl-E로 HEAD 메시지 수정, Ctrl-P로 체리픽, Ctrl-R로 rebase 예시를 엽니다. 변경은 깨끗한 브랜치에서만 가능하며 `yes`가 필요합니다. 원격에 푸시하지 않습니다.
 

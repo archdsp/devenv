@@ -22,7 +22,12 @@ git commit -qm current --allow-empty
 head=$(git rev-parse HEAD)
 action() { bash "$root/scripts/graph-action.sh" "$@"; }
 "$root/bin/jgit" graph | grep feature
-action preview "$feature" | grep '현재 브랜치'
+git update-ref refs/remotes/origin/main "$head"
+git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+tree=$("$root/bin/jgit" graph)
+[[ $tree == *'[HEAD → main]'*'[LOCAL main]'*'[REMOTE HEAD origin/HEAD → origin/main]'*'[REMOTE origin/main]'* ]]
+action preview "$feature" | grep -F '#01 → #02′'
+action preview "$base" | grep -F '변경 없음'
 [[ $(git rev-parse HEAD) == "$head" ]]
 if action amend "$base"; then exit 1; fi
 touch untracked
@@ -32,6 +37,10 @@ printf '\n' | action pick "$feature"
 [[ $(git rev-parse HEAD) == "$head" ]]
 printf 'yes\n' | action pick "$feature"
 grep -qx add item
+picked=$(git rev-parse HEAD)
+git switch -qc old "$head"
+action preview "$picked" | grep Fast-forward
+git switch -q main
 if printf 'yes\n' | action pick "$feature"; then exit 1; fi
 edit_test() { printf 'edited\n\nBody\n' > "$1"; }
 export -f edit_test

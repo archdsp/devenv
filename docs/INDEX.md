@@ -6,9 +6,9 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
-macOS · Ubuntu 24.04 이상 · v0.10.1
+macOS · Ubuntu 24.04 이상 · v0.10.2
 
-[v0.10.1 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.10.1) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.10.2 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.10.2) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 
@@ -33,6 +33,10 @@ macOS · Ubuntu 24.04 이상 · v0.10.1
 
 ## Git 커밋 트리
 {: #graph}
+
+120열 미만에서는 L은 로컬, R은 원격, R:HEAD는 원격 기본 브랜치입니다. Enter로 전체 참조를 확인합니다. 경로별 색은 그래프의 레인을 구분합니다. LOCAL은 로컬 브랜치, REMOTE는 최근 fetch한 원격 추적 브랜치, HEAD는 현재 체크아웃, REMOTE HEAD는 로컬에 기록된 원격 기본 브랜치입니다. 원격 HEAD가 없으면 `git remote set-head origin -a`로 동기화하세요. origin은 실제 리모트 이름으로 바꾸세요.
+
+Ctrl-R은 공통 조상을 기준으로 재적용할 커밋을 오래된 순서대로 번호 매깁니다. 대상 쪽에 커밋이 두 개면 첫 번째 변경은 `#01 → #03′`입니다. 표시된 해시는 원래 커밋입니다. 병합, 충돌, 중복 패치에 따라 실제 결과가 달라질 수 있습니다. 변경 없음과 fast-forward는 별도 표시합니다.
 
 `jgit graph`, `jisu log`, TUI의 log는 같은 로컬 그래프입니다. 원격 변경은 먼저 fetch하세요. 검색 후 방향키로 커밋을 고릅니다.
 

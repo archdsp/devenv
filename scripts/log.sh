@@ -11,21 +11,63 @@ self=$(cd "$(dirname "$0")" && pwd -P)/log.sh
 cd -- "${1:-.}"
 git rev-parse --git-dir >/dev/null
 tree() {
-  git --no-pager log --all HEAD --graph --date=short --no-show-signature --no-notes --no-color \
-    --format='%x09%H%x09%h  %ad  %s  %d' |
-    LC_ALL=C awk -F '\t' 'length($2)>=40 && $2~/^[a-f0-9]+$/ {
-      gsub(/[[:cntrl:]]/," ",$3)
-      print $2 "\t" $1 $3
+  local head branch
+  head=$(git rev-parse HEAD)
+  branch=$(git symbolic-ref -q --short HEAD || :)
+  {
+    git for-each-ref --format='ref%09%(objectname)%09%(refname)%09%(symref)%09%(*objectname)' refs/heads refs/remotes refs/tags
+    git --no-pager -c log.graphColors=cyan,magenta,yellow,green,blue,red log --all HEAD --graph --date=short --no-show-signature --no-notes --no-decorate --color="$color" \
+      --format='%x09%H%x09%h  %ad%x09%s'
+  } | LC_ALL=C awk -F '\t' -v compact="$compact" -v head="$head" -v branch="$branch" -v color="$color" '
+    function paint(text,c) {return color=="always" ? "\033[" c "m" text "\033[0m" : text}
+    $1=="ref" {
+      id=$2; name=$3; target=$4
+      if (sub(/^refs\/heads\//,"",name)) label=paint("[LOCAL " name "]", "32")
+      else if (sub(/^refs\/remotes\//,"",name)) {
+        sub(/^refs\/remotes\//,"",target)
+        label=target ? paint("[REMOTE HEAD " name " → " target "]","1;35") : paint("[REMOTE " name "]","35")
+      } else {
+        sub(/^refs\/tags\//,"",name)
+        if ($5!="") id=$5
+        label=paint("[TAG " name "]","33")
+      }
+      if ($3 ~ /^refs\/heads\//) localref[id]=name
+      if ($3 ~ /^refs\/remotes\//) {
+        remote[id]=name
+        if ($4!="") remotehead[id]=1
+      }
+      refs[id]=refs[id] label " "
+      next
+    }
+    length($2)>=40 && $2~/^[a-f0-9]+$/ {
+      prefix=$1
+      plain=prefix
+      gsub(/\033\[[0-9;]*m/,"",plain)
+      lane=int((index(plain,"*")-1)/2)
+      sub(/\*/,paint("●", 31+((lane+4)%6)),prefix)
+      label=($2==head ? paint("[HEAD → " (branch?branch:"detached") "]","1;36") " " : "") refs[$2]
+      gsub(/[[:cntrl:]]/," ",$4)
+      if (compact && label!="") {
+        short=($2==head ? paint("[HEAD]","1;36") : "")
+        if (localref[$2]) short=short paint("[L:" localref[$2] "]","32")
+        if (remotehead[$2]) short=short paint("[R:HEAD]","1;35")
+        else if (remote[$2]) short=short paint("[R:" remote[$2] "]","35")
+        if (short!="") label=short " "
+      }
+      print $2 "\t" prefix $3 "  " label $4
     }'
 }
+color=never compact=0
 if [[ ! -t 1 || ! -t 0 ]]; then tree | cut -f2-; exit; fi
+if [[ -z ${NO_COLOR:-} && ${TERM:-} != dumb ]]; then color=always; fi
+if (( $(tput cols 2>/dev/null || echo 80) < 120 )); then compact=1; fi
 command -v fzf >/dev/null || { echo 'fzf가 필요합니다.'; exit 1; }
 viewer=$(dirname "$self")/graph-action.sh
 export JISU_GRAPH_ACTION=$viewer
 while :; do
   # fzf passes only the hidden object ID. Detail and preview return to the same node.
   # shellcheck disable=SC2016
-  if ! result=$(tree | fzf --layout=reverse --border=rounded --no-sort --delimiter=$'\t' --with-nth=2.. \
+  if ! result=$(tree | fzf --ansi --layout=reverse --border=rounded --no-sort --delimiter=$'\t' --with-nth=2.. \
     --prompt='Git › ' --header=$'↑↓ 이동  Enter 상세  Esc 뒤로\nCtrl-E HEAD 수정  Ctrl-P 체리픽  Ctrl-R rebase 예시' \
     --expect=ctrl-e,ctrl-p \
     --bind='enter:execute(bash "$JISU_GRAPH_ACTION" detail {1}),ctrl-r:execute(bash "$JISU_GRAPH_ACTION" preview {1})'); then exit 0; fi
