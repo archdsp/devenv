@@ -25,7 +25,17 @@ echo original > "$HOME/.config/devenv/prompt.sh"
   grep -qx '# upgraded' "$HOME/.config/devenv/starship.toml"
   grep -qx original "$HOME/.config/devenv/prompt.sh"
 )
+echo 'local-only-rule' > "$HOME/AGENTS.md"
+unset CODEX_HOME CLAUDE_CONFIG_DIR JISU_CURSOR_PROJECT
+mkdir -p "$HOME/.codex"
+echo original > "$HOME/.codex/AGENTS.md"
 id=$(bash "$tool" apply)
+grep -qx original "$HOME/.codex/AGENTS.md"
+grep -qx '@~/AGENTS.md' "$HOME/.claude/CLAUDE.md"
+grep -qx 'alwaysApply: true' "$HOME/.cursor/rules/jisu.mdc"
+cmp "$HOME/AGENTS.md" "$HOME/.config/devenv/chatgpt/INSTRUCTIONS.md"
+bash "$root/scripts/agent-rules.sh"
+[[ $(grep -c jisu:begin "$HOME/.codex/AGENTS.md") == 1 ]]
 (
   exported=$(bash "$tool" backup --dir "$tmp/export folder")
   cmp "$exported/starship.toml" "$HOME/.config/devenv/starship.toml"
@@ -81,7 +91,11 @@ if command -v atuin >/dev/null; then
 fi
 (
   apt-cache() { echo 'Candidate: (none)'; }
-  sudo() { [[ "$*" == 'apt-get install -y git '* && "$*" == *' tmux '* ]]; }
+  export BYOBU_PREFIX="$HOME/mock-byobu"
+  unset BYOBU_CONFIG_DIR XDG_CONFIG_HOME XDG_CURRENT_DESKTOP
+  mkdir -p "$BYOBU_PREFIX/share/byobu/keybindings"
+  touch "$BYOBU_PREFIX/share/byobu/keybindings/f-keys.tmux"
+  sudo() { [[ "$*" == 'apt-get install -y git '* && "$*" == *' tmux byobu '* ]]; }
   brew() { [[ "$*" == 'install git-delta dust atuin lazygit' ]]; }
   # shellcheck source=../scripts/ubuntu-tools.sh
   source "$root/scripts/ubuntu-tools.sh"

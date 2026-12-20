@@ -1,6 +1,14 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## v0.11.0 Git 그래프
+## v0.12.0 Doom Emacs와 Ubuntu
+
+[자동완성과 단축키](https://archdsp.github.io/devenv/docs/#completion) · Doom에서 LSP 후보와 선택형 gptel 제안을 함께 사용합니다. Ubuntu는 tmux 기반 Byobu와 GNOME 한영 키 설정을 지원합니다.
+
+### AI 공통 지침
+
+`~/AGENTS.md`가 있으면 `jisu apply`가 Codex·Claude Code와 홈 Cursor 프로젝트에 참조를 추가합니다. 다른 Cursor 프로젝트는 `.cursor/rules/jisu.mdc`를 로컬 Git 제외 목록에 넣고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. ChatGPT에는 `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 직접 입력하세요. [설정 범위](https://archdsp.github.io/devenv/docs/#agent-rules)
+
+## Git 그래프
 
 `jgit graph`에서 로컬과 원격 추적 브랜치, 각 HEAD를 확인합니다. Ctrl-R은 분기 전후를 간단한 그림으로 보여줍니다. Ctrl-N은 공통 조상 이후 커밋 순번의 예상 변화를 보여줍니다. 예: `#01 → #02′`. 미리보기는 이력을 변경하지 않습니다.
 
@@ -336,6 +344,7 @@ Evil과 Doom 기본 키바인딩 모듈을 켜지 않습니다. 기존 키는 �
 | `C-c p` | 기존 Projectile 명령 접두어 |
 | `C-x g` | Magit |
 | `C-c a a`, `C-c a s` | gptel 대화, 선택 내용 전송 |
+| `C-c a t`, `C-c a y`, `C-c a n` | 현재 버퍼 AI 완성 켜기/끄기, 수락, 취소. 활성화하면 입력 후 커서 앞 최대 1,200자를 gptel로 전송 |
 | `C-c a c`, `C-c a i` | Codex, Aider 터미널 |
 | `C-c a l`, `C-c c c` | Claude Code 터미널 |
 | `C-c e` | 현재 프로젝트의 conda 환경 디렉터리 선택 |
@@ -356,7 +365,7 @@ GUI/네이티브 컴파일을 제공한다고 가정하지 않습니다.
 
 - C/C++: clangd, 백그라운드 인덱싱 작업 수 2개. Python: basedpyright.
 - Emacs에서 C/C++·Python LSP는 자동 시작합니다. CMake/YAML/JSON/TOML은
-  필요할 때 `M-x eglot`으로 시작합니다.
+  로컬 파일에서 서버가 설치되어 있으면 자동 시작합니다. Corfu는 두 글자부터 후보를 표시합니다.
 - Neovim은 해당 파일을 열 때 설치된 언어 서버를 자동 시작합니다.
 - Markdown은 기본 편집/문법 강조, Make는 편집과 `M-x compile` / `:make`를 사용합니다.
 - Ruff는 설치하지만 별도 LSP로 중복 실행하지 않습니다. 원하는 프로젝트 환경에서
@@ -421,7 +430,11 @@ Claude Code/Codex/Aider는 실행 파일이 PATH에 있을 때 동작합니다.
 설치 스크립트가 계정 로그인이나 API 키를 변경하지 않습니다.
 CLI는 프로젝트 루트에서 실행하며 Emacs는 같은 프로젝트의 실행 중 세션을 재사용합니다.
 Neovim은 호출마다 새 터미널을 엽니다. 두 편집기 모두 저장되지 않은 버퍼/선택 영역을
-자동 전송하는 IDE 플러그인 구성은 아닙니다. AI 변경 전 파일을 저장하세요.
+기본으로 자동 전송하지 않습니다. Doom AI 완성은 명시적으로 켠 버퍼에서만 작동합니다.
+
+Ubuntu 추가 패키지에서 Byobu를 선택하면 tmux 기반으로 설정됩니다. `Ctrl-]` 다음
+`c`는 새 창, `v/s`는 좌우/상하 분할입니다. Ubuntu GNOME 전체 설치에서 키보드 설정을
+승인하면 Caps Lock을 끄고 오른쪽 Alt를 한영 키로 사용합니다.
 
 - Claude Code: <https://code.claude.com/docs/en/overview>
 - Codex CLI: <https://developers.openai.com/codex/cli/>

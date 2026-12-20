@@ -78,6 +78,7 @@ if have gpg && have gpgconf && have ssh-keygen; then
   check "GPG 기본 키·서브키 생성 및 SSH 공개키 복사" bash tests/dev-gpg.sh
 else skp "GPG 또는 OpenSSH 미설치"; fi
 check "rebase 백업·충돌 해결·중단·복원·병합선" bash tests/dev-rebase.sh
+check "Ubuntu Byobu 및 한영 전환" bash tests/dev-ubuntu-input.sh
 check "Git 그래프·체리픽·HEAD 수정·rebase 예시" bash tests/dev-graph.sh
 check "도움말·자동완성·Git 트리·정리 화면" bash tests/dev-interface.sh
 check "선택 설치·삭제와 14일 업데이트 확인" bash tests/dev-menu.sh
@@ -108,6 +109,7 @@ else skp "python3 tomllib 없음 (TOML, Python 3.11+ 필요)"; fi
 
 sec "Emacs Lisp 괄호 균형"
 if have emacs; then
+  check "Doom inline completion" emacs -Q --batch -l tests/editor-inline.el
   for f in $ELISP_FILES; do
     [ -f "$f" ] || continue
     check "check-parens $f" emacs -Q --batch --eval \

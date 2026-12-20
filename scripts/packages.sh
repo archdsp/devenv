@@ -15,7 +15,7 @@ if [[ $os == Darwin ]]; then
   installed=$(brew list --formula -1)
   casks=$(brew list --cask -1)
 else
-  catalog+=(du-dust git-delta)
+  catalog+=(du-dust git-delta byobu)
   installed=$(dpkg-query -W -f='${db:Status-Status} ${Package}\n' | awk '$1=="installed"{print $2}')
 fi
 options=()
@@ -89,4 +89,7 @@ if [[ $os == Darwin ]]; then
   if (( ${#gui[@]} )); then brew "$action" --cask "${gui[@]}"; fi
 else
   sudo apt-get ${apt_action:+"$apt_action"} "$action" "${cli[@]}"
+  if [[ $action == install && " ${cli[*]} " == *" byobu "* ]]; then
+    bash "$(dirname "$0")/ubuntu-input.sh" byobu
+  fi
 fi

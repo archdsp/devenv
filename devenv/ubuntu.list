@@ -21,6 +21,7 @@ fontconfig
 zsh
 direnv
 tmux
+byobu
 btop
 duf
 hyperfine

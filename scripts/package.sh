@@ -12,7 +12,7 @@ trap 'rm -rf "$tmp"' EXIT
 base="$tmp/pkg/usr/share/archdsp-devenv"
 mkdir -p "$base" "$tmp/pkg/usr/bin" "$tmp/pkg/DEBIAN"
 chmod 755 "$tmp/pkg"
-git -c tar.umask=0022 archive "${2:-HEAD}" -- VERSION bin/{jisu,jisu-status,devenv,jcat,jgit} scripts/{commands.tsv,markdown.pl,help.sh,jisu.bash,_jisu} scripts/{setup,setup-editors,terminal,ubuntu-tools,manage,tools,deps,personal,setup-touchid,packages,gpg,gpg-github,maintenance,log,graph-action,rebase,menu,notice}.sh \
+git -c tar.umask=0022 archive "${2:-HEAD}" -- VERSION bin/{jisu,jisu-status,devenv,jcat,jgit} scripts/{commands.tsv,markdown.pl,help.sh,jisu.bash,_jisu} scripts/{setup,setup-editors,terminal,agent-rules,ubuntu-tools,ubuntu-input,manage,tools,deps,personal,setup-touchid,packages,gpg,gpg-github,maintenance,log,graph-action,rebase,menu,notice}.sh \
   devenv/{Brewfile,ubuntu.list,shell,git/common.gitconfig} editors .emacs .emacs.d |
   tar xf - -C "$base"
 install -m755 "$base/bin/"{devenv,jisu,jisu-status,jcat,jgit} "$tmp/pkg/usr/bin/"

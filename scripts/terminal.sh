@@ -67,6 +67,7 @@ case ${1:-check} in
     done ;;
   apply)
     backup
+    bash "$root/scripts/agent-rules.sh" >&2
     cp "$root"/devenv/shell/{prompt.sh,cpu.zsh,starship.toml,interactive.sh} "$dest/"
     cp "$root/devenv/shell/atuin.toml" "$dest/atuin/config.toml"
     cp "$root/devenv/git/common.gitconfig" "$dest/git/"

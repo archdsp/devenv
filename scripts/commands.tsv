@@ -34,7 +34,7 @@
 백업|backup --dir|PATH|평문 백업을 지정한 개인 폴더로 내보내기|backup --dir ~/Backups|/home/user/Backups/backup.ABCD1234|~/.config/devenv/ → PATH/backup.ID/
 백업|backup --repo|OWNER/NAME|본인 소유 비공개 저장소에 암호화 후 업로드|backup --repo suyeon/private-settings|로컬 백업: backup.ABCD1234|~/.local/share/devenv/terminal/ · 기본 브랜치 jisu/backup.ID.tar.gpg
 백업|restore|ID|현재 설정을 백업한 뒤 지정한 ID 복원|restore backup.ABCD1234|backup.XYZ12345|~/.local/share/devenv/terminal/ → ~/.config/devenv/
-백업|apply||현재 설정 백업 후 배포본 적용|apply|backup.ABCD1234|~/.config/devenv/ 덮어쓰기 · ~/.local/share/devenv/terminal/
+백업|apply||공통 설정 백업·적용 및 홈 AGENTS.md 연결, ChatGPT용 파일 생성|apply|backup.ABCD1234|~/.config/devenv/ 덮어쓰기 · ~/.local/share/devenv/terminal/
 백업|check||설치본과 설정 파일 비교|check|일치하면 출력 없음|~/.config/devenv/ 읽기
 관리|update||설치 패키지와 수정하지 않은 셸 설정 갱신|update|Upgrading jisu|Homebrew 또는 APT · ~/.config/devenv/
 관리|uninstall||프로그램 제거, 개인 설정 유지|uninstall|Uninstalling jisu|Homebrew 또는 APT 설치 경로

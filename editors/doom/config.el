@@ -33,7 +33,17 @@
                '((json-mode json-ts-mode) . ("vscode-json-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs
                '((toml-ts-mode conf-toml-mode) . ("taplo" "lsp" "stdio"))))
-;; Config files use syntax editing by default. M-x eglot enables their LSP.
+(defun devenv/ensure-lsp (server)
+  (when (and buffer-file-name (not (file-remote-p buffer-file-name))
+             (executable-find server))
+    (eglot-ensure)))
+(dolist (entry '((yaml-mode yaml-ts-mode "yaml-language-server")
+                 (json-mode json-ts-mode "vscode-json-language-server")
+                 (conf-toml-mode toml-ts-mode "taplo")
+                 (cmake-mode cmake-ts-mode "cmake-language-server")))
+  (dolist (mode (butlast entry))
+    (add-hook (intern (format "%s-hook" mode))
+              (apply-partially #'devenv/ensure-lsp (car (last entry))))))
 (add-to-list 'auto-mode-alist '("\\.toml\\'" . conf-toml-mode))
 
 (defun devenv/project-root ()
@@ -101,11 +111,15 @@
 (autoload 'gptel "gptel" nil t)
 (autoload 'gptel-send "gptel" nil t)
 (after! gptel (setq gptel-default-mode 'markdown-mode))
+(load! "inline")
 
 ;; Preserve original prefixes; don't inherit Doom's C-c leader bindings.
 (defvar devenv/ai-map
   (let ((map (make-sparse-keymap)))
     (define-key map (kbd "a") #'gptel)
+    (define-key map (kbd "t") #'devenv/inline-mode)
+    (define-key map (kbd "y") #'devenv/inline-accept)
+    (define-key map (kbd "n") #'devenv/inline-clear)
     (define-key map (kbd "s") #'gptel-send)
     (define-key map (kbd "c") #'my/codex-vterm)
     (define-key map (kbd "i") #'my/aider-vterm)

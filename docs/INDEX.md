@@ -6,9 +6,27 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
-macOS · Ubuntu 24.04 이상 · v0.11.0
+<a id="completion"></a>
+### Doom 자동완성과 Ubuntu 키보드
 
-[v0.11.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.11.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+- Doom: Eglot과 Corfu로 Python, C/C++, CMake, JSON, YAML, TOML을 완성합니다. 설치된 서버가 필요합니다.
+- `M-x gptel-menu`에서 인증된 백엔드를 확인하고 `C-c a t`로 현재 파일만 활성화합니다. 줄 끝에서 1초 쉬면 앞쪽 최대 1,200자를 전송합니다. 민감한 파일에서는 켜지 마세요. 회색 제안은 `C-c a y`로 수락하고 `C-c a n`으로 지웁니다.
+- Ubuntu: `byobu`를 새로 시작하고 `Ctrl-]`를 누른 뒤 `c` 새 창, `n/p` 다음/이전 창, `v/s` 좌우/상하 분할, `h/j/k/l` 이동, `d` 분리. 기존 Byobu 설정은 변경 전 같은 경로에 백업합니다.
+- GNOME 전체 설치에서 키보드 변경을 승인하면 IBus Hangul을 추가합니다. 다시 로그인하고 Super+Space로 한국어(Hangul)를 선택하세요. Caps Lock은 꺼지고 오른쪽 Alt가 한영 키가 됩니다. SSH 세션에서는 변경하지 않습니다.
+
+<a id="agent-rules"></a>
+### AI 공통 지침
+
+`jisu apply`는 비어 있지 않은 `~/AGENTS.md`가 있을 때만 동작하는 AI 설정 단계를 포함합니다. 기존 파일의 변경 전 사본은 `~/.local/share/devenv/agent-rules/backup.*`에 별도 보관합니다. 셸 복원에는 포함되지 않습니다.
+
+- Codex: `$CODEX_HOME/AGENTS.md`(기본 ~/.codex) 또는 사용 중인 AGENTS.override.md에 홈 지침을 읽으라는 안내를 추가합니다. 홈 파일 접근 권한이 필요합니다.
+- Claude Code: `~/.claude/CLAUDE.md`에서 홈 파일을 가져옵니다. 새 세션에서 외부 파일 승인이 필요할 수 있습니다.
+- Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
+- ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
+
+macOS · Ubuntu 24.04 이상 · v0.12.0
+
+[v0.12.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.12.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 
