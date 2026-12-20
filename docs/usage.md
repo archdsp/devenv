@@ -1,12 +1,17 @@
 # jisu 사용 안내
 
+[검색 가능한 전체 매뉴얼](https://archdsp.github.io/devenv/docs/) · [초기 설정](https://archdsp.github.io/devenv/docs/#setup) · [백업과 복원](https://archdsp.github.io/devenv/docs/#backup)
+
+처음 설치하는 경우 `jisu version` → `jisu setup` → 새 셸 → `jisu doctor` 순서로 진행합니다.
+이미 설정한 컴퓨터에서 상태만 확인하려면 `jisu-status`를 실행하세요. 다시 설치할 필요가 없습니다.
+
 설치 후 `jisu version`과 `jisu-status`로 버전과 명령 연결을 확인하세요.
 0.2.1부터 홈의 미승인 `~/.envrc`는 실행하지 않고 반복되는 차단 안내만 숨깁니다.
 프로젝트별 경고와 실행 오류는 유지됩니다. 직접 `direnv status`로 승인 상태를 확인할 수 있습니다.
 
 ## 시작
 
-[설치 절차](../README.md)에서 운영체제를 선택한 뒤 일반 사용자로 `jisu setup`을 실행하세요.
+[설치 절차](https://archdsp.github.io/devenv/docs/#install)에서 운영체제를 선택한 뒤 일반 사용자로 `jisu setup`을 실행하세요.
 Git 이름과 이메일은 로컬에 저장됩니다. GPG 지문과 GitHub 로그인은 선택 사항입니다.
 시스템 도구 설치를 선택하면 Python, GCC/G++, Clang, Make, CMake, Bash와 Zsh를
 Homebrew 또는 Ubuntu 저장소에서 갱신합니다. 운영체제에 따라 최신 upstream 버전과 다를 수 있습니다.
@@ -32,7 +37,8 @@ Cursor 앱을 사용합니다. 로그인은 서비스별로 직접 합니다. �
   검색 결과만으로 제품을 확정하지 마세요. 패키지 관리자 밖에서 설치한 제품은 공식 제거기를 사용합니다.
   전역 백그라운드 항목 초기화나 임의 경로 삭제는 하지 않습니다.
 - `jisu hostname`은 새 이름을 확인한 뒤 적용합니다. `jisu touchid`는 macOS 로컬 sudo용입니다.
-  사용자 정책을 백업하고 암호 인증을 유지합니다. SSH·원격 세션은 Touch ID 대상이 아닙니다.
+  필수 암호 인증보다 먼저 지문 인증이 실행되는지 검사합니다. 기존 사용자 인증 규칙이 있으면 자동 수정을 중단합니다.
+  Mac 터미널에서 설정 후 `sudo -k && sudo -v`로 확인하세요. SSH·원격 세션은 Touch ID 대상이 아닙니다.
 
 ## 협업
 

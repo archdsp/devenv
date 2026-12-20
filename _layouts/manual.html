@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ page.title }} | jisu</title>
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;background:#fafcfb;color:#1a302c;font:16px/1.8 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,main{max-width:1100px;margin:auto;padding:0 24px}header{height:74px;display:flex;align-items:center;gap:24px;border-bottom:1px solid #cfddd7}
+a{color:#026952;text-underline-offset:4px}header a,nav a{text-decoration:none}header a:first-child{font:700 29px monospace;margin-right:auto}
+main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:64px;padding-block:38px 120px}
+aside{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto}
+input{width:100%;font:inherit;padding:7px 12px;border:1px solid #94afa7;border-radius:6px;background:white;color:inherit}
+nav a{display:block;font-size:15px;padding:5px 12px;border-left:2px solid #d6e4dd;color:#445852}
+nav a:hover,nav a[aria-current]{border-color:#008060;background:#e1f5eb;color:#074e40}
+article{min-width:0}h1,h2,h3{line-height:1.35}h1{margin:0;font-size:38px}h2{margin:48px 0 15px;border-top:1px solid #d0dfda;padding-top:30px;font-size:25px}h3{margin-top:30px}
+code{font:0.93em/1.65 ui-monospace,monospace;background:#e5f2ec;padding:2px 4px;border-radius:3px}
+pre{background:#102021;color:#c8fbe9;overflow:auto;padding:18px;margin:0 0 18px;border-radius:0 0 6px 6px}pre code{padding:0;background:none}
+.bar{display:flex;justify-content:space-between;align-items:center;background:#1d3939;color:#b6dcd3;padding:6px 14px;border-radius:6px 6px 0 0;font:14px monospace}
+button{color:white;background:transparent;border:1px solid #678582;border-radius:4px;padding:5px 10px;cursor:pointer}
+ul,ol{padding-left:23px}li{margin-block:6px}output{display:block;font-size:14px;margin:10px 0}summary{cursor:pointer;font-weight:650}video{width:100%;aspect-ratio:16/9}
+@media(max-width:780px){main{display:block;padding:22px 18px 80px}header{padding:0 18px;gap:14px}aside{position:static;max-height:none;margin-bottom:24px}h1{font-size:30px}nav{max-height:210px;overflow:auto}}
+</style>
+</head>
+<body>
+<header><a href="../">jisu</a><a href="../jisu-demo.mp4">설치 영상</a><a href="https://github.com/archdsp/devenv">GitHub</a></header>
+<main>
+<aside hidden>
+<input type="search" aria-label="매뉴얼 검색" placeholder="명령 또는 주제 검색">
+<output aria-live="polite"></output>
+<details open><summary>목차</summary><nav aria-label="목차"></nav></details>
+</aside>
+<article>{{ content }}</article>
+</main>
+<script>
+const $ = selector => document.querySelector(selector);
+const sections = Array.from(document.querySelectorAll('h2'), heading => {
+  const section = document.createElement('section');
+  heading.before(section);
+  section.append(heading);
+  while(section.nextElementSibling && section.nextElementSibling.tagName !== 'H2') section.append(section.nextElementSibling);
+  const link = document.createElement('a');
+  link.href = '#' + heading.id;
+  link.textContent = heading.textContent;
+  $('nav').append(link);
+  return {section,link,heading,text:section.textContent.toLowerCase()};
+});
+const menu = $('details'), search = $('input');
+const mobile = () => matchMedia('(max-width:780px)').matches;
+menu.open = !mobile();
+$('aside').hidden = false;
+function mark(){
+  const visible = sections.filter(item => !item.section.hidden);
+  const active = visible.filter(item => item.heading.getBoundingClientRect().top < 100).pop() || visible[0];
+  sections.forEach(item => item === active ? item.link.setAttribute('aria-current','location') : item.link.removeAttribute('aria-current'));
+}
+function filter(){
+  const q = search.value.trim().toLowerCase();
+  let count = 0;
+  for(const item of sections){
+    item.section.hidden = item.link.hidden = !item.text.includes(q);
+    if(!item.section.hidden) count++;
+  }
+  $('output').textContent = q ? (count ? count+'개 항목' : '검색 결과 없음') : '';
+  if(q) menu.open = true;
+  mark();
+}
+search.oninput = filter;
+$('nav').onclick = () => { if(mobile()) menu.open = false; };
+window.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('hashchange',()=>{
+  const target = document.getElementById(location.hash.slice(1));
+  if(target && target.closest('[hidden]')){ search.value=''; filter(); target.scrollIntoView(); }
+});
+mark();
+document.querySelectorAll('pre').forEach(pre=>{
+  const bar=document.createElement('div'), button=document.createElement('button');
+  bar.className='bar'; bar.textContent='Shell'; button.textContent='복사';
+  button.onclick=async()=>{
+    try{await navigator.clipboard.writeText(pre.textContent.trimEnd()); button.textContent='복사됨';}
+    catch{button.textContent='직접 선택해 주세요';}
+    setTimeout(()=>button.textContent='복사',1800);
+  };
+  bar.append(button); pre.before(bar);
+});
+</script>
+</body></html>

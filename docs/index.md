@@ -1,0 +1,271 @@
+---
+layout: manual
+title: 사용 매뉴얼
+---
+
+# jisu 사용 매뉴얼
+
+macOS · Ubuntu 24.04 이상 · v0.2.2
+
+처음이라면 설치 → 초기 설정 → 상태 확인 순서로 진행하세요.
+이미 설치했다면 [Touch ID](#touchid), [백업과 복원](#backup), [문제 해결](#trouble)로 바로 이동할 수 있습니다.
+
+## 01. 설치 전 확인
+{: #install}
+
+터미널에서 운영체제와 기존 명령 위치를 확인합니다. Darwin은 macOS, Linux는 배포판 확인이 필요합니다.
+
+```bash
+uname -sm
+command -v jisu
+command -v devenv
+```
+
+이미 jisu가 있다면 다시 설치하지 말고 [업데이트](#update)를 확인하세요.
+다른 제품의 `devenv`가 있다면 이름이 충돌할 수 있습니다. 경로를 확인하기 전에 삭제하지 마세요.
+패키지 설치와 개인 설정은 별개입니다. `jisu setup`에는 sudo를 붙이지 마세요.
+
+## 02. macOS 설치
+{: #macos}
+
+먼저 [Homebrew](https://brew.sh/)를 준비합니다. 이전 archdsp-devenv 패키지를 쓰는 경우에만
+`brew unlink archdsp/devenv/archdsp-devenv`로 연결을 해제합니다. 기존 설정 파일은 남습니다.
+
+```bash
+brew tap archdsp/devenv https://github.com/archdsp/devenv.git
+```
+
+신뢰 확인을 요청하면 [Formula](https://github.com/archdsp/devenv/blob/main/Formula/jisu.rb)를 검토한 뒤
+해당 패키지만 승인합니다. 이전 Homebrew에 trust 명령이 없으면 다음 설치 단계로 넘어갑니다.
+
+```bash
+brew trust --formula archdsp/devenv/jisu
+```
+
+```bash
+brew install archdsp/devenv/jisu
+jisu version
+```
+
+## 03. Ubuntu 설치
+{: #ubuntu}
+
+Ubuntu 버전을 확인하고 APT 서명 확인에 필요한 프로그램을 준비합니다.
+
+```bash
+cat /etc/os-release
+sudo apt-get update
+sudo apt-get install curl ca-certificates gnupg
+```
+
+아래 블록 전체를 실행하세요. 공개키 지문이 일치해야만 전용 키와 저장소를 등록합니다.
+실패하면 검증을 해제하지 말고 [릴리스](https://github.com/archdsp/devenv/releases)와 지문을 확인하세요.
+
+```bash
+(
+  set -eu
+  url=https://github.com/archdsp/devenv/releases/latest/download
+  key=$(mktemp)
+  trap 'rm -f "$key"' EXIT
+  curl -fsSL "$url/devenv.gpg" -o "$key"
+  test "$(gpg --show-keys --with-colons "$key" | awk -F: '$1=="fpr"{print $10}')" = 9180AF15A882E5EE17C45FCEA2793D5BB23BF1AD
+  sudo install -Dm644 "$key" /etc/apt/keyrings/archdsp-devenv.gpg
+  echo "deb [signed-by=/etc/apt/keyrings/archdsp-devenv.gpg] $url ./" | sudo tee /etc/apt/sources.list.d/archdsp-devenv.list
+  sudo apt-get update
+  sudo apt-get install jisu
+)
+```
+
+```bash
+apt-cache policy jisu
+jisu version
+```
+
+## 04. 초기 설정
+{: #setup}
+
+<video controls playsinline preload="metadata" src="../jisu-demo.mp4" aria-label="Vim, Zsh와 예시 계정을 선택하는 설정 영상"></video>
+
+영상은 이미 도구가 설치된 Mac에서 로그인과 다운로드를 생략한 예시입니다.
+
+```bash
+jisu setup
+```
+
+1. **편집기**: Emacs, Neovim, Vim, Doom Emacs 중 하나를 번호로 고릅니다. Doom 설치는 conda와 통합 편집기 설치기를 사용합니다.
+2. **셸**: Zsh 또는 Bash를 고릅니다. 선택한 셸의 시작 파일에 설정을 연결하며 로그인 셸 자체는 바꾸지 않습니다.
+3. **Git**: 커밋에 표시할 이름과 이메일을 입력합니다. 공개 저장소라면 GitHub의 비공개 이메일 주소도 사용할 수 있습니다.
+4. **서명**: 기존 비밀키의 지문만 입력합니다. Enter는 기존 설정 유지입니다. 개인키 내용이나 암호를 입력하는 단계가 아닙니다.
+5. **인증**: login은 브라우저를 통한 GitHub HTTPS 로그인입니다. 기존 인증을 계속 쓸 경우 skip을 선택합니다.
+6. **패키지**: install은 개발 도구를 설치합니다. skip은 선택한 편집기와 셸이 이미 있는 경우에만 사용합니다.
+7. **확인**: 요약을 검토하고 y를 입력하세요. 마지막에 출력되는 백업 경로를 기록한 뒤 새 터미널을 엽니다.
+
+선택한 셸에 맞게 `exec zsh -l` 또는 `exec bash -l`을 실행해도 됩니다. 이후 아래 명령으로 확인하세요.
+
+```bash
+jisu doctor
+git config --show-origin --get user.email
+git config --get core.editor
+```
+
+## 05. 개발 도구와 AI
+{: #tools}
+
+`jisu tools`는 Git 사용자 정보를 다시 입력하지 않고 도구 설치를 진행합니다.
+실행 직후 패키지 관리자 작업을 시작하므로 상태만 확인하려면 `jisu doctor`를 사용하세요.
+Python, GCC/G++, Clang, Make, CMake, Bash, Zsh는 Homebrew 또는 Ubuntu 저장소에서 제공하는 버전을 사용합니다.
+기존 conda 환경을 일괄 업그레이드하지 않습니다.
+
+- AI 설치 질문의 기본값은 예입니다. CLI는 Codex, Claude Code, Cursor Agent이며 각 서비스에 별도로 로그인합니다.
+- macOS는 지원되는 데스크톱 앱을 설치합니다. Intel Mac에서는 ChatGPT 웹을 사용합니다.
+- Ubuntu 그래픽 세션에서는 Cursor 앱과 ChatGPT·Claude 웹 바로가기를 설치합니다. 서버에서는 그래픽 앱을 생략합니다.
+- Anaconda가 없으면 설치 파일의 SHA256을 확인하고 설치기를 시작합니다. 사용 조건과 설치 위치를 검토하세요.
+
+## 06. 상태와 모니터링
+{: #status}
+
+```bash
+jisu --tui
+```
+
+번호를 입력하고 Enter를 누르면 해당 작업이 실행됩니다. 메뉴로 돌아오면 0을 입력해 종료합니다.
+상태만 보고 싶으면 아래 명령 중 하나를 선택하세요.
+
+- `jisu status` 또는 `jisu-status`: 호스트, 루트 디스크, 메모리, 현재 계정의 프로세스 수와 도구 경로를 표시합니다.
+- `jisu profile`: CPU 사용률 상위 프로세스와 짧은 시스템 통계를 표시합니다. RSS 합계에는 공유 메모리가 중복될 수 있습니다.
+- `jisu monitor`: btop이 있으면 btop, 아니면 top을 실행합니다. q로 종료합니다.
+- `jisu doctor`: 필수 명령과 관리 파일을 확인합니다. optional 표시는 선택 도구가 없다는 뜻입니다.
+
+## 07. Touch ID와 sudo
+{: #touchid}
+
+Mac의 시스템 설정에서 지문을 등록하고, SSH나 tmux가 아닌 Mac의 로컬 터미널에서 시작하세요.
+0.2.1 이하는 필수 암호 인증 뒤에 있는 지문 설정도 완료로 표시할 수 있으므로 먼저 [업데이트](#update)합니다.
+
+```bash
+jisu version
+jisu status
+jisu touchid
+```
+
+1. 설정 질문에 y로 답합니다. 시스템 파일을 변경하려면 **처음 한 번은 관리자 암호**가 필요할 수 있습니다.
+2. jisu는 필수 암호 인증보다 먼저 지문 인증이 실행되는지 검사합니다. 지원되는 구성에서만 macOS의 `/etc/pam.d/sudo_local`에 인증 규칙을 추가합니다.
+3. 다음 명령은 이전 sudo 인증을 무효화한 뒤 다시 인증합니다. 지문 안내가 나타나면 센서에 손가락을 대세요.
+
+```bash
+sudo -k && sudo -v
+```
+
+**계속 암호를 묻는 경우**: 기본 터미널에서 먼저 확인하세요. 지문 사용 불가, 원격 접속, 관리 정책 등으로 암호가 필요할 수 있습니다.
+기존 사용자 인증 규칙이 있거나 sudo_local을 먼저 불러오지 않는 시스템이면 자동 변경을 중단합니다.
+아래 명령은 파일을 수정하지 않고 인증 순서만 표시합니다. 회사 관리 장비라면 관리자에게 정책 확인을 요청하세요.
+
+```bash
+grep -n '^auth' /etc/pam.d/sudo
+if test -f /etc/pam.d/sudo_local; then grep -n '^auth' /etc/pam.d/sudo_local; fi
+```
+
+암호 인증은 비상 수단으로 유지됩니다. 인증을 생략하는 설정이 아닙니다.
+
+## 08. 디스크와 정리
+{: #clean}
+
+```bash
+jisu storage "$HOME/Downloads"
+```
+
+같은 파일 시스템에서 사용량이 큰 디렉터리부터 최대 20개를 보여줍니다. 대상 폴더를 생략하면 홈 전체를 검사하므로 시간이 걸릴 수 있습니다.
+
+- `jisu clean`: Homebrew 정리 후보 또는 APT 캐시 크기를 확인하고 정리합니다. conda 압축 캐시는 별도로 묻습니다.
+- `jisu dns`: DNS 캐시만 비웁니다. 브라우저 기록이나 인증 쿠키를 삭제하지 않습니다.
+- `jisu apps`: Homebrew Cask나 Ubuntu 설치 패키지를 조회합니다. 제거하지 않으려면 이름 입력에서 Enter를 누릅니다.
+- `jisu security`: TouchEn, CrossEX, KeySharp, AhnLab 등의 후보를 찾습니다. 이름 일치만으로 제거하지 마세요. macOS의 별도 설치 제품은 공식 제거기를 이용합니다.
+- `jisu repo .`: 현재 Git 저장소의 상태와 객체 크기, 병합된 브랜치를 확인합니다. 동의하면 객체를 압축합니다. 브랜치를 삭제하지 않습니다.
+- `jisu hostname`: 새 컴퓨터 이름을 입력하고 확인합니다. 영문·숫자와 중간 하이픈만 사용하세요. 기존 네트워크 연결 이름이 달라질 수 있습니다.
+
+## 09. 파일 강조와 별칭
+{: #alias}
+
+```bash
+jcat README.md
+jisu cat ~/.gitconfig
+jisu alias suyeon
+suyeon status
+scat README.md
+```
+
+bat 또는 batcat이 파일 종류를 인식합니다. 없으면 일반 텍스트로 표시합니다.
+숨김 파일의 토큰이나 암호는 가려지지 않습니다. 화면을 공유할 때 주의하세요.
+별칭은 `~/.local/bin`에 생성됩니다. 기존 명령과 이름이 겹치면 중단합니다.
+다른 이름으로 바꾸려면 먼저 `jisu alias --remove`를 실행합니다.
+
+## 10. 백업과 복원
+{: #backup}
+
+```bash
+jisu backup
+ls -lt ~/.local/share/devenv/terminal/
+```
+
+출력된 `backup.`으로 시작하는 ID를 기록하세요. 복구 시 `jisu restore` 뒤에 실제 ID를 붙입니다.
+복원 직전에도 현재 상태를 백업합니다. 복원한 설정이 설치본과 다르면 `jisu check`에서 차이를 표시하는 것이 정상입니다.
+
+대상은 공통 셸·프롬프트, Starship, Atuin, Git 공통 설정과 페이저입니다.
+개인 Git 계정, SSH, GPG 개인키, 설치한 앱, 프로젝트 파일은 복구하지 않습니다.
+초기 설정 시의 시작 파일 백업은 별도의 `~/.local/share/devenv/profile.*`에 있으며 restore ID와 다릅니다.
+
+## 11. 이슈와 주간 PR
+{: #deps}
+
+`jisu issue`는 GitHub CLI로 공개 저장소에 제목과 본문을 올립니다. 제출 전 내용을 검토하세요.
+내부 주소, 회사 정보, 토큰은 입력하지 마세요.
+
+`jisu deps`는 codex, claude, agent 중 하나를 선택하고 승인하면 월요일 오전 10시에 실행되도록 등록합니다.
+macOS는 launchd, Ubuntu는 cron을 사용합니다. AI 이용 비용이 발생할 수 있습니다.
+공개 편집기 npm 의존성 변경을 선택한 AI에 검토 요청하고 결과를 초안 PR 본문으로 사용합니다.
+전체 시스템을 자동 업데이트하거나 자동 병합하지 않습니다.
+
+- 준비: npm, Node.js, Git, gh, 인증된 AI CLI, GPG 서명 및 GitHub 푸시 권한.
+- `jisu deps run`: 예약을 기다리지 않고 실행합니다. 변경이 없거나 기존 PR이 있으면 새 PR을 만들지 않습니다.
+- `jisu deps off`: 예약을 해제합니다. 로그는 `~/.local/share/jisu/weekly.log`에서 확인합니다.
+
+## 12. 업데이트와 제거
+{: #update}
+
+```bash
+jisu update
+jisu version
+jisu check
+```
+
+**update**는 설치된 프로그램을 갱신합니다. **apply**는 관리하는 공통 설정을 백업한 다음 패키지 버전으로 덮어씁니다.
+직접 편집한 내용이 있다면 차이를 먼저 검토하세요. Touch ID 명령만 업데이트할 때는 apply가 필요 없습니다.
+Git 복제본에서 실행한 경우 패키지 관리자가 아니라 Git으로 갱신합니다.
+
+제거하려면 등록한 경우에만 `jisu deps off`와 `jisu alias --remove`를 먼저 실행한 뒤
+`jisu uninstall`을 사용하세요. 개인 설정과 별도 설치한 프로그램은 유지됩니다.
+
+## 13. 문제 해결
+{: #trouble}
+
+### command not found: jisu
+
+새 터미널을 열고 `command -v jisu`를 실행합니다. macOS는 `brew list --versions jisu`,
+Ubuntu는 `apt-cache policy jisu`로 설치 여부를 확인합니다. 별칭만 없으면 PATH에 `~/.local/bin`이 있는지 확인합니다.
+
+### direnv: .envrc is blocked
+
+홈의 미승인 파일은 자동 실행하지 않습니다. 기존 사용자는 `jisu apply` 후 셸을 새로 열면 홈 차단 안내만 숨겨집니다.
+프로젝트의 경고는 의도적으로 유지합니다. `direnv status`에서 대상 경로를 확인하고 내용을 검토한 후에만 승인하세요.
+
+### Git 계정이나 서명이 예상과 다를 때
+
+대상 저장소에서 아래 명령으로 설정의 출처를 확인하세요. 경로별 계정 설정이 전역값보다 우선할 수 있습니다.
+
+```bash
+git config --show-origin --get user.email
+git config --show-origin --get commit.gpgsign
+git log -1 --format='%h %G?'
+```
+
+해결되지 않으면 [이슈](https://github.com/archdsp/devenv/issues)에 OS, jisu 버전, 재현 순서를 남겨주세요. 개인 정보는 제외하세요.

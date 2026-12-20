@@ -81,6 +81,8 @@
 !docs/
 !docs/**/
 !docs/**/*.md
+!_layouts/
+!_layouts/manual.html
 !index.html
 !jisu-demo.mp4
 !Formula/jisu.rb

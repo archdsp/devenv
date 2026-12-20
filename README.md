@@ -1,9 +1,12 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-[설치 영상](https://archdsp.github.io/devenv/jisu-demo.mp4) · [사용 안내](docs/usage.md) · [Wiki](https://github.com/archdsp/devenv/wiki)
+[사용 매뉴얼](https://archdsp.github.io/devenv/docs/) · [설치 영상](https://archdsp.github.io/devenv/jisu-demo.mp4) · [문제 해결](https://archdsp.github.io/devenv/docs/#trouble) · [명령 요약](docs/usage.md) · [Wiki](https://github.com/archdsp/devenv/wiki)
 
 `jisu --tui`로 메뉴를 열고 `status`에서 상태를 확인하세요. 신규 설치에는 `jisu setup`,
 기존 환경의 도구 갱신에는 `jisu tools`를 사용합니다. 설치 스크립트는 일반 사용자로 실행합니다.
+
+macOS에서 sudo가 계속 암호를 요구하면 [Touch ID 설정 순서](https://archdsp.github.io/devenv/docs/#touchid)를
+확인하세요. 0.2.2부터 `jisu touchid`는 필수 암호 인증 뒤에 있는 지문 설정을 정상으로 간주하지 않습니다.
 
 ## 패키지 설치
 

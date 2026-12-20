@@ -5,6 +5,17 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp" PATH="$tmp/.local/bin:$root/bin:$PATH"
 cd "$tmp"
+check_touchid() { bash "$root/scripts/setup-touchid.sh" --check "$tmp"; }
+printf 'auth include sudo_local\nauth required pam_opendirectory.so\nauth sufficient pam_tid.so\n' > sudo
+if check_touchid; then exit 1; fi
+printf '#auth sufficient pam_tid.so\n' > sudo_local
+if check_touchid; then exit 1; fi
+printf 'auth sufficient pam_tid.so\n' > sudo_local
+check_touchid
+printf 'auth required pam_opendirectory.so\nauth include sudo_local\n' > sudo
+if check_touchid; then exit 1; fi
+printf 'auth sufficient pam_tid.so\n' > sudo
+check_touchid
 mkdir -p docs/sub
 git init -q
 echo one > README.md

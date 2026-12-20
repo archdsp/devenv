@@ -14,7 +14,8 @@ status() {
   if [[ $os == Darwin ]]; then
     sysctl hw.memsize
     vm_stat | sed -n '1,5p'
-    if grep -Eq '^[[:space:]]*auth.*pam_tid\.so' /etc/pam.d/sudo /etc/pam.d/sudo_local 2>/dev/null; then echo 'sudo Touch ID: configured'; fi
+    if bash "$root/scripts/setup-touchid.sh" --check; then echo 'sudo Touch ID: configured'
+    else echo 'sudo Touch ID: not configured or ordered after password (jisu touchid)'; fi
   else free -h; fi
   ps -U "$UID" -o rss=,pcpu= | awk '{n++;r+=$1;c+=$2}END{printf "User: %d processes | CPU %.1f%% | RSS %.1f GiB\n",n,c,r/1048576}'
   for tool in codex claude agent cursor conda python3 cc c++ make cmake bash zsh; do
@@ -105,7 +106,13 @@ case $1 in
     fi ;;
   touchid)
     [[ $os == Darwin ]] || { echo 'macOS only'; exit 2; }
-    if grep -Eq '^[[:space:]]*auth.*pam_tid\.so' /etc/pam.d/sudo /etc/pam.d/sudo_local 2>/dev/null; then echo 'Touch ID already configured'; exit 0; fi
-    if confirm '로컬 sudo에 Touch ID를 추가할까요?'; then sudo /bin/bash "$root/scripts/setup-touchid.sh"; fi ;;
+    if [[ -n ${SSH_CONNECTION:-} ]]; then echo 'Mac의 로컬 터미널에서 실행하세요.'; exit 2; fi
+    if bash "$root/scripts/setup-touchid.sh" --check; then
+      echo 'Touch ID already configured'
+    elif confirm '로컬 sudo에서 암호보다 먼저 Touch ID를 사용하도록 설정할까요?'; then
+      sudo /bin/bash "$root/scripts/setup-touchid.sh"
+      bash "$root/scripts/setup-touchid.sh" --check
+    else exit 0; fi
+    echo '인증 확인: sudo -k && sudo -v (Touch ID를 사용할 수 없으면 암호 사용)' ;;
   *) exit 2 ;;
 esac
