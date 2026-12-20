@@ -40,7 +40,7 @@ esac
 if [[ ${2:-} == --tui && $1 != gpg ]]; then set -- --tui; fi
 if [[ -t 0 && -t 2 && -z ${JISU_CHECKED:-} && ${JISU_UPDATE_CHECK:-1} != 0 ]]; then
   case ${1:-help} in
-    update|uninstall|version|-V|--version|cat|deps) ;;
+    env|update|uninstall|version|-V|--version|cat|deps) ;;
     *) export JISU_CHECKED=1; bash "$root/scripts/notice.sh" "$(cat "$root/VERSION")" >&2 || : ;;
   esac
 fi
@@ -49,6 +49,7 @@ case ${1:-help} in
   --tui|status|monitor|profile|storage|clean|dns|apps|security|hostname|touchid|repo)
     exec bash "$root/scripts/manage.sh" "$@" ;;
   log) shift; exec bash "$root/scripts/log.sh" "$@" ;;
+  env) exec bash "$root/scripts/env.sh" ;;
   mcp) shift; exec node "$root/scripts/lib/mcp.cjs" "$@" ;;
   tools) exec bash "$root/scripts/tools.sh" ;;
   gpg) if [[ ${3:-} == --tui ]]; then export JISU_GPG_TUI=1; fi

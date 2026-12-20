@@ -79,6 +79,7 @@ if have gpg && have gpgconf && have ssh-keygen; then
 else skp "GPG 또는 OpenSSH 미설치"; fi
 check "rebase 백업·충돌 해결·중단·복원·병합선" bash tests/dev-rebase.sh
 check "Ubuntu Byobu 및 한영 전환" bash tests/dev-ubuntu-input.sh
+check "Git 계정과 원격 인증정보 보호" bash tests/dev-env.sh
 if have node; then check "MCP 인증정보 거부 및 동명 설정 보호" bash tests/dev-mcp.sh; fi
 check "Git 그래프·체리픽·HEAD 수정·rebase 예시" bash tests/dev-graph.sh
 check "도움말·자동완성·Git 트리·정리 화면" bash tests/dev-interface.sh

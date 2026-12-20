@@ -1,6 +1,10 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## v0.13.1 터미널 꼬부기
+## v0.13.2 현재 Git 환경
+
+`jisu env`로 현재 경로의 Git 작성자·커미터, 저장소 루트, 브랜치, 추적 대상과 원격 주소를 확인하세요. GitHub 로그인 계정은 별개입니다. [출력과 주의사항](https://archdsp.github.io/devenv/docs/#git-env)
+
+## 터미널 꼬부기
 
 첫 실행, 설치·설정, 업데이트에 서로 다른 표정이 표시됩니다. `JISU_ART=0`으로 끄거나 `NO_COLOR=1`로 흑백을 사용하세요. [사용 안내](docs/USAGE.md) · [터미널 설정](https://archdsp.github.io/devenv/docs/#art)
 

@@ -1,3 +1,4 @@
+Git|env||현재 Git 계정과 저장소·원격 확인|env|작성자 · 커미터 · 브랜치 · 원격|현재 디렉터리 기준 Git 설정과 환경 변수
 AI|mcp||HTTPS MCP 서버 관리|mcp list|서버 목록|~/.config/devenv/mcp.json
 AI|mcp list||로컬 서버 이름과 출처 보기|mcp list|demo https://example.org|~/.config/devenv/mcp.json
 AI|mcp add|NAME URL|신뢰하는 서버 주소 저장|mcp add demo https://example.org/mcp|목록에 저장|~/.config/devenv/mcp.json
