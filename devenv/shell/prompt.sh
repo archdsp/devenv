@@ -22,7 +22,12 @@ _devenv_prompt_context() {
 
   # Take one snapshot before starting awk. Exclude the measuring ps itself.
   unset DEVENV_ACCOUNT
-  limit=$(ulimit -Su 2>/dev/null) || limit='?'
+  # An open Homebrew zsh can outlive its versioned module directory.
+  if [ -n "${ZSH_VERSION:-}" ] && ! zmodload zsh/rlimits 2>/dev/null; then
+    limit=$(/bin/bash -p -c 'ulimit -Su' 2>/dev/null) || limit='?'
+  else
+    limit=$(ulimit -Su 2>/dev/null) || limit='?'
+  fi
   rows=$(LC_ALL=C exec ps -U "$UID" -o ppid=,rss=,pcpu=,comm= 2>/dev/null) || return 0
   DEVENV_ACCOUNT=$(LC_ALL=C awk -v shell="$$" -v maxproc="$limit" '
     $1 == shell && $4 ~ /(^|\/)ps$/ { next }

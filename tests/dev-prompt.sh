@@ -59,3 +59,16 @@ zsh -efc '
   _devenv_prompt_context
   [[ -z ${DEVENV_CPU-} && -z ${DEVENV_OK-} ]]
 ' zsh "$root"
+
+# Simulate a running zsh after Homebrew has removed its old Cellar directory.
+zsh -efc '
+  autoload -Uz add-zsh-hook
+  source "$1/devenv/shell/prompt.sh"
+  module_path=("$HOME/missing-cellar")
+  expected=$(/bin/bash -p -c "ulimit -Su")
+  for n in 1 2; do
+    _devenv_prompt_context
+    [[ $DEVENV_ACCOUNT == "proc "*/"$expected  CPU "*"%  RSS "*GiB ]] || exit 1
+  done
+' zsh "$root" 2>"$tmp/module-errors"
+if [[ -s $tmp/module-errors ]]; then cat "$tmp/module-errors" >&2; exit 1; fi

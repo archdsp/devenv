@@ -6,9 +6,13 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
-macOS · Ubuntu 24.04 이상 · v0.10.0
+macOS · Ubuntu 24.04 이상 · v0.10.1
 
-[v0.10.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.10.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.10.1 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.10.1) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+
+## Homebrew Zsh 업데이트 후 경고
+
+이전 버전의 모듈 디렉터리가 삭제되어도 프로세스 한도는 시스템 Bash가 상속한 값으로 표시합니다. 한도와 시스템 설정은 바꾸지 않습니다. 이미 열려 있는 창에서는 `jisu update` 후 `exec "$(brew --prefix)/bin/zsh" -l`로 설치된 Zsh를 시작하세요. 실행 중인 작업이 있다면 먼저 마친 뒤 새 창을 여세요.
 
 ## 명령 찾기와 메뉴
 {: #interface}
