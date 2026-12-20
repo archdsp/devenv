@@ -64,6 +64,15 @@ status() {
 }
 case $1 in
   --tui)
+    backup_menu() {
+      local mode target
+      read -rp '백업  1 로컬  2 폴더  3 비공개 GitHub  Enter 취소 › ' mode || return
+      case $mode in
+        1) "$root/bin/jisu" backup ;;
+        2) read -rp '폴더 절대 경로 › ' target && [[ $target == /* ]] && "$root/bin/jisu" backup --dir "$target" ;;
+        3) read -rp 'GitHub OWNER/NAME › ' target && "$root/bin/jisu" backup --repo "$target" ;;
+      esac
+    }
     export JISU_GPG_TUI=1
     actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue gpg packages)
     while :; do
@@ -71,7 +80,8 @@ case $1 in
       if [[ -t 0 && -t 1 ]] && command -v fzf >/dev/null; then
         choice=$(printf '%s\n' 'packages   프로그램 선택 설치·삭제' 'setup      개인 설정 변경' 'gpg        GitHub 키 · 등록 / 교체 / 삭제' 'status     시스템 상태' "${actions[@]:2:15}" |
           FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=55% --layout=reverse --border=rounded --pointer=▸ --color=hl:cyan,hl+:yellow,pointer:green --no-sort --prompt='jisu › ' --header='↑↓ 이동  Enter 실행  Esc 종료') || break
-        "$root/bin/jisu" "${choice%% *}" || echo '작업을 완료하지 못했습니다.'
+        if [[ ${choice%% *} == backup ]]; then backup_menu
+        else "$root/bin/jisu" "${choice%% *}"; fi || echo '작업을 완료하지 못했습니다.'
         read -rp 'Enter: 메뉴로 돌아가기 ' _ || break
         continue
       fi
@@ -84,7 +94,8 @@ case $1 in
       [[ $n != 0 ]] || break
       [[ $n =~ ^[1-9][0-9]?$ ]] || continue
       (( n <= ${#actions[@]} )) || continue
-      "$root/bin/jisu" "${actions[n-1]}" || echo '작업을 완료하지 못했습니다.'
+      if [[ ${actions[n-1]} == backup ]]; then backup_menu
+      else "$root/bin/jisu" "${actions[n-1]}"; fi || echo '작업을 완료하지 못했습니다.'
     done ;;
   status) status ;;
   monitor) if command -v btop >/dev/null; then exec btop; else exec top; fi ;;

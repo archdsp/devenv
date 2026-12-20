@@ -17,7 +17,46 @@ backup() {
   echo "${dir##*/}"
 }
 case ${1:-check} in
-  backup) backup ;;
+  backup)
+    if [[ $# == 1 ]]; then backup; exit; fi
+    [[ $# == 3 && -n $3 ]] || { echo 'jisu backup [--dir PATH | --repo OWNER/NAME]'; exit 2; }
+    case $2 in
+      --dir)
+        mkdir -p -- "$3"
+        state=$(cd -- "$3" && pwd -P)
+        id=$(backup)
+        printf '%s/%s\n' "$state" "$id" ;;
+      --repo)
+        repo=$3
+        [[ $repo =~ ^[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+$ && ${repo#*/} != .* ]] || exit 2
+        private_repo() {
+          local login owner
+          login=$(gh api --hostname github.com user --jq .login) || return 1
+          owner=$(gh api --hostname github.com "repos/$repo" --jq \
+            'select(.visibility=="private" and .private and .permissions.push) | .owner.login') || return 1
+          [[ -n $login && $owner == "$login" && $login == "${repo%/*}" ]]
+        }
+        private_repo || { echo '본인 소유의 쓰기 가능한 비공개 GitHub 저장소만 허용합니다.'; exit 1; }
+        id=$(backup)
+        echo "로컬 백업: $id"
+        echo "github.com/$repo → jisu/$id.tar.gpg (기본 브랜치)"
+        read -rp '공통 셸·Git 설정을 암호화해 업로드할까요? [y/N] ' answer
+        [[ $answer == [yY] ]] || exit 0
+        if [[ -t 0 ]]; then GPG_TTY=$(tty); export GPG_TTY; fi
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        COPYFILE_DISABLE=1 tar -C "$state" -cf - "$id" |
+          gpg --no-symkey-cache --symmetric --output "$tmp/archive.gpg"
+        [[ -s $tmp/archive.gpg ]] || exit 1
+        private_repo || exit 1
+        {
+          printf '{"message":"Backup jisu %s","content":"' "$id"
+          base64 < "$tmp/archive.gpg" | tr -d '\r\n'
+          printf '"}'
+        } | gh api --hostname github.com -X PUT "repos/$repo/contents/jisu/$id.tar.gpg" --input - --silent
+        echo "업로드 완료: $repo/jisu/$id.tar.gpg" ;;
+      *) echo 'jisu backup [--dir PATH | --repo OWNER/NAME]'; exit 2 ;;
+    esac ;;
   refresh)
     shift
     backup

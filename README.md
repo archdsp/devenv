@@ -1,6 +1,11 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## 0.7.0 계정과 터미널
+## 0.8.0 백업 내보내기
+
+- `jisu backup --dir "$HOME/Backups"`는 지정한 폴더에 평문 설정 복사본을 만듭니다.
+- `jisu backup --repo OWNER/NAME`은 본인 소유의 비공개 GitHub 저장소에 암호화된 공통 설정을 추가합니다. 복원용 암호를 별도로 보관하세요.
+
+## 계정과 터미널
 
 - `jisu gpg github` 또는 `jisu gpg github --tui`: 계정과 키 종류를 선택해 조회·교체·삭제합니다. 삭제는 두 번 확인하며 로컬 키는 남습니다.
 - `jisu alias suyeon` 후 `suyeon status`, `scat README.md`를 실행하세요. 터미널에서는 제목 단계별로 Markdown을 표시합니다.

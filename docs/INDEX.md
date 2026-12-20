@@ -6,7 +6,7 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
-macOS · Ubuntu 24.04 이상 · v0.7.0
+macOS · Ubuntu 24.04 이상 · v0.8.0
 
 ## GPG와 SSH 공개키
 {: #gpg}
@@ -314,6 +314,17 @@ bat 또는 batcat이 파일 종류를 인식합니다. 없으면 일반 텍스�
 
 ## 10. 백업과 복원
 {: #backup}
+
+`jisu --tui`의 backup 또는 다음 명령으로 내보냅니다.
+
+```bash
+jisu backup --dir "$HOME/Backups"
+jisu backup --repo OWNER/NAME
+```
+
+폴더 내보내기는 평문입니다. 공개 저장소 밖의 개인 폴더를 사용하세요. GitHub는 현재 gh 로그인 사용자가 소유한 쓰기 가능한 비공개 저장소만 지원합니다. 승인 후 GPG 창에서 암호를 설정하세요. 로컬 백업은 유지되고 기본 브랜치의 `jisu/backup.ID.tar.gpg`에 암호문만 추가됩니다. 암호를 잃으면 복호화할 수 없습니다.
+
+복원할 때는 본인이 만든 설정만 사용하세요. GitHub에서 파일을 내려받아 빈 개인 폴더에서 `gpg --decrypt backup.ID.tar.gpg | tar -xf -`로 풉니다. 폴더로 내보냈다면 이 단계는 생략합니다. 셸 파일 내용을 검토하고 같은 ID가 없을 때만 `backup.ID` 폴더를 `~/.local/share/devenv/terminal/` 아래로 복사한 뒤 `jisu restore backup.ID`를 실행합니다. ID는 실제 값으로 바꾸세요.
 
 ```bash
 jisu backup

@@ -26,6 +26,34 @@ echo original > "$HOME/.config/devenv/prompt.sh"
   grep -qx original "$HOME/.config/devenv/prompt.sh"
 )
 id=$(bash "$tool" apply)
+(
+  exported=$(bash "$tool" backup --dir "$tmp/export folder")
+  cmp "$exported/starship.toml" "$HOME/.config/devenv/starship.toml"
+  test -f "$exported/complete"
+  if command -v gpg >/dev/null && command -v gpgconf >/dev/null; then
+    export GNUPGHOME="$tmp/keys"
+    mkdir -m700 "$GNUPGHOME"
+    trap 'gpgconf --kill gpg-agent || :' EXIT
+    gpg() { command gpg --pinentry-mode loopback --batch --passphrase test-only "$@"; }
+    gh() {
+      case $4 in
+        user) echo owner ;;
+        repos/owner/private) echo owner ;;
+        repos/owner/public) return 0 ;;
+        -X) [[ $5 == PUT && $6 == repos/owner/private/contents/jisu/*.tar.gpg ]] || return 1
+          cat > "$HOME/payload" ;;
+        *) return 1 ;;
+      esac
+    }
+    export -f gh gpg
+    if printf 'y\n' | bash "$tool" backup --repo owner/public; then exit 1; fi
+    printf 'n\n' | bash "$tool" backup --repo owner/private
+    [[ ! -e $HOME/payload ]]
+    printf 'y\n' | bash "$tool" backup --repo owner/private
+    cut -d '"' -f8 "$HOME/payload" | openssl base64 -d -A |
+      gpg --decrypt | tar tf - | grep '/starship.toml$'
+  fi
+)
 bash "$tool" check
 bash "$tool" apply >/dev/null
 bash "$tool" restore "$id" >/dev/null

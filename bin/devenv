@@ -61,6 +61,6 @@ case ${1:-help} in
     else echo 'Source checkout: manage with Git.' >&2; exit 2; fi ;;
   help|--help|-h) printf '%s\n' 'jisu --tui | setup | tools | status | doctor | monitor | profile | storage [DIR]' \
     'jisu gpg [list|edit|github|--tui] | packages | clean | dns | apps | security | hostname | touchid | repo [DIR]' \
-    'jisu alias NAME | cat FILE... | issue | deps [run|off] | backup | restore ID | apply | check | update | uninstall | version' ;;
+    'jisu alias NAME | cat FILE... | issue | deps [run|off] | backup [--dir PATH | --repo OWNER/NAME] | restore ID | apply | check | update | uninstall | version' ;;
   *) echo "Unknown command: $1" >&2; exit 2 ;;
 esac

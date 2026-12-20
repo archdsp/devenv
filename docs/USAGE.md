@@ -4,7 +4,10 @@ permalink: /docs/usage.html
 
 # jisu 사용 안내
 
-## 0.7.0 빠른 관리
+## 0.8.0 빠른 관리
+
+- `jisu --tui` → backup에서 로컬, 지정 폴더, 개인 비공개 GitHub 저장소를 선택합니다. 폴더는 평문입니다.
+- `jisu backup --repo OWNER/NAME`은 GPG 암호를 받아 암호화한 파일만 기본 브랜치에 올립니다. [복원 안내](https://archdsp.github.io/devenv/docs/#backup)
 
 - `jisu gpg github --tui`에서 계정 → SSH 또는 GPG → 키 → 작업을 선택합니다. 교체 중 삭제를 취소하면 두 키가 남습니다. 원격 인증 수단을 먼저 확인하세요.
 - `jisu alias suyeon`으로 별칭을 변경한 뒤 `scat README.md`로 헤더를 확인합니다. 파이프와 파일 출력은 원문입니다.
