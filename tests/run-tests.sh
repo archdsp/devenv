@@ -74,6 +74,9 @@ if have git; then
 else skp "git 미설치"; fi
 
 sec "셸 프롬프트"
+if have gpg && have gpgconf && have ssh-keygen; then
+  check "GPG 기본 키·서브키 생성 및 SSH 공개키 복사" bash tests/dev-gpg.sh
+else skp "GPG 또는 OpenSSH 미설치"; fi
 check "선택 설치·삭제와 14일 업데이트 확인" bash tests/dev-menu.sh
 if have git && have bash; then check "jisu 별칭·문서 훅·관리 메뉴" bash tests/dev-jisu.sh; fi
 if have bash && have zsh; then

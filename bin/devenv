@@ -14,6 +14,7 @@ case ${1:-help} in
   --tui|status|monitor|profile|storage|clean|dns|apps|security|hostname|touchid|repo)
     exec bash "$root/scripts/manage.sh" "$@" ;;
   tools) exec bash "$root/scripts/tools.sh" ;;
+  gpg) exec bash "$root/scripts/gpg.sh" ;;
   packages) exec bash "$root/scripts/packages.sh" ;;
   deps) shift; exec bash "$root/scripts/deps.sh" "$@" ;;
   alias|cat|issue) exec bash "$root/scripts/personal.sh" "$@" ;;
@@ -36,7 +37,7 @@ case ${1:-help} in
       exec brew uninstall archdsp/devenv/jisu
     else echo 'Source checkout: manage with Git.' >&2; exit 2; fi ;;
   help|--help|-h) printf '%s\n' 'jisu --tui | setup | tools | status | doctor | monitor | profile | storage [DIR]' \
-    'jisu packages | clean | dns | apps | security | hostname | touchid | repo [DIR]' \
+    'jisu gpg | packages | clean | dns | apps | security | hostname | touchid | repo [DIR]' \
     'jisu alias NAME | cat FILE... | issue | deps [run|off] | backup | restore ID | apply | check | update | uninstall | version' ;;
   *) echo "Unknown command: $1" >&2; exit 2 ;;
 esac

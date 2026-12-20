@@ -43,7 +43,7 @@ alias_old=$(head -1 "$dest/aliases" 2>/dev/null || :)
 key='' auth=skip packages=skip
 if [[ -n ${1:-} && $1 != --full ]]; then echo 'Usage: jisu setup [--full]' >&2; exit 2; fi
 if [[ ${1:-} != --full && ( -f $dest/interactive.sh || -s $old_personal ) ]]; then
-  choices=("editor   편집기: $editor" "shell    셸 연결: $shell" "personal 개인 Git: $author $email" "work     회사 Git: $work_author $work_email" "alias    별칭: ${alias_old:-없음}" 'login    GitHub 로그인' 'packages 프로그램 선택' 'full     전체 설정')
+  choices=("editor   편집기: $editor" "shell    셸 연결: $shell" "personal 개인 Git: $author $email" "work     회사 Git: $work_author $work_email" "alias    별칭: ${alias_old:-없음}" 'login    GitHub 로그인' 'packages 프로그램 선택' 'full     전체 설정' 'gpg      GPG 키 관리')
   if [[ -t 0 && -t 1 ]] && command -v fzf >/dev/null; then
     selected=$(printf '%s\n' "${choices[@]}" | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=70% --layout=reverse --no-sort --prompt='수정 > ' --header='↑↓ 이동  Enter 선택  Esc 취소') || exit 0
   else
@@ -52,6 +52,7 @@ if [[ ${1:-} != --full && ( -f $dest/interactive.sh || -s $old_personal ) ]]; th
   mode=${selected%% *}
   case $mode in
     quit) exit 0 ;;
+    gpg) exec bash "$root/scripts/gpg.sh" "$author" "$email" ;;
     packages) exec bash "$root/scripts/packages.sh" ;;
     login) auth=login ;;
   esac
@@ -69,6 +70,10 @@ author=${value:-$author}
 read -rp "개인 Git 이메일 [$email]: " value
 email=${value:-$email}
 [[ -n $author && $email == ?*@?* && $email != *' '* ]] || { echo '이름과 이메일을 확인하세요.'; exit 1; }
+if [[ -t 0 ]] && command -v gpg >/dev/null && ! gpg --with-colons --list-secret-keys | grep '^sec:' >/dev/null; then
+  read -rp 'GPG 키가 없습니다. 지금 생성 도우미를 열까요? [y/N] ' create_key
+  if [[ $create_key == [yY] ]]; then bash "$root/scripts/gpg.sh" "$author" "$email"; fi
+fi
 read -rp 'GPG 서명 키 지문 (Enter: 기존 설정 유지): ' key
 if [[ -n $key ]]; then
   [[ $key =~ ^[[:xdigit:]]{40}$ || $key =~ ^[[:xdigit:]]{64}$ ]] || exit 1

@@ -4,7 +4,10 @@ permalink: /docs/usage.html
 
 # jisu 사용 안내
 
-## 0.4.0 빠른 관리
+## 0.5.0 빠른 관리
+
+- `jisu setup`에서 GPG 키가 없으면 생성 도우미를 선택하세요. 나중에 `jisu gpg`로 다시 열어 번호로 인증 키를 고르거나 n으로 새로 만듭니다.
+- SSH 공개키만 자동 복사합니다. 회사 계정 등록 전 [기본 키의 공개 ID와 GitHub 로그인 확인](https://archdsp.github.io/devenv/docs/#gpg)이 필요합니다.
 
 - `jisu --tui`에서 방향키와 Enter로 프로그램 관리를 엽니다. `jisu packages`로 바로 시작할 수도 있습니다.
 - 설치 또는 삭제 → Space로 체크·해제 → Enter로 목록 검토 → y로 실행합니다. q로 취소합니다. APT의 의존성 변경도 확인하세요.

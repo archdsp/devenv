@@ -6,7 +6,35 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
-macOS · Ubuntu 24.04 이상 · v0.4.0
+macOS · Ubuntu 24.04 이상 · v0.5.0
+
+## GPG와 SSH 공개키
+{: #gpg}
+
+1. `jisu gpg` 또는 기존 설정 메뉴의 gpg를 여세요. 키가 없으면 이름(예: cha suyeon)과 GitHub에서 인증한 이메일을 입력하세요. 기존 인증 키가 있으면 번호를 고르거나 n으로 새로 만듭니다.
+2. 공개 ID를 검토하고 y로 승인한 뒤 GPG 창에서 암호를 설정하세요. 기본 키는 RSA 3072비트, 2년, 서명·키 인증·암호화·인증(SCEA)용입니다. 개인 키와 폐기 인증서는 안전하게 백업하세요.
+3. 회사용 서브키(서명·암호화·인증, 2년)는 선택 사항입니다. **기본 키와 공개 ID가 연결됩니다.** 회사와 개인 정보가 분리되어야 한다면 서브키 대신 별도 기본 키와 회사 이메일을 사용하세요.
+4. 선택한 SSH 공개키는 `~/.ssh/jisu-지문.pub`에 저장합니다. macOS는 pbcopy, Linux는 wl-copy 또는 xclip/xsel을 사용합니다. 복사할 수 없어도 파일은 남습니다. SSH 설정과 에이전트는 변경하지 않습니다.
+
+### GitHub CLI로 직접 등록
+
+조직이 아니라 현재 로그인한 사용자에게 등록됩니다. 별도 회사 계정이 있다면 아래 예시 값을 바꾸세요. GH_TOKEN 또는 GITHUB_TOKEN이 설정되어 있으면 계정 전환보다 우선할 수 있습니다.
+
+```bash
+gh auth switch --hostname github.com --user WORK_LOGIN
+gh api user --jq .login
+```
+
+출력이 원하는 계정일 때만 진행하세요. 권한이 부족하면 `gh auth refresh -h github.com -s admin:public_key,write:gpg_key`로 승인합니다. SSH에는 선택한 인증 키 지문을, GPG에는 기본 키 지문을 넣습니다. GPG 공개키에는 다른 사용자 ID와 서브키도 포함될 수 있습니다.
+
+```bash
+gh ssh-key add ~/.ssh/jisu-AUTH_FINGERPRINT.pub --title "Work SSH"
+gpg --armor --export PRIMARY_FINGERPRINT | gh gpg-key add - --title "Work signing"
+gh ssh-key list
+gh gpg-key list
+```
+
+조직에서 SSO를 적용하면 GitHub 설정에서 SSH 키의 Configure SSO 승인도 확인하세요. 작업 후 원래 계정으로 전환하세요.
 
 처음이라면 설치 → 초기 설정 → 상태 확인 순서로 진행하세요.
 이미 설치했다면 [Touch ID](#touchid), [백업과 복원](#backup), [문제 해결](#trouble)로 바로 이동할 수 있습니다.
