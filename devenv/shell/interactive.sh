@@ -3,6 +3,17 @@ case $- in *i*) ;; *) return ;; esac
 [ -z "${_devenv_loaded:-}" ] || return 0
 _devenv_loaded=1
 export PATH="$HOME/.local/bin:$PATH"
+# Keep the command lookup cache and prompt hooks current in the calling shell.
+jisu() {
+  command jisu "$@" || return $?
+  case ${1:-} in
+    update|alias|setup|apply)
+      hash -r
+      if [ "${1:-}" != alias ] && command -v starship >/dev/null && [ -r "$HOME/.config/devenv/prompt.sh" ]; then
+        . "$HOME/.config/devenv/prompt.sh"
+      fi ;;
+  esac
+}
 export STARSHIP_CONFIG="$HOME/.config/devenv/starship.toml"
 export EDITOR='emacs -nw' VISUAL='emacs -nw'
 export LESS='-R -S -F -X'
@@ -111,6 +122,11 @@ if [ -n "${ZSH_VERSION:-}" ]; then
     eval "$(starship init zsh)"
     . "$HOME/.config/devenv/cpu.zsh"
     . "$HOME/.config/devenv/prompt.sh"
+  fi
+  if ! command -v starship >/dev/null 2>&1; then
+    PROMPT='%F{cyan}────────────────────────────────────%f
+%F{cyan}[%D{%Y-%m-%d %a %H:%M:%S}]%f %F{yellow}[dir]: %~%f
+%F{blue}%n@%m%f %(?.%F{green}.%F{red})exit:%?%f ❯ '
   fi
   for plugin in "$HOME/.local/share/devenv/zsh-autosuggestions/zsh-autosuggestions.zsh" \
                 "$HOME/.local/share/devenv/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"; do

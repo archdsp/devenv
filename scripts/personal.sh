@@ -6,9 +6,31 @@ shift
 case $action in
   cat)
     viewer=$(command -v bat || command -v batcat || :)
-    if [[ -z $viewer ]]; then exec cat -- "$@"; fi
+    if [[ -z $viewer && $# == 0 ]]; then exec cat; fi
     if [[ $# == 0 ]]; then exec "$viewer" --paging=never --style=plain; fi
     for file in "$@"; do
+      case $file in
+        *.md|*.MD|*.markdown)
+          if [[ -t 1 && -z ${NO_COLOR:-} && ${TERM:-} != dumb ]]; then
+            awk '
+              BEGIN {split("39 42 221 177 81 246", color)}
+              {gsub(/\033/, ""); sub(/\r$/, "")}
+              /^ *(```|~~~)/ {
+                marker=($0 ~ /^ *~~~/ ? "~" : "`")
+                if (!block) block=marker; else if (block==marker) block=""
+                printf "\033[2;37m%s\033[0m\n",$0; next
+              }
+              block {printf "\033[38;5;110m  %s\033[0m\n",$0; next}
+              match($0,/^#+[ \t]/) && RLENGTH<=7 {
+                n=RLENGTH-1
+                printf "\n%*s\033[1;38;5;%dm%s  %s\033[0m\n",(n-1)*2,"",color[n],substr($0,1,n),substr($0,n+2)
+                next
+              }
+              {print}' < "$file"
+          else cat -- "$file"; fi
+          continue ;;
+      esac
+      if [[ -z $viewer ]]; then cat -- "$file"; continue; fi
       lang=
       case $file in
         */.ssh/config|*/.ssh/config.d/*|ssh_config) lang='SSH Config' ;;
@@ -40,7 +62,17 @@ case $action in
     [[ $short != "$name" && $name != jisu && $name != jcat && $name != jisu-status && $name != devenv ]] || exit 2
     links=("$name" "$name-status" "$short")
     if [[ -e $state && ${2:-} != --replace-check ]]; then
-      [[ $(head -1 "$state") == "$name" ]] || { echo 'Run jisu alias --remove first'; exit 2; }
+      if [[ $(head -1 "$state") != "$name" ]]; then
+        bash "$0" alias "$name" --replace-check
+        [[ ${2:-} != --check ]] || exit 0
+        old=$(head -1 "$state")
+        bash "$0" alias --remove
+        if ! bash "$0" alias "$name"; then
+          bash "$0" alias "$old"
+          exit 1
+        fi
+        exit 0
+      fi
       if grep -Fxq "$name-status" "$state" && [[ -x $dir/$name-status ]]; then exit 0; fi
       links=("$name-status")
     fi

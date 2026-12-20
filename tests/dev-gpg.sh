@@ -35,12 +35,18 @@ gh() {
       shift 3
       case "$1" in
         user) echo "${MOCK_LOGIN:-work}" ;;
+        -X) [[ $2 == DELETE ]] || return 1; echo "$3" >> "$HOME/deletes" ;;
         --paginate)
+          if [[ $4 == *'@tsv'* ]]; then
+            if [[ $2 == user/gpg_keys ]]; then awk '{print "41\t"$0}' "$HOME/gpg_ids"
+            else awk '{print (41+NR)"\t"$0}' "$HOME/ssh_keys"; fi
+            return
+          fi
           if [[ $2 == user/gpg_keys ]]; then cat "$HOME/gpg_ids"; else cat "$HOME/ssh_keys"; fi ;;
         user/gpg_keys) [[ $3 == 'armored_public_key=-----BEGIN PGP PUBLIC KEY BLOCK-----'* ]] || return 1
           echo GPG >> "$HOME/posts"
           command gpg --with-colons --list-keys | awk -F: '$1=="pub" {print $5}' > "$HOME/gpg_ids" ;;
-        user/keys) echo SSH >> "$HOME/posts"; echo "${3#key=} comment" > "$HOME/ssh_keys" ;;
+        user/keys) [[ ${MOCK_FAIL:-0} == 0 ]] || return 1; echo SSH >> "$HOME/posts"; echo "${3#key=} comment" >> "$HOME/ssh_keys" ;;
         *) return 1 ;;
       esac ;;
     *) return 1 ;;
@@ -54,6 +60,15 @@ printf '2\nn\ny\n2\ny\ny\nn\n' | run
 printf '2\nn\ny\n2\ny\ny\ny\n' | run
 printf '2\nn\ny\n2\ny\ny\ny\n' | run
 [[ $(cat "$HOME/posts") == $'GPG\nSSH' ]]
+printf '2\n1\n1\n3\ny\nn\n' | run github
+printf '2\n2\n1\n3\nn\n' | run github
+printf '2\n1\n1\n2\n2\n' | run github
+if printf '2\n1\n1\n2\n1\ny\ny\ny\n' | MOCK_FAIL=1 run github; then exit 1; fi
+[[ ! -e $HOME/deletes ]]
+printf '2\n1\n1\n2\n1\ny\ny\ny\n' | run github
+grep -qx user/keys/42 "$HOME/deletes"
+printf '2\n2\n1\n3\ny\ny\n' | run github
+grep -qx user/gpg_keys/41 "$HOME/deletes"
 echo keep > "$file"
 if printf '2\nn\n' | run; then exit 1; fi
 grep -qx keep "$file"

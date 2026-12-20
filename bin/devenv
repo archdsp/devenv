@@ -14,9 +14,10 @@ case ${1:-help} in
   --tui|status|monitor|profile|storage|clean|dns|apps|security|hostname|touchid|repo)
     exec bash "$root/scripts/manage.sh" "$@" ;;
   tools) exec bash "$root/scripts/tools.sh" ;;
-  gpg) case ${2:-} in
-    ''|list|edit|--tui) shift; exec bash "$root/scripts/gpg.sh" "$@" ;;
-    *) echo 'jisu gpg [list|edit|--tui]' >&2; exit 2 ;;
+  gpg) if [[ ${3:-} == --tui ]]; then export JISU_GPG_TUI=1; fi
+    case ${2:-} in
+    ''|list|edit|github|--tui) shift; exec bash "$root/scripts/gpg.sh" "$@" ;;
+    *) echo 'jisu gpg [list|edit|github|--tui]' >&2; exit 2 ;;
   esac ;;
   packages) exec bash "$root/scripts/packages.sh" ;;
   deps) shift; exec bash "$root/scripts/deps.sh" "$@" ;;
@@ -31,16 +32,35 @@ case ${1:-help} in
     else echo 'Setup pending: jisu setup'; fi
     exit "$failed" ;;
   backup|restore|check|apply) exec bash "$root/scripts/terminal.sh" "$@" ;;
+  refresh)
+    shift
+    exec bash "$root/scripts/terminal.sh" refresh "$@" ;;
   update|uninstall)
+    if [[ $1 == update ]]; then
+      clean=()
+      for f in interactive.sh starship.toml prompt.sh cpu.zsh; do
+        if cmp -s "$root/devenv/shell/$f" "$HOME/.config/devenv/$f"; then clean+=("$f"); fi
+      done
+      if [[ $root == /usr/share/archdsp-devenv ]]; then
+        sudo apt-get update
+        sudo apt-get install --only-upgrade jisu
+        next=/usr/bin/jisu
+      elif [[ $root == */Cellar/jisu/* ]]; then
+        brew upgrade archdsp/devenv/jisu
+        next="$(brew --prefix)/opt/jisu/bin/jisu"
+      else echo 'Source checkout: manage with Git.'; exit 2; fi
+      if (( ${#clean[@]} )); then exec "$next" refresh "${clean[@]}"; fi
+      exit 0
+    fi
     if [[ $root == /usr/share/archdsp-devenv ]]; then
-      if [[ $1 == update ]]; then sudo apt-get update; exec sudo apt-get install --only-upgrade jisu; fi
+
       exec sudo apt-get remove jisu
     elif [[ $root == */Cellar/jisu/* ]]; then
-      if [[ $1 == update ]]; then exec brew upgrade archdsp/devenv/jisu; fi
+
       exec brew uninstall archdsp/devenv/jisu
     else echo 'Source checkout: manage with Git.' >&2; exit 2; fi ;;
   help|--help|-h) printf '%s\n' 'jisu --tui | setup | tools | status | doctor | monitor | profile | storage [DIR]' \
-    'jisu gpg [list|edit|--tui] | packages | clean | dns | apps | security | hostname | touchid | repo [DIR]' \
+    'jisu gpg [list|edit|github|--tui] | packages | clean | dns | apps | security | hostname | touchid | repo [DIR]' \
     'jisu alias NAME | cat FILE... | issue | deps [run|off] | backup | restore ID | apply | check | update | uninstall | version' ;;
   *) echo "Unknown command: $1" >&2; exit 2 ;;
 esac

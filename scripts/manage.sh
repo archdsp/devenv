@@ -24,7 +24,7 @@ dashboard() {
   if [[ -t 1 && -z ${NO_COLOR:-} && ${TERM:-} != dumb ]]; then
     accent=$'\033[1;36m'; reset=$'\033[0m'
   fi
-  printf '\n%sJISU%s  /  %s  /  %s\n' "$accent" "$reset" "$os" "$(hostname)"
+  printf '\n%s╭─ JISU%s  ·  %s  /  %s\n' "$accent" "$reset" "$os" "$(hostname)"
   read -r used total < <(LC_ALL=C df -Pk "$HOME" | awk 'END{print $3,$2}') || return 1
   meter 'Disk' "$used" "$total"
   if [[ $os == Darwin ]]; then
@@ -69,8 +69,8 @@ case $1 in
     while :; do
       dashboard
       if [[ -t 0 && -t 1 ]] && command -v fzf >/dev/null; then
-        choice=$(printf '%s\n' 'packages   프로그램 선택 설치·삭제' 'setup      개인 설정 변경' "${actions[0]}" "${actions[@]:2:16}" |
-          FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=45% --layout=reverse --no-sort --prompt='jisu > ' --header='↑↓ 이동  Enter 실행  Esc 종료') || break
+        choice=$(printf '%s\n' 'packages   프로그램 선택 설치·삭제' 'setup      개인 설정 변경' 'gpg        GitHub 키 · 등록 / 교체 / 삭제' 'status     시스템 상태' "${actions[@]:2:15}" |
+          FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=55% --layout=reverse --border=rounded --pointer=▸ --color=hl:cyan,hl+:yellow,pointer:green --no-sort --prompt='jisu › ' --header='↑↓ 이동  Enter 실행  Esc 종료') || break
         "$root/bin/jisu" "${choice%% *}" || echo '작업을 완료하지 못했습니다.'
         read -rp 'Enter: 메뉴로 돌아가기 ' _ || break
         continue

@@ -1,10 +1,15 @@
 add_newline = true
 command_timeout = 800
 format = """
-[╭─ ](bold cyan)${env_var.DEVENV_CONTEXT}$username$hostname$time
-[│  ](cyan)$directory$git_branch$git_status${custom.signature}$python
-[╰─ ](bold cyan)${env_var.DEVENV_OK}$status$cmd_duration${env_var.DEVENV_CPU}${env_var.DEVENV_ACCOUNT}
+$fill
+$time$git_branch$git_status${custom.signature}$directory$python
+${env_var.DEVENV_CONTEXT}$username$hostname\
+${env_var.DEVENV_OK}$status$cmd_duration${env_var.DEVENV_CPU}${env_var.DEVENV_ACCOUNT}
 $character"""
+
+[fill]
+symbol = "─"
+style = "dimmed cyan"
 
 [env_var.DEVENV_CONTEXT]
 format = '[$env_value](bold cyan) '
@@ -21,7 +26,7 @@ format = '[@$hostname](bold blue)  '
 [time]
 disabled = false
 time_format = "%Y-%m-%d %a %H:%M:%S"
-format = '[$time](white)'
+format = '[\[$time\]](bold cyan) '
 
 [env_var.DEVENV_ACCOUNT]
 format = '[$env_value](white)'
@@ -29,12 +34,13 @@ format = '[$env_value](white)'
 [directory]
 truncation_length = 4
 truncate_to_repo = false
-style = "bold cyan"
+format = '[\[dir\]: $path]($style) '
+style = "bold yellow"
 
 [git_branch]
 symbol = " "
 format = '[$symbol$branch]($style) '
-style = "bold purple"
+style = "bold green"
 
 [git_status]
 format = '([$all_status$ahead_behind]($style) )'

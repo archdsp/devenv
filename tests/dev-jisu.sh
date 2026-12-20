@@ -33,7 +33,9 @@ echo lowercase > lowercase.md
 git add lowercase.md
 if bash "$root/scripts/check-docs.sh"; then exit 1; fi
 if jisu alias bash; then exit 1; fi
+jisu alias minji
 jisu alias suyeon
+test ! -e "$HOME/.local/bin/minji"
 suyeon version
 scat README.md > actual
 cmp README.md actual

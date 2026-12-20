@@ -4,7 +4,11 @@ permalink: /docs/usage.html
 
 # jisu 사용 안내
 
-## 0.6.0 빠른 관리
+## 0.7.0 빠른 관리
+
+- `jisu gpg github --tui`에서 계정 → SSH 또는 GPG → 키 → 작업을 선택합니다. 교체 중 삭제를 취소하면 두 키가 남습니다. 원격 인증 수단을 먼저 확인하세요.
+- `jisu alias suyeon`으로 별칭을 변경한 뒤 `scat README.md`로 헤더를 확인합니다. 파이프와 파일 출력은 원문입니다.
+- 관리 셸에서 `jisu update`는 변경되지 않은 배포 셸 파일을 백업한 뒤 갱신합니다. 사용자 수정본은 유지됩니다.
 
 - `jisu gpg list`는 로컬 비밀 키의 지문과 공개 ID만 보여 줍니다. `jisu gpg edit`은 인증 키의 기본 이름과 이메일을 바꾸고 이전 ID를 보존합니다.
 - `jisu gpg --tui`에서 계정과 등록 대상을 확인하세요. 등록 전 취소하면 GitHub에는 아무것도 쓰지 않습니다. 이미 등록된 GPG 키의 ID는 갱신되지 않습니다.

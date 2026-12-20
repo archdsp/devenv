@@ -9,6 +9,22 @@ unset ATUIN_SESSION
 tool="$root/scripts/terminal.sh"
 mkdir -p "$HOME/.config/devenv"
 echo original > "$HOME/.config/devenv/prompt.sh"
+(
+  prefix="$tmp/Cellar/jisu/test"
+  mkdir -p "$prefix" "$tmp/opt"
+  cp -R "$root/bin" "$root/scripts" "$root/devenv" "$prefix/"
+  ln -s "$prefix" "$tmp/opt/jisu"
+  export PATH="$prefix/bin:$PATH" JISU_UPDATE_CHECK=0
+  cp "$root/devenv/shell/starship.toml" "$HOME/.config/devenv/"
+  brew() {
+    if [[ $1 == --prefix ]]; then echo "$HOME"
+    else echo '# upgraded' >> "$HOME/opt/jisu/devenv/shell/starship.toml"; fi
+  }
+  export -f brew
+  jisu update
+  grep -qx '# upgraded' "$HOME/.config/devenv/starship.toml"
+  grep -qx original "$HOME/.config/devenv/prompt.sh"
+)
 id=$(bash "$tool" apply)
 bash "$tool" check
 bash "$tool" apply >/dev/null

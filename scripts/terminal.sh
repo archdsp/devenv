@@ -18,6 +18,14 @@ backup() {
 }
 case ${1:-check} in
   backup) backup ;;
+  refresh)
+    shift
+    backup
+    for file in "$@"; do
+      case $file in interactive.sh|starship.toml|prompt.sh|cpu.zsh) ;; *) exit 2 ;; esac
+      [[ -f $dest/$file && ! -L $dest/$file ]] || continue
+      cp "$root/devenv/shell/$file" "$dest/$file"
+    done ;;
   apply)
     backup
     cp "$root"/devenv/shell/{prompt.sh,cpu.zsh,starship.toml,interactive.sh} "$dest/"

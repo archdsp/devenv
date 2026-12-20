@@ -1,6 +1,10 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## 0.6.0 키 관리
+## 0.7.0 계정과 터미널
+
+- `jisu gpg github` 또는 `jisu gpg github --tui`: 계정과 키 종류를 선택해 조회·교체·삭제합니다. 삭제는 두 번 확인하며 로컬 키는 남습니다.
+- `jisu alias suyeon` 후 `suyeon status`, `scat README.md`를 실행하세요. 터미널에서는 제목 단계별로 Markdown을 표시합니다.
+- 관리 셸은 사용자·호스트와 작업 위치를 구분해 표시합니다. 0.6 이하 사용자는 최초 업데이트 후 `jisu apply`로 백업·적용하고 새 셸을 한 번 여세요.
 
 - `jisu gpg --tui`에서 방향키로 인증 키와 로그인된 GitHub 계정을 선택합니다. GPG·SSH 등록을 따로 선택하고 마지막으로 승인합니다. 이미 등록된 키는 건너뜁니다.
 - `jisu gpg list`로 로컬 키와 ID를 조회하고 `jisu gpg edit`으로 새 기본 ID를 추가합니다. 기존 ID는 삭제되지 않습니다.

@@ -9,7 +9,7 @@ pick() {
   local title=$1 i=0 line number
   shift
   if [[ ${JISU_GPG_TUI:-0} == 1 && -t 0 && -t 1 ]] && command -v fzf >/dev/null; then
-    picked=$(printf '%s\n' "$@" | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=55% --layout=reverse --border --no-sort --prompt="$title › " --header='↑↓ 이동   Enter 선택   Esc 취소') || exit 0
+    picked=$(printf '%s\n' "$@" | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=55% --layout=reverse --border=rounded --pointer=▸ --color=hl:cyan,hl+:yellow,pointer:green --no-sort --prompt="$title › " --header='↑↓ 이동   Enter 선택   Esc 취소') || exit 0
   else
     section "$title"
     for line in "$@"; do i=$((i+1)); printf '  %2d   %s\n' "$i" "$line"; done
@@ -98,6 +98,21 @@ select_key() {
   echo "기본 키: $primary"
 }
 
+if [[ ${1:-} == github ]]; then
+  # shellcheck source=scripts/gpg-github.sh
+  source "$(dirname "$0")/gpg-github.sh" github ''
+  exit
+fi
+if [[ ${JISU_GPG_TUI:-0} == 1 && -t 0 && -t 1 ]]; then
+  pick '키 관리' 'local   로컬 키 · 생성 / 등록' 'github  GitHub · 조회 / 교체 / 삭제' 'list    로컬 키 목록' 'edit    이름 · 이메일 수정'
+  case ${picked%% *} in
+    github)
+      # shellcheck source=scripts/gpg-github.sh
+      source "$(dirname "$0")/gpg-github.sh" github ''; exit ;;
+    list) gpg --list-secret-keys --with-subkey-fingerprint; exit ;;
+    edit) edit=yes ;;
+  esac
+fi
 select_key "$@"
 if [[ ${edit:-no} == yes ]] || { [[ ${JISU_GPG_TUI:-0} == 1 ]] && confirm '이름·이메일 수정'; }; then
   gpg --list-keys "$primary"
