@@ -79,6 +79,7 @@
 !.github/
 !.github/workflows/
 !.github/workflows/release.yml
+!.github/workflows/install.yml
 !editors/
 !editors/*.env
 !editors/*.yml

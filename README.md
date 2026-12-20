@@ -6,6 +6,8 @@
 
 ```bash
 brew tap archdsp/devenv https://github.com/archdsp/devenv.git
+# Homebrew에서 신뢰 확인을 요청하면 Formula 내용을 검토한 후 실행합니다.
+brew trust --formula archdsp/devenv/archdsp-devenv
 brew install archdsp/devenv/archdsp-devenv
 devenv setup
 ```

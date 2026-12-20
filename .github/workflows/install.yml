@@ -1,0 +1,40 @@
+name: Published package checks
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/install.yml']
+permissions:
+  contents: read
+jobs:
+  install:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Install from GitHub Releases
+        if: runner.os == 'Linux'
+        run: |
+          url=https://github.com/archdsp/devenv/releases/latest/download
+          curl -fsSL --retry 3 "$url/devenv.gpg" -o key.gpg
+          test "$(gpg --show-keys --with-colons key.gpg | awk -F: '$1=="fpr"{print $10}')" = 9180AF15A882E5EE17C45FCEA2793D5BB23BF1AD
+          sudo install -Dm644 key.gpg /etc/apt/keyrings/archdsp-devenv.gpg
+          echo "deb [signed-by=/etc/apt/keyrings/archdsp-devenv.gpg] $url ./" | sudo tee /etc/apt/sources.list.d/archdsp-devenv.list
+          sudo apt-get update
+          sudo apt-get install -y archdsp-devenv
+      - name: Install from Homebrew
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          brew tap archdsp/devenv https://github.com/archdsp/devenv.git
+          if brew help trust >/dev/null 2>&1; then brew trust --formula archdsp/devenv/archdsp-devenv; fi
+          brew install archdsp/devenv/archdsp-devenv
+      - run: |
+          devenv version
+          devenv doctor
