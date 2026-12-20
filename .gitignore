@@ -71,6 +71,10 @@
 !WIP.md
 !scripts/
 !scripts/*.sh
+!scripts/commands.tsv
+!scripts/markdown.pl
+!scripts/jisu.bash
+!scripts/_jisu
 !bin/
 !bin/devenv
 !bin/jisu

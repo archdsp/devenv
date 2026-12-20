@@ -1,11 +1,10 @@
 name: dotfiles CI
 
 # dotfiles 설정 파일 단위테스트 (tests/run-tests.sh)
-# main / macos 브랜치 push 및 모든 PR에서 실행.
+# main 배포는 release.yml에서 호출합니다.
 
 on:
-  push:
-    branches: [main, macos]
+  workflow_call:
   pull_request:
   workflow_dispatch:
 

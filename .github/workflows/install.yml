@@ -1,19 +1,19 @@
 name: Published package checks
 on:
-  workflow_run:
-    workflows: [Release]
-    types: [completed]
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   install:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Install from GitHub Releases
         if: runner.os == 'Linux'
         run: |
@@ -33,6 +33,9 @@ jobs:
           if brew help trust >/dev/null 2>&1; then brew trust --formula archdsp/devenv/jisu; fi
           brew install archdsp/devenv/jisu
       - run: |
-          jisu version
+          test "$(jisu version)" = "jisu $(cat VERSION)"
+          jisu gpg github -h | grep 'Usage'
+          jisu completion zsh | grep '#compdef'
+          jisu completion bash | grep 'complete -F'
           jisu doctor
           jisu-status

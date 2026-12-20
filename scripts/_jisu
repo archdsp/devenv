@@ -1,0 +1,21 @@
+#compdef jisu devenv
+_jisu_complete() {
+  local -a args candidates
+  if (( CURRENT > 2 )); then args=("${words[@]:1:$((CURRENT-2))}"); fi
+  candidates=("${(@f)$(command jisu __complete "${args[@]}")}")
+  case "${args[*]}" in
+    log|storage|repo|'backup --dir') _files -/ ;;
+    cat|cat\ *) _files ;;
+    *) compadd -- "${candidates[@]}" ;;
+  esac
+}
+if [[ $ZSH_EVAL_CONTEXT == *:file* && -z ${compstate[context]:-} ]]; then
+  compdef _jisu_complete jisu devenv
+  if [[ -r $HOME/.config/devenv/aliases ]]; then
+    read -r _jisu_alias < "$HOME/.config/devenv/aliases" || :
+    if [[ $_jisu_alias =~ ^[a-z][a-z0-9_-]*$ ]]; then compdef _jisu_complete "$_jisu_alias"; fi
+    unset _jisu_alias
+  fi
+else
+  _jisu_complete
+fi

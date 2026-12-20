@@ -45,7 +45,7 @@ if [[ -n ${1:-} && $1 != --full ]]; then echo 'Usage: jisu setup [--full]' >&2; 
 if [[ ${1:-} != --full && ( -f $dest/interactive.sh || -s $old_personal ) ]]; then
   choices=("editor   편집기: $editor" "shell    셸 연결: $shell" "personal 개인 Git: $author $email" "work     회사 Git: $work_author $work_email" "alias    별칭: ${alias_old:-없음}" 'login    GitHub 로그인' 'packages 프로그램 선택' 'full     전체 설정' 'gpg      GPG 키 관리')
   if [[ -t 0 && -t 1 ]] && command -v fzf >/dev/null; then
-    selected=$(printf '%s\n' "${choices[@]}" | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=70% --layout=reverse --no-sort --prompt='수정 > ' --header='↑↓ 이동  Enter 선택  Esc 취소') || exit 0
+    selected=$(printf '%s\n' "${choices[@]}" | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=70% --layout=reverse --no-sort --border=rounded --bind='ctrl-e:accept' --prompt='설정 › ' --header='↑↓ 이동  Ctrl-E 수정  Enter 선택  Esc 뒤로') || exit 0
   else
     selected=$(choose '변경할 설정' "${choices[@]}" quit)
   fi

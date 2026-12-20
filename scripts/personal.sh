@@ -11,22 +11,8 @@ case $action in
     for file in "$@"; do
       case $file in
         *.md|*.MD|*.markdown)
-          if [[ -t 1 && -z ${NO_COLOR:-} && ${TERM:-} != dumb ]]; then
-            awk '
-              BEGIN {split("39 42 221 177 81 246", color)}
-              {gsub(/\033/, ""); sub(/\r$/, "")}
-              /^ *(```|~~~)/ {
-                marker=($0 ~ /^ *~~~/ ? "~" : "`")
-                if (!block) block=marker; else if (block==marker) block=""
-                printf "\033[2;37m%s\033[0m\n",$0; next
-              }
-              block {printf "\033[38;5;110m  %s\033[0m\n",$0; next}
-              match($0,/^#+[ \t]/) && RLENGTH<=7 {
-                n=RLENGTH-1
-                printf "\n%*s\033[1;38;5;%dm%s  %s\033[0m\n",(n-1)*2,"",color[n],substr($0,1,n),substr($0,n+2)
-                next
-              }
-              {print}' < "$file"
+          if [[ -t 1 && ${TERM:-} != dumb ]] && command -v perl >/dev/null; then
+            perl "$(dirname "$0")/markdown.pl" "$(tput cols 2>/dev/null || echo 80)" < "$file"
           else cat -- "$file"; fi
           continue ;;
       esac
@@ -99,11 +85,52 @@ case $action in
     done
     printf '%s / %s-status / %s  (PATH: ~/.local/bin)\n' "$name" "$name" "$short" ;;
   issue)
-    echo 'Public GitHub issue: archdsp/devenv. Do not include secrets or private addresses.'
-    read -rp '제목: ' title
-    read -rp '내용: ' body
-    [[ -n $title && -n $body ]] || exit 2
-    printf '%s\n%s\n' "$title" "$body"
-    read -rp '공개 등록? [y/N] ' reply
-    if [[ $reply == [yY] ]]; then gh issue create --repo archdsp/devenv --title "$title" --body "$body"; fi ;;
+    echo '◆  공개 이슈 · archdsp/devenv  /  토큰·개인 정보는 제외하세요.'
+    cancel() { echo '게시하지 않았습니다.'; exit 0; }
+    trap cancel INT
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    draft="$tmp/ISSUE.md"
+    if [[ ! -t 0 ]]; then
+      read -r title || cancel
+      read -r body || cancel
+      printf '%s\n\n%s\n' "$title" "$body" > "$draft"
+    else
+      editor=${VISUAL:-${EDITOR:-vi}}
+      if [[ -s $HOME/.config/devenv/editor ]]; then
+        IFS= read -r editor < "$HOME/.config/devenv/editor" || :
+      fi
+      if [[ -x $editor && ! -d $editor ]]; then cmd=("$editor")
+      else read -ra cmd <<< "$editor"; fi
+      if [[ -z ${cmd[0]:-} ]] || ! command -v "${cmd[0]}" >/dev/null; then echo 'jisu setup에서 편집기를 확인하세요.'; exit 1; fi
+      printf '\n\n<!-- 첫 줄: 제목, 다음 줄부터 본문. 빈 파일 또는 저장하지 않고 종료하면 취소됩니다. -->\n' > "$draft"
+      printf '  %s   ·   Enter 작성   Esc 취소\n' "$editor"
+      IFS= read -rsn1 reply || cancel
+      [[ -z $reply ]] || cancel
+    fi
+    while :; do
+      if [[ -t 0 ]]; then "${cmd[@]}" "$draft" || cancel; fi
+      [[ -f $draft && ! -L $draft ]] || cancel
+      title=$(head -1 "$draft")
+      sed '1d; /^<!-- 첫 줄: 제목, 다음 줄부터 본문. 빈 파일 또는 저장하지 않고 종료하면 취소됩니다. -->$/d' "$draft" > "$tmp/body"
+      [[ $title =~ [^[:space:]] ]] || cancel
+      if ! grep -q '[^[:space:]]' "$tmp/body"; then
+        echo '본문이 비어 있습니다.'
+        [[ -t 0 ]] || cancel
+      else
+        printf '\n  archdsp/devenv  ·  공개 예정\n\n'
+        { printf '%s\n' "$title"; cat "$tmp/body"; } | LC_ALL=C tr -d '\000-\010\013-\037\177'
+      fi
+      printf '\n  y 공개 등록  e 다시 편집  Esc/Enter 취소 › '
+      IFS= read -rsn1 reply || cancel
+      echo
+      case $reply in
+        e|E) [[ -t 0 ]] || cancel ;;
+        y|Y)
+          grep -q '[^[:space:]]' "$tmp/body" || cancel
+          gh issue create --repo archdsp/devenv --title "$title" --body-file "$tmp/body"
+          break ;;
+        *) cancel ;;
+      esac
+    done ;;
 esac

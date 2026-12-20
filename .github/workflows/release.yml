@@ -1,13 +1,42 @@
 name: Release
 on:
   push:
-    tags: ['v*']
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: jisu-main-release
+  cancel-in-progress: false
 jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+  plan:
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat VERSION)
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [[ "$latest" == "v$version" ]]; then
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+          else
+            dpkg --compare-versions "$version" gt "${latest#v}"
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          fi
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: plan
+    if: needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -18,8 +47,12 @@ jobs:
           persist-credentials: false
       - name: Validate version and build
         run: |
-          test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
-          git merge-base --is-ancestor HEAD origin/main
+          tag="v$(cat VERSION)"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          test "$GITHUB_SHA" = "$(git rev-parse origin/main)"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git rev-list -n 1 "$tag")" = "$GITHUB_SHA"
+          fi
           sudo apt-get update
           sudo apt-get install -y apt-utils zsh vim
           bash tests/dev-cli.sh
@@ -27,7 +60,7 @@ jobs:
           bash scripts/package.sh dist
           sha=$(sha256sum dist/*.tar | cut -d' ' -f1)
           grep -F "sha256 \"$sha\"" Formula/jisu.rb
-          grep -F "/$GITHUB_REF_NAME/devenv-$(cat VERSION).tar" Formula/jisu.rb
+          grep -F "/$tag/devenv-$(cat VERSION).tar" Formula/jisu.rb
       - name: Sign APT repository
         env:
           SIGNING_KEY: ${{ secrets.DEVENV_APT_SIGNING_KEY }}
@@ -57,4 +90,37 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes --latest
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --generate-notes --latest
+  install:
+    needs: [plan, release]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.release.result == 'success' || needs.plan.outputs.publish == 'false') }}
+    uses: ./.github/workflows/install.yml
+  pages:
+    needs: install
+    if: ${{ !cancelled() && needs.install.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare public documentation
+        run: |
+          mkdir site
+          cp -R index.html docs _layouts jisu-demo.mp4 site/
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./site
+          destination: ./_site
+      - run: test -s _site/index.html && test -s _site/docs/index.html
+      - uses: actions/upload-pages-artifact@v5
+      - id: publish
+        uses: actions/deploy-pages@v5

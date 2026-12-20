@@ -9,7 +9,13 @@ pick() {
   local title=$1 i=0 line number
   shift
   if [[ ${JISU_GPG_TUI:-0} == 1 && -t 0 && -t 1 ]] && command -v fzf >/dev/null; then
-    picked=$(printf '%s\n' "$@" | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=55% --layout=reverse --border=rounded --pointer=▸ --color=hl:cyan,hl+:yellow,pointer:green --no-sort --prompt="$title › " --header='↑↓ 이동   Enter 선택   Esc 취소') || exit 0
+    local -a extra
+    extra=(--header='↑↓ 이동   Enter 선택   Esc 뒤로 / 취소')
+    if [[ $title == '키 관리' ]]; then extra=(--expect=ctrl-e --header='↑↓ 이동   Ctrl-E ID 수정   Enter 선택   Esc 뒤로'); fi
+    picked=$(printf '%s\n' "$@" | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=55% --layout=reverse --border=rounded --pointer=▸ --color=hl:cyan,hl+:yellow,pointer:green --no-sort --prompt="$title › " "${extra[@]}") || exit 0
+    if [[ $title == '키 관리' ]]; then
+      if [[ $picked == ctrl-e* ]]; then picked=edit; else picked=${picked#*$'\n'}; fi
+    fi
   else
     section "$title"
     for line in "$@"; do i=$((i+1)); printf '  %2d   %s\n' "$i" "$line"; done

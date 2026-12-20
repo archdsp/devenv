@@ -74,14 +74,16 @@ case $1 in
       esac
     }
     export JISU_GPG_TUI=1
-    actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue gpg packages)
+    actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue gpg packages log)
     while :; do
       dashboard
       if [[ -t 0 && -t 1 ]] && command -v fzf >/dev/null; then
-        choice=$(printf '%s\n' 'packages   프로그램 선택 설치·삭제' 'setup      개인 설정 변경' 'gpg        GitHub 키 · 등록 / 교체 / 삭제' 'status     시스템 상태' "${actions[@]:2:15}" |
-          FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=55% --layout=reverse --border=rounded --pointer=▸ --color=hl:cyan,hl+:yellow,pointer:green --no-sort --prompt='jisu › ' --header='↑↓ 이동  Enter 실행  Esc 종료') || break
+        choice=$(printf '%s\n' 'packages   프로그램 선택 설치·삭제' 'setup      개인 설정 변경' 'gpg        GitHub 키 · 등록 / 교체 / 삭제' 'log        Git 커밋 트리' 'status     시스템 상태' "${actions[@]:2:15}" |
+          FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=55% --layout=reverse --border=rounded --pointer=▸ --color=hl:cyan,hl+:yellow,pointer:green --no-sort --expect=ctrl-e --prompt='jisu › ' --header='↑↓ 이동  Enter 실행  Ctrl-E 설정 수정  Esc 종료') || break
+        if [[ $choice == ctrl-e* ]]; then choice=setup; else choice=${choice#*$'\n'}; fi
         if [[ ${choice%% *} == backup ]]; then backup_menu
         else "$root/bin/jisu" "${choice%% *}"; fi || echo '작업을 완료하지 못했습니다.'
+        case ${choice%% *} in log|packages|setup|gpg|issue) continue ;; esac
         read -rp 'Enter: 메뉴로 돌아가기 ' _ || break
         continue
       fi
@@ -103,21 +105,7 @@ case $1 in
     status
     ps -A -o pid=,pcpu=,rss=,comm= | LC_ALL=C sort -k2,2nr | sed -n '1,12p'
     if [[ $os == Darwin ]]; then iostat -c 2 -w 1; else vmstat 1 2; fi ;;
-  storage)
-    dir=$(cd -- "${2:-$HOME}" && pwd -P)
-    du -kx -d 1 "$dir" | sort -rn | sed -n '1,20p' | awk '{printf "%8.2f GiB ",$1/1048576; $1="";print}' ;;
-  clean)
-    if [[ $os == Darwin ]]; then
-      brew cleanup -n
-      if confirm 'Homebrew 이전 버전 및 캐시 정리?'; then brew cleanup; fi
-    else
-      du -sh /var/cache/apt/archives
-      if confirm 'APT 다운로드 캐시 정리?'; then sudo apt-get clean; fi
-    fi
-    if command -v conda >/dev/null; then
-      conda clean --tarballs --dry-run
-      if confirm 'conda 다운로드 압축 파일 정리?'; then conda clean --tarballs -y; fi
-    fi ;;
+  storage|clean|security) exec bash "$root/scripts/maintenance.sh" "$@" ;;
   dns)
     if confirm 'DNS 캐시를 비울까요?'; then
       if [[ $os == Darwin ]]; then sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
@@ -129,18 +117,11 @@ case $1 in
     git count-objects -vH
     git branch --merged
     if confirm 'Git 객체를 압축할까요? 작업 파일은 유지합니다.'; then git gc --no-prune; fi ;;
-  apps|security)
-    pattern='.'
-    if [[ $1 == security ]]; then pattern='touchen|crossex|raonsecure|keysharp|ahnlab|veraport|ipinside|anysign|inisafe|nprotect|wizvera|delfino|nxkey|nosguard|kingsign|astx|tek_'; fi
+  apps)
     if [[ $os == Darwin ]]; then
-      pkgutil --pkgs | grep -Ei "$pattern" || :
-      if [[ $1 == security ]]; then
-        find /Applications /Library/Application\ Support /Library/LaunchDaemons /Library/LaunchAgents -maxdepth 4 -iname '*' 2>/dev/null | grep -Ei "$pattern" || :
-        if confirm 'Finder에서 응용 프로그램을 열까요? 제품별 공식 제거 도구를 사용하세요.'; then open /Applications; fi
-      fi
-      list=$(brew list --cask | grep -Ei "$pattern" || :)
+      list=$(brew list --cask)
     else
-      list=$(dpkg-query -W -f='${db:Status-Status} ${binary:Package}\n' | awk '$1=="installed"{print $2}' | grep -Ei "$pattern" || :)
+      list=$(dpkg-query -W -f='${db:Status-Status} ${binary:Package}\n' | awk '$1=="installed"{print $2}')
     fi
     [[ -n $list ]] || { echo '패키지 관리자로 제거 가능한 항목 없음'; exit 0; }
     printf '%s\n' "$list"

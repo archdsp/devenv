@@ -40,8 +40,9 @@ checked=()
 height=$(tput lines 2>/dev/null || echo 20)
 page=$((height>8 ? height-6 : 3))
 while :; do
+while :; do
   printf '\033[H\033[2J\033[1;36mJISU / %s\033[0m   %d / %d\n' "$mode" "$((cursor+1))" "$count"
-  printf '↑↓ 이동  Space 선택  Enter 검토  q 취소\n\n'
+  printf '↑↓ 이동  Space 선택·수정  Enter 검토  Esc 뒤로  q 종료\n\n'
   start=$((cursor/page*page))
   for ((i=start; i<count && i<start+page; i++)); do
     if (( i == cursor )); then printf '\033[7m > '; else printf '   '; fi
@@ -49,7 +50,7 @@ while :; do
   done
   IFS= read -rsn1 key || exit 0
   if [[ $key == $'\033' ]]; then
-    IFS= read -rsn1 prefix || exit 0
+    IFS= read -rsn1 -t 1 prefix || exec bash "$0"
     [[ $prefix == '[' || $prefix == O ]] || exit 0
     IFS= read -rsn1 arrow || exit 0
     case $arrow in A|D) key=k ;; B|C) key=j ;; *) continue ;; esac
@@ -74,7 +75,10 @@ if [[ $os != Darwin ]]; then
   apt-get -s "$action" "${cli[@]}"
   if [[ $action == install ]]; then apt_action=--no-remove; else apt_action=; fi
 fi
-read -rp "위 작업을 진행할까요? [y/N] " reply
+read -rp "y 실행  e 선택 수정  Enter 취소 › " reply
+if [[ $reply == [eE] ]]; then continue; fi
+break
+done
 [[ $reply == [yY] ]] || exit 0
 if [[ $os == Darwin ]]; then
   export HOMEBREW_NO_AUTOREMOVE=1

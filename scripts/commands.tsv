@@ -1,0 +1,45 @@
+시작|--tui||방향키로 관리 메뉴 열기|--tui|프로그램 선택 설치·삭제|~/.config/devenv/ · 선택한 작업에 따라 달라짐
+시작|setup||기존 설정을 읽고 변경할 항목 선택|setup|개인 설정 변경|~/.config/devenv/ · ~/.zshrc 또는 ~/.bashrc
+시작|setup --full||편집기·셸·Git·인증을 처음부터 설정|setup --full|개인 Git 이름|~/.config/devenv/git/ · ~/.gitconfig · 셸 시작 파일
+시작|packages||설치 또는 삭제 선택 후 Space로 체크하고 Enter로 검토|packages|프로그램 > 설치|Homebrew 또는 APT 패키지 DB
+시작|tools||개발 도구와 AI 프로그램 설치 진행|tools|설치할 프로그램 확인|Homebrew · APT · 사용자 설치 경로
+시작|doctor||필수 명령과 셸 설정 진단|doctor|/usr/bin/git|PATH · ~/.config/devenv/ 읽기
+계정|gpg||인증 키 선택·생성 후 SSH 공개키 저장 및 등록|gpg|SSH 공개키: ~/.ssh/jisu-지문.pub|GNUPGHOME 또는 ~/.gnupg/ · ~/.ssh/ · 클립보드
+계정|gpg --tui||방향키로 로컬 키와 GitHub 등록 관리|gpg --tui|키 관리 ›|~/.gnupg/ · GitHub 선택 계정
+계정|gpg list||로컬 비밀 키의 지문과 공개 ID 확인|gpg list|sec   rsa3072|~/.gnupg/ 읽기 · 키 본문 출력 없음
+계정|gpg edit||새 기본 이름·이메일 추가, 이전 ID 유지|gpg edit|새 이름 ›|~/.gnupg/ 변경 · GitHub에는 미반영
+계정|gpg github||계정별 SSH·GPG 키 조회, 교체 또는 두 번 확인 후 삭제|gpg github|GitHub 계정|gh 로그인 정보 · github.com 선택 계정의 공개키
+계정|gpg github --tui||방향키로 계정과 키 선택, Esc로 취소|gpg github --tui|키 종류 ›|GitHub 등록 변경 · 로컬 키 삭제 안 함
+계정|touchid||macOS sudo에서 지문 인증 설정|touchid|Touch ID already configured|/etc/pam.d/sudo_local
+계정|hostname||호스트 이름 입력 후 승인, Enter로 취소|hostname|새 호스트명 (Enter: 취소)|macOS scutil 또는 Linux hostnamectl
+도구|alias|NAME|개인 명령어와 상태·파일 보기 별칭 설정|alias suyeon|suyeon / suyeon-status / scat|~/.local/bin/ · ~/.config/devenv/aliases
+도구|alias --remove||관리 중인 별칭만 해제|alias --remove|성공 시 출력 없음|~/.local/bin/ · ~/.config/devenv/aliases 삭제
+도구|cat|FILE...|코드 강조와 Markdown 제목·표 표시, 파이프에서는 원문 출력|cat README.md|#  jisu|지정 파일 또는 표준 입력 읽기
+도구|issue||첫 줄 제목·다음 줄 본문 작성 후 e 수정, Esc 취소, y 공개 등록|issue|Enter 작성   Esc 취소|~/.config/devenv/editor → VISUAL → EDITOR → vi · 임시 ISSUE.md · github.com/archdsp/devenv/issues
+도구|deps||주간 AI 의존성 점검 예약 설정|deps|AI CLI (codex/claude/agent):|~/.local/share/jisu/ · launchd 또는 crontab
+도구|deps configure||매주 월요일 10시 작업 등록, AI 비용 발생 가능|deps configure|등록할까요?|~/.local/share/jisu/ai · weekly
+도구|deps run||등록한 AI로 의존성 점검 및 변경 시 초안 PR 요청|deps run|변경 유무에 따라 달라짐|~/.local/share/jisu/ · GitHub
+도구|deps off||주간 작업 예약 해제|deps off|성공 시 출력 없음|~/Library/LaunchAgents/io.github.jisu.deps.plist 또는 crontab
+시스템|status||운영체제·호스트·메모리·저장 공간 요약|status|JISU   laptop   Darwin / arm64|시스템 상태 읽기
+시스템|monitor||btop 또는 top으로 실시간 확인, q로 종료|monitor|PID   USER|실행 중인 프로세스 읽기
+시스템|profile||CPU 상위 프로세스와 입출력 통계 확인|profile|PID · CPU · RSS · 명령|ps · iostat 또는 vmstat 읽기
+시스템|storage|[DIR]|용량 상위 폴더 20개 확인, 기본은 홈|storage ~/Downloads|2.50 GiB  Downloads|지정 경로 읽기
+시스템|log|[DIR]|Git 트리에서 Enter로 상세 메시지 열기, Esc로 닫기|log .|* a1b2c3d  2026-01-02  첫 커밋|현재 또는 지정한 저장소의 로컬 Git 이력 읽기
+시스템|repo|[DIR]|저장소 상태 확인 후 선택적으로 객체 압축|repo .|## main|지정 경로의 .git/objects · 기본 현재 폴더
+시스템|clean||크기를 확인하고 패키지 캐시 정리|clean|APT 다운로드 캐시 정리?|Homebrew 캐시 또는 /var/cache/apt/archives · conda
+시스템|dns||연결 문제 시 승인 후 DNS 캐시 비우기|dns|DNS 캐시를 비울까요?|운영체제 DNS 캐시
+시스템|apps||설치된 앱 조회 및 선택 제거|apps|설치 패키지 목록|Homebrew Cask 또는 dpkg
+시스템|security||보안 프로그램 탐색 후 제거 대상 검토|security|패키지 관리자로 제거 가능한 항목 없음|/Applications · /Library 또는 dpkg
+백업|backup||공통 셸·Git 설정 백업, 개인 키 제외|backup|backup.ABCD1234|~/.config/devenv/ → ~/.local/share/devenv/terminal/
+백업|backup --dir|PATH|평문 백업을 지정한 개인 폴더로 내보내기|backup --dir ~/Backups|/home/user/Backups/backup.ABCD1234|~/.config/devenv/ → PATH/backup.ID/
+백업|backup --repo|OWNER/NAME|본인 소유 비공개 저장소에 암호화 후 업로드|backup --repo suyeon/private-settings|로컬 백업: backup.ABCD1234|~/.local/share/devenv/terminal/ · 기본 브랜치 jisu/backup.ID.tar.gpg
+백업|restore|ID|현재 설정을 백업한 뒤 지정한 ID 복원|restore backup.ABCD1234|backup.XYZ12345|~/.local/share/devenv/terminal/ → ~/.config/devenv/
+백업|apply||현재 설정 백업 후 배포본 적용|apply|backup.ABCD1234|~/.config/devenv/ 덮어쓰기 · ~/.local/share/devenv/terminal/
+백업|check||설치본과 설정 파일 비교|check|일치하면 출력 없음|~/.config/devenv/ 읽기
+관리|update||설치 패키지와 수정하지 않은 셸 설정 갱신|update|Upgrading jisu|Homebrew 또는 APT · ~/.config/devenv/
+관리|uninstall||프로그램 제거, 개인 설정 유지|uninstall|Uninstalling jisu|Homebrew 또는 APT 설치 경로
+관리|version||설치 버전 확인 (-V, --version)|version|jisu @VERSION@|설치본 VERSION 읽기
+관리|completion||현재 셸에 맞는 자동완성 코드 출력|completion zsh|#compdef jisu|표준 출력 · 파일 변경 없음
+관리|completion zsh||Zsh에서 compinit 후 자동완성 등록|completion zsh|#compdef jisu|~/.zshrc에서 source <(jisu completion zsh)
+관리|completion bash||Bash에서 자동완성 등록|completion bash|# jisu bash|~/.bashrc에서 source <(jisu completion bash)
+관리|help|[COMMAND ...]|명령 경로별 도움말 보기|help gpg github|jisu gpg github|설치본 scripts/commands.tsv 읽기

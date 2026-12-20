@@ -1,8 +1,8 @@
 class Jisu < Formula
   desc "Terminal setup, diagnostics and maintenance for developers"
   homepage "https://archdsp.github.io/devenv/"
-  url "https://github.com/archdsp/devenv/releases/download/v0.8.0/devenv-0.8.0.tar"
-  sha256 "984e4da53eafe4c2a7d09dc477f9adf7a50bc017a0ece07f113dfd7bfa814d50"
+  url "https://github.com/archdsp/devenv/releases/download/v0.9.0/devenv-0.9.0.tar"
+  sha256 "92fe8d3f1d0834fc342c5d97479101c9f216ff8e505a8b91ed40fb26f536c12c"
 
   depends_on "bat"
   depends_on "fzf"
@@ -13,6 +13,11 @@ class Jisu < Formula
 
   def install
     libexec.install Dir["*", ".emacs", ".emacs.d"]
+    if (libexec/"jisu.1").exist?
+      man1.install libexec/"jisu.1"
+      bash_completion.install_symlink libexec/"scripts/jisu.bash" => "jisu"
+      zsh_completion.install_symlink libexec/"scripts/_jisu"
+    end
     (libexec/"bin").children.each { |exe| bin.write_exec_script exe }
   end
 

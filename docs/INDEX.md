@@ -6,7 +6,24 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
-macOS · Ubuntu 24.04 이상 · v0.8.0
+macOS · Ubuntu 24.04 이상 · v0.9.0
+
+[v0.9.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.9.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+
+## 명령 찾기와 메뉴
+{: #interface}
+
+| 상황 | 명령 또는 키 |
+| --- | --- |
+| 사용법과 저장 위치 | `jisu -h`, `jisu help backup --dir`, `jisu gpg github -h` |
+| 전체 매뉴얼 | 설치 후 `man jisu`, /로 검색, q로 종료 |
+| 자동완성 | `jisu gpg` 다음 공백과 Tab, `github` 뒤에서도 Tab |
+| 설정·키 수정 | 메인 메뉴 Ctrl-E로 설정, 설정 목록 Ctrl-E로 수정, 키 메뉴 Ctrl-E로 ID 수정 |
+| 패키지 수정 | Space 체크, Enter 검토, e로 수정, Esc로 이전 선택 화면 |
+| Git 이력 | `jisu log [DIR]`에서 방향키로 이동, Enter 상세, PgUp/PgDn 본문, Esc 닫기 |
+| Markdown | `jcat README.md` 또는 개인 별칭으로 제목과 표 표시, 파이프는 원문 |
+
+관리 셸이 아니라면 Zsh에서는 compinit 이후 `source <(jisu completion zsh)`, Bash에서는 `source <(jisu completion bash)`를 실행합니다. `restore`는 로컬 백업 ID, `backup --dir`은 폴더를 제안합니다. Git 트리는 로컬 참조 기준이며 원격 이력이 필요하면 먼저 fetch하세요.
 
 ## GPG와 SSH 공개키
 {: #gpg}
@@ -283,6 +300,8 @@ Atuin이 없는 경우 셸 자체의 시각 정보를 사용하고 실행자는 
 jisu storage "$HOME/Downloads"
 ```
 
+진행률은 경로 수 기준입니다. 폴더 크기에 따라 ETA가 달라지며 전체 작업량이 불명확하면 경과 시간만 표시합니다. 권한 오류가 있으면 결과가 일부일 수 있습니다. 시스템 경로 재검사는 동의할 때만 진행합니다. macOS에서 접근이 계속 제한되면 터미널의 전체 디스크 접근 권한을 확인하세요.
+
 같은 파일 시스템에서 사용량이 큰 디렉터리부터 최대 20개를 보여줍니다. 대상 폴더를 생략하면 홈 전체를 검사하므로 시간이 걸릴 수 있습니다.
 
 - `jisu clean`: Homebrew 정리 후보 또는 APT 캐시 크기를 확인하고 정리합니다. conda 압축 캐시는 별도로 묻습니다.
@@ -341,7 +360,7 @@ ls -lt ~/.local/share/devenv/terminal/
 ## 11. 이슈와 주간 PR
 {: #deps}
 
-`jisu issue`는 GitHub CLI로 공개 저장소에 제목과 본문을 올립니다. 제출 전 내용을 검토하세요.
+자신의 편집기로 쓰려면 `jisu setup`에서 편집기를 선택하세요. `jisu issue` → Enter로 열고 첫 줄은 제목, 나머지는 본문으로 저장합니다. 검토 화면에서 e는 재편집, Esc 또는 Enter는 취소, y는 공개 게시입니다. 공백 제목과 빈 파일은 게시되지 않습니다. 초안은 임시 폴더에만 둡니다.
 내부 주소, 회사 정보, 토큰은 입력하지 마세요.
 
 `jisu deps`는 codex, claude, agent 중 하나를 선택하고 승인하면 월요일 오전 10시에 실행되도록 등록합니다.

@@ -4,7 +4,14 @@ permalink: /docs/usage.html
 
 # jisu 사용 안내
 
-## 0.8.0 빠른 관리
+## v0.9.0 빠른 관리
+
+`jisu update` 후 `jisu version`의 출력은 `jisu 0.9.0`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
+
+- `jisu --help`, `jisu log -h`, `man jisu`로 사용법을 확인합니다. Zsh와 Bash에서 하위 명령을 Tab으로 탐색합니다.
+- `jisu log`는 커밋을 한 줄씩 보여줍니다. Enter로 메시지 상세 창을 열고 Esc로 닫습니다.
+- `jisu issue`는 설정한 편집기에서 작성합니다. e로 다시 편집하고 Esc로 취소하세요.
+- `jcat README.md`는 한글 표와 단계별 제목을 표시합니다. `jisu security`에서 권한 오류가 표시되면 검사하지 못한 경로가 남아 있습니다.
 
 - `jisu --tui` → backup에서 로컬, 지정 폴더, 개인 비공개 GitHub 저장소를 선택합니다. 폴더는 평문입니다.
 - `jisu backup --repo OWNER/NAME`은 GPG 암호를 받아 암호화한 파일만 기본 브랜치에 올립니다. [복원 안내](https://archdsp.github.io/devenv/docs/#backup)

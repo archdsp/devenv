@@ -12,10 +12,16 @@ trap 'rm -rf "$tmp"' EXIT
 base="$tmp/pkg/usr/share/archdsp-devenv"
 mkdir -p "$base" "$tmp/pkg/usr/bin" "$tmp/pkg/DEBIAN"
 chmod 755 "$tmp/pkg"
-git -c tar.umask=0022 archive "${2:-HEAD}" -- VERSION bin/{jisu,jisu-status,devenv,jcat} scripts/{setup,setup-editors,terminal,ubuntu-tools,manage,tools,deps,personal,setup-touchid,packages,gpg,gpg-github,notice}.sh \
+git -c tar.umask=0022 archive "${2:-HEAD}" -- VERSION bin/{jisu,jisu-status,devenv,jcat} scripts/{commands.tsv,markdown.pl,help.sh,jisu.bash,_jisu} scripts/{setup,setup-editors,terminal,ubuntu-tools,manage,tools,deps,personal,setup-touchid,packages,gpg,gpg-github,maintenance,log,notice}.sh \
   devenv/{Brewfile,ubuntu.list,shell,git/common.gitconfig} editors .emacs .emacs.d |
   tar xf - -C "$base"
 install -m755 "$base/bin/"{devenv,jisu,jisu-status,jcat} "$tmp/pkg/usr/bin/"
+share="$tmp/pkg/usr/share"
+mkdir -p "$share/man/man1" "$share/bash-completion/completions" "$share/zsh/vendor-completions"
+bash "$base/scripts/help.sh" man > "$base/jisu.1"
+cp "$base/jisu.1" "$share/man/man1/"
+cp "$base/scripts/jisu.bash" "$share/bash-completion/completions/jisu"
+cp "$base/scripts/_jisu" "$share/zsh/vendor-completions/"
 tar_cmd=tar
 if command -v gtar >/dev/null; then tar_cmd=gtar; fi
 "$tar_cmd" --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --format=gnu \
@@ -27,7 +33,7 @@ Breaks: archdsp-devenv (<< 0.2.0)
 Version: $version
 Architecture: all
 Maintainer: archdsp <archdsp@users.noreply.github.com>
-Depends: bash, git, bat, procps, fzf, curl, ca-certificates, gnupg, openssh-client
+Depends: bash, git, bat, procps, fzf, curl, ca-certificates, gnupg, openssh-client, perl
 Recommends: gh, wl-clipboard, xclip
 Description: Interactive terminal and editor setup for Ubuntu
 EOF

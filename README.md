@@ -1,6 +1,14 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## 0.8.0 백업 내보내기
+## v0.9.0 명령 찾기
+
+`jisu update` 후 `jisu version`으로 버전을 확인하세요. 기존 셸에서 Tab 완성이 없다면 Zsh는 `source <(jisu completion zsh)`, Bash는 `source <(jisu completion bash)`를 실행하세요.
+
+- `jisu -h`로 기능별 목록을, `jisu gpg github --help`로 사용 예·출력·저장 위치를 확인합니다. 설치 후 `man jisu`로 전체 매뉴얼을 읽습니다.
+- `jisu log`에서 Enter로 커밋 본문을 열고 Esc로 닫습니다. `jisu issue`는 편집기에서 초안을 쓰고 e로 수정, Esc로 취소합니다.
+- `jisu storage`와 `jisu security`는 검사 결과와 권한 문제를 구분합니다. [관리 메뉴와 자동완성](https://archdsp.github.io/devenv/docs/#interface)
+
+## 백업 내보내기
 
 - `jisu backup --dir "$HOME/Backups"`는 지정한 폴더에 평문 설정 복사본을 만듭니다.
 - `jisu backup --repo OWNER/NAME`은 본인 소유의 비공개 GitHub 저장소에 암호화된 공통 설정을 추가합니다. 복원용 암호를 별도로 보관하세요.
@@ -8,7 +16,7 @@
 ## 계정과 터미널
 
 - `jisu gpg github` 또는 `jisu gpg github --tui`: 계정과 키 종류를 선택해 조회·교체·삭제합니다. 삭제는 두 번 확인하며 로컬 키는 남습니다.
-- `jisu alias suyeon` 후 `suyeon status`, `scat README.md`를 실행하세요. 터미널에서는 제목 단계별로 Markdown을 표시합니다.
+- `jisu alias suyeon` 후 `suyeon status`, `scat README.md`를 실행하세요. 터미널에서는 Markdown 제목과 표를 화면 폭에 맞춰 표시합니다.
 - 관리 셸은 사용자·호스트와 작업 위치를 구분해 표시합니다. 0.6 이하 사용자는 최초 업데이트 후 `jisu apply`로 백업·적용하고 새 셸을 한 번 여세요.
 
 - `jisu gpg --tui`에서 방향키로 인증 키와 로그인된 GitHub 계정을 선택합니다. GPG·SSH 등록을 따로 선택하고 마지막으로 승인합니다. 이미 등록된 키는 건너뜁니다.
@@ -113,10 +121,11 @@ jisu setup
 
 ### 릴리스 관리
 
-1. `VERSION`을 변경하고 배포할 파일을 커밋한 뒤 Linux에서 `bash scripts/package.sh dist`를 실행합니다.
+1. 새 패키지를 배포할 때는 `VERSION`을 올리고 배포 파일을 스테이징한 뒤 `bash scripts/package.sh dist "$(git write-tree)"`로 빌드합니다.
 2. `Formula/jisu.rb`에 새 버전 URL과 `sha256sum dist/*.tar` 결과를 반영합니다.
-3. 검증한 main 커밋에 서명 태그를 만들고 푸시합니다. 예: `git tag -s v0.2.0 -m v0.2.0`, `git push origin v0.2.0`.
-4. Actions가 체크섬과 APT 설치를 확인한 뒤 [GitHub Releases](https://github.com/archdsp/devenv/releases)에 게시합니다.
+3. 검증한 main 커밋에 서명 태그를 붙여 함께 푸시합니다. 예: `git tag -s v0.9.0 -m v0.9.0` 후 `git push --atomic <remote> main refs/tags/v0.9.0`. 태그 없이 main만 푸시하면 새 버전의 태그는 GitHub가 생성하며 GPG 서명되지 않습니다.
+4. main 푸시마다 macOS·Ubuntu 테스트를 실행합니다. 새 버전이면 Homebrew 체크섬과 서명된 APT 설치를 확인한 뒤 [GitHub Releases](https://github.com/archdsp/devenv/releases)에 게시합니다.
+5. 공개 Homebrew·APT 설치 검사 후 GitHub Pages를 배포합니다. 같은 버전이면 릴리스를 덮어쓰지 않고 설치 검사와 문서 배포만 이어갑니다.
    포크에서는 별도 APT 서명 키, `DEVENV_APT_SIGNING_KEY` 비밀값, 공개키 지문과 배포 URL을 설정해야 합니다.
 
 ## 개인용 빠른 설정
