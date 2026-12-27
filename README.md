@@ -1,8 +1,14 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## v0.15.0 Neovim 개발 환경
+## v0.16.0 패키지 업그레이드와 Neovim 설정 TUI
+
+`jisu upgrade`로 패키지를 갱신하세요. 이전 버전에서 처음 갱신할 때는 `jisu update`를 사용하세요. 기존 스크립트에서도 `update`가 계속 동작합니다.
 
 `jisu nvim`으로 Neovim, 언어 서버와 플러그인을 설치합니다. 기본 편집기는 바뀌지 않습니다. [설치와 설정 복구](https://archdsp.github.io/devenv/docs/#nvim)
+
+`jisu --tui` → `nvim` 또는 `jisu nvim config`에서 설정합니다. ↑↓ 이동, Space 또는 ←→ 값 변경, r 선택 항목 초기화, s 저장 후 종료, q/Esc 취소. 새 Neovim 세션부터 적용됩니다. 기존 설치라면 먼저 `jisu nvim`으로 설정을 갱신하세요.
+
+`~/.config.d/nvim/jisu.conf`에는 설명과 허용값이 주석으로 들어갑니다. 예를 들어 `# tabstop=4`를 `tabstop=2`로 바꾸면 탭 너비가 2칸입니다. 들여쓰기 폭은 `shiftwidth`로 별도 지정합니다. 재설치해도 이 파일은 유지됩니다. Neovim 전체 내장 옵션은 `:options`, 개별 설명은 `:help 'tabstop'`에서 확인하세요.
 
 ## Workspace별 MCP
 
@@ -42,7 +48,7 @@ Node.js 18 이상에서 `jisu mcp add NAME HTTPS_URL`로 신뢰하는 원격 서
 
 ## Zsh 프롬프트
 
-Homebrew에서 Zsh를 업데이트한 뒤 이전 셸이 `zsh/rlimits`를 찾지 못해도 시스템 Bash로 프로세스 한도를 확인합니다. 기존 창에서는 `jisu update` 후 `exec /opt/homebrew/bin/zsh -l`로 Apple Silicon용 셸을 새로 시작할 수 있습니다.
+Homebrew에서 Zsh를 업데이트한 뒤 이전 셸이 `zsh/rlimits`를 찾지 못해도 시스템 Bash로 프로세스 한도를 확인합니다. 기존 창에서는 `jisu upgrade` 후 `exec /opt/homebrew/bin/zsh -l`로 Apple Silicon용 셸을 새로 시작할 수 있습니다.
 
 ## 그래프 조작
 
@@ -52,7 +58,7 @@ Homebrew에서 Zsh를 업데이트한 뒤 이전 셸이 `zsh/rlimits`를 찾지 
 
 `jisu --tui`의 21개 메뉴는 선택만 해도 실행 예, 변경 범위, 저장 위치를 보여줍니다. Ctrl-/로 설명을 접고 PgUp·PgDn으로 읽습니다. 번호 메뉴에서는 `?1`로 첫 항목을 실행하지 않고 확인합니다.
 
-`jisu update` 후 `jisu version`으로 버전을 확인하세요. 기존 셸에서 Tab 완성이 없다면 Zsh는 `source <(jisu completion zsh)`, Bash는 `eval "$(jisu completion bash)"`를 실행하세요.
+`jisu upgrade` 후 `jisu version`으로 버전을 확인하세요. 기존 셸에서 Tab 완성이 없다면 Zsh는 `source <(jisu completion zsh)`, Bash는 `eval "$(jisu completion bash)"`를 실행하세요.
 
 - `jisu -h`로 기능별 목록을, `jisu gpg github --help`로 사용 예·출력·저장 위치를 확인합니다. 설치 후 `man jisu`로 전체 매뉴얼을 읽습니다.
 - `jisu log`에서 Enter로 커밋 본문을 열고 Esc로 닫습니다. `jisu issue`는 편집기에서 초안을 쓰고 Ctrl-E로 수정, Esc로 취소합니다.
@@ -100,7 +106,7 @@ scat README.md
 상단의 체크 표시는 실행 가능 여부입니다. 설치·삭제 선택은 프로그램 관리 화면에서 합니다.
 
 `history`는 최근 50개, `history 20`은 최근 20개를 로컬 날짜·시각과 입력 계정으로 표시합니다.
-Atuin의 사용자 정보가 없는 셸 기록에는 `?`가 표시됩니다. 기존 사용자는 `jisu update` 후
+Atuin의 사용자 정보가 없는 셸 기록에는 `?`가 표시됩니다. 기존 사용자는 `jisu upgrade` 후
 `jisu apply`를 실행하고 셸을 다시 여세요. 별칭과 회사 프로필은 `jisu setup`에서 선택합니다.
 
 [사용 매뉴얼](https://archdsp.github.io/devenv/docs/) · [설치 영상](https://archdsp.github.io/devenv/jisu-demo.mp4) · [문제 해결](https://archdsp.github.io/devenv/docs/#trouble) · [명령 요약](docs/USAGE.md) · [Wiki](https://github.com/archdsp/devenv/wiki)
@@ -158,7 +164,7 @@ jisu setup
 | `jisu issue`, `jisu deps` | 공개 이슈 등록, 선택형 주간 의존성 PR |
 | `jisu backup`, `jisu restore ID` | 관리 대상 설정 백업 및 복원 |
 | `jisu apply`, `jisu check` | 공통 설정 반영 및 비교 |
-| `jisu update`, `jisu uninstall` | 패키지 업데이트 및 제거. 사용자 설정은 유지 |
+| `jisu upgrade`, `jisu uninstall` | 패키지 업데이트 및 제거. 사용자 설정은 유지 |
 
 기존 Homebrew 사용자는 먼저 `brew uninstall archdsp/devenv/archdsp-devenv` 후
 새 Formula를 설치합니다. 기존 설정은 유지됩니다. Ubuntu는 이전 패키지도 jisu로 연결합니다.

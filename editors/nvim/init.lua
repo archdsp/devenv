@@ -2,20 +2,11 @@
 if vim.fn.has('nvim-0.11') == 0 then
   error('Neovim 0.11+ required. Run scripts/setup-editors.sh')
 end
-vim.g.mapleader = ' '
-vim.opt.number = true
-vim.opt.expandtab = true
-vim.opt.tabstop = 4
-vim.opt.shiftwidth = 4
-vim.opt.smartindent = true
-vim.opt.ignorecase = true
-vim.opt.smartcase = true
-vim.opt.termguicolors = true
-vim.opt.updatetime = 300
-vim.opt.signcolumn = 'yes'
-vim.opt.completeopt = { 'menu', 'menuone', 'noselect' }
-vim.opt.undofile = true
-vim.opt.autoread = true
+-- ~/.config.d/nvim/jisu.conf: 항목별 설명·허용값·기본값. jisu nvim config로 편집.
+-- 전체 내장 옵션: :options / 개별 도움말: :help 'tabstop'
+local dir = vim.fs.dirname(debug.getinfo(1, 'S').source:sub(2))
+local prefs = dofile(dir .. '/settings.lua').values
+vim.g.mapleader = ({ space = ' ', comma = ',', semicolon = ';' })[prefs.leader]
 vim.env.PATH = vim.fn.expand('~/.local/bin') .. ':' .. vim.env.PATH
 local plugins = vim.fn.expand('~/.local/share/devenv/nvim-plugins/')
 for _, name in ipairs({ 'mini.nvim', 'conform.nvim' }) do
@@ -23,25 +14,29 @@ for _, name in ipairs({ 'mini.nvim', 'conform.nvim' }) do
 end
 local has_mini, completion = pcall(require, 'mini.completion')
 if has_mini then
-  completion.setup({ delay = { completion = 120, info = 200, signature = 100 } })
-  require('mini.pairs').setup()
-  require('mini.surround').setup()
+  if prefs.completion then
+    completion.setup({ delay = { completion = prefs.delay, info = prefs.info, signature = prefs.signature } })
+  end
+  if prefs.pairs then require('mini.pairs').setup() end
+  if prefs.surround then require('mini.surround').setup() end
+  if prefs.statusline then require('mini.statusline').setup({ use_icons = prefs.icons }) end
+end
+if has_mini and prefs.pick then
   require('mini.pick').setup()
-  require('mini.statusline').setup({ use_icons = false })
   vim.keymap.set('n', '<leader>pf', MiniPick.builtin.files, { desc = 'Find files' })
   vim.keymap.set('n', '<leader>pg', MiniPick.builtin.grep_live, { desc = 'Live grep' })
 end
 local has_format, conform = pcall(require, 'conform')
-if has_format then
+if has_format and prefs.format then
   conform.setup({ formatters_by_ft = {
     python = { 'ruff_format' }, c = { 'clang_format' }, cpp = { 'clang_format' },
     sh = { 'shfmt' }, bash = { 'shfmt' },
   } })
   vim.keymap.set('n', '<leader>cf', function()
-    conform.format({ lsp_format = 'fallback', timeout_ms = 3000 })
+    conform.format({ lsp_format = prefs.fallback, timeout_ms = prefs.timeout })
   end, { desc = 'Format buffer' })
 end
-vim.diagnostic.config({ virtual_text = false, signs = true, underline = true })
+vim.diagnostic.config({ virtual_text = prefs.virtual_text, signs = prefs.signs, underline = prefs.underline })
 vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter' }, { command = 'checktime' })
 -- Protect make recipe tabs, matching Emacs makefile-mode.
 vim.api.nvim_create_autocmd('FileType', {
@@ -66,7 +61,7 @@ local function python_for(project)
 end
 local servers = {
   clangd = {
-    cmd = { 'clangd', '--background-index', '--clang-tidy', '-j=2' },
+    cmd = { 'clangd', '--background-index=' .. tostring(prefs.index), '--clang-tidy=' .. tostring(prefs.tidy), '-j=' .. prefs.jobs },
     filetypes = { 'c', 'cpp', 'objc', 'objcpp', 'cuda' },
   },
   basedpyright = {
@@ -74,7 +69,7 @@ local servers = {
     before_init = function(_, config)
       config.settings.python = { pythonPath = python_for(config.root_dir) }
     end,
-    settings = { basedpyright = { analysis = { diagnosticMode = 'openFilesOnly' } } },
+    settings = { basedpyright = { analysis = { diagnosticMode = prefs.analysis } } },
   },
   cmake = { cmd = { 'cmake-language-server' }, filetypes = { 'cmake' } },
   bashls = {
@@ -89,12 +84,12 @@ local servers = {
 for name, config in pairs(servers) do
   config.root_dir = function(buf, on_dir) on_dir(root(buf)) end
   vim.lsp.config(name, config)
-  if vim.fn.executable(config.cmd[1]) == 1 then vim.lsp.enable(name) end
+  if prefs[name] and vim.fn.executable(config.cmd[1]) == 1 then vim.lsp.enable(name) end
 end
 vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(event)
     local client = vim.lsp.get_client_by_id(event.data.client_id)
-    if not has_mini and client and client:supports_method('textDocument/completion') then
+    if prefs.completion and not has_mini and client and client:supports_method('textDocument/completion') then
       vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = true })
     end
     local function map(lhs, rhs, desc)
@@ -132,7 +127,7 @@ local function agent(command)
     return
   end
   local cwd = root(0)
-  vim.cmd('botright split')
+  vim.cmd(prefs.ai == 'right' and 'botright vsplit' or 'botright split')
   vim.cmd('enew')
   vim.fn.jobstart({ command }, { term = true, cwd = cwd })
   vim.cmd('startinsert')

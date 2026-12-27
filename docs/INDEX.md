@@ -6,11 +6,17 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
+`jisu upgrade`로 패키지를 갱신하세요. 이전 버전에서 처음 갱신할 때는 `jisu update`를 사용하세요. 기존 스크립트에서도 `update`가 계속 동작합니다.
+
 <a id="nvim"></a>
 
-### Neovim 단독 설치
+## Neovim 설치와 설정
 
-`jisu update`는 관리 도구만 갱신합니다. Neovim을 설치하거나 설정을 갱신하려면 `jisu nvim`을 실행하세요. 기존 설정은 변경 시 `~/.local/share/devenv/backups/` 아래에 보관합니다. 복구할 때는 설치 시 표시된 백업 폴더에서 기존 설정을 확인하고 현재 설정을 따로 보관한 뒤 원래 위치로 되돌리세요.
+`jisu --tui` → `nvim` 또는 `jisu nvim config`에서 설정합니다. ↑↓ 이동, Space 또는 ←→ 값 변경, r 선택 항목 초기화, s 저장 후 종료, q/Esc 취소. 새 Neovim 세션부터 적용됩니다. 기존 설치라면 먼저 `jisu nvim`으로 설정을 갱신하세요.
+
+`~/.config.d/nvim/jisu.conf`에는 설명과 허용값이 주석으로 들어갑니다. 예를 들어 `# tabstop=4`를 `tabstop=2`로 바꾸면 탭 너비가 2칸입니다. 들여쓰기 폭은 `shiftwidth`로 별도 지정합니다. 재설치해도 이 파일은 유지됩니다. Neovim 전체 내장 옵션은 `:options`, 개별 설명은 `:help 'tabstop'`에서 확인하세요.
+
+`jisu upgrade`는 관리 도구만 갱신합니다. Neovim을 설치하거나 설정을 갱신하려면 `jisu nvim`을 실행하세요. 기존 설정은 변경 시 `~/.local/share/devenv/backups/` 아래에 보관합니다. 복구할 때는 설치 시 표시된 백업 폴더에서 기존 설정을 확인하고 현재 설정을 따로 보관한 뒤 원래 위치로 되돌리세요.
 
 macOS와 Ubuntu 24.04 이상에서 conda를 준비한 뒤 `jisu nvim`을 실행합니다. 기본 설정은 `~/.config.d/nvim/init.lua`이며 일반 Neovim 설정 경로가 이 폴더를 가리킵니다. Python, C/C++, 셸, Make, CMake에 언어 서버를 연결합니다. `:checkhealth vim.lsp`로 연결을 확인하세요.
 
@@ -20,7 +26,7 @@ macOS와 Ubuntu 24.04 이상에서 conda를 준비한 뒤 `jisu nvim`을 실행�
 
 ### 터미널 꼬부기
 
-30열 이상 대화형 터미널에서는 첫 실행에 기본 표정, `jisu setup`에 웃음, `jisu update`에 윙크를 표시합니다. Homebrew 설치 안내는 흑백입니다. 최초 실행 기록은 `~/.local/state/jisu/welcomed`에 남으며 XDG_STATE_HOME을 따릅니다. 파이프·자동완성·CI에서는 명령 결과에 그림을 넣지 않습니다.
+30열 이상 대화형 터미널에서는 첫 실행에 기본 표정, `jisu setup`에 웃음, `jisu upgrade`에 윙크를 표시합니다. Homebrew 설치 안내는 흑백입니다. 최초 실행 기록은 `~/.local/state/jisu/welcomed`에 남으며 XDG_STATE_HOME을 따릅니다. 파이프·자동완성·CI에서는 명령 결과에 그림을 넣지 않습니다.
 
 <a id="completion"></a>
 ### Doom 자동완성과 Ubuntu 키보드
@@ -82,13 +88,13 @@ jisu mcp logout github claude
 - Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
 - ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
 
-macOS · Ubuntu 24.04 이상 · v0.15.0
+macOS · Ubuntu 24.04 이상 · v0.16.0
 
-[v0.15.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.15.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.16.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.16.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 
-이전 버전의 모듈 디렉터리가 삭제되어도 프로세스 한도는 시스템 Bash가 상속한 값으로 표시합니다. 한도와 시스템 설정은 바꾸지 않습니다. 이미 열려 있는 창에서는 `jisu update` 후 `exec "$(brew --prefix)/bin/zsh" -l`로 설치된 Zsh를 시작하세요. 실행 중인 작업이 있다면 먼저 마친 뒤 새 창을 여세요.
+이전 버전의 모듈 디렉터리가 삭제되어도 프로세스 한도는 시스템 Bash가 상속한 값으로 표시합니다. 한도와 시스템 설정은 바꾸지 않습니다. 이미 열려 있는 창에서는 `jisu upgrade` 후 `exec "$(brew --prefix)/bin/zsh" -l`로 설치된 Zsh를 시작하세요. 실행 중인 작업이 있다면 먼저 마친 뒤 새 창을 여세요.
 
 ## 명령 찾기와 메뉴
 {: #interface}
@@ -503,7 +509,7 @@ macOS는 launchd, Ubuntu는 cron을 사용합니다. AI 이용 비용이 발생�
 알림을 끄려면 셸 설정에 `export JISU_UPDATE_CHECK=0`을 추가하세요. 다시 사용하려면 해당 줄을 지우고 새 셸을 여세요.
 
 ```bash
-jisu update
+jisu upgrade
 jisu version
 jisu check
 ```

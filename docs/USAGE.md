@@ -6,6 +6,10 @@ permalink: /docs/usage.html
 
 `jisu nvim`으로 Neovim과 언어 서버를 설치합니다. `:CondaEnv /path/to/env`는 현재 프로젝트의 분석용 Python을 선택합니다. `:ChatGPT`는 별도 로그인한 Codex CLI를 실행합니다.
 
+`jisu --tui` → `nvim` 또는 `jisu nvim config`에서 설정합니다. ↑↓ 이동, Space 또는 ←→ 값 변경, r 선택 항목 초기화, s 저장 후 종료, q/Esc 취소. 새 Neovim 세션부터 적용됩니다. 기존 설치라면 먼저 `jisu nvim`으로 설정을 갱신하세요.
+
+`~/.config.d/nvim/jisu.conf`에는 설명과 허용값이 주석으로 들어갑니다. 예를 들어 `# tabstop=4`를 `tabstop=2`로 바꾸면 탭 너비가 2칸입니다. 들여쓰기 폭은 `shiftwidth`로 별도 지정합니다. 재설치해도 이 파일은 유지됩니다. Neovim 전체 내장 옵션은 `:options`, 개별 설명은 `:help 'tabstop'`에서 확인하세요.
+
 `jisu mcp --help`로 [원격 MCP 관리](./#mcp)를 확인하세요. `jisu mcp list`는 앱의 실시간 연결 상태가 아니라 저장된 서버 목록입니다.
 
 Doom: LSP 후보와 별도로 `C-c a t`로 버퍼별 gptel 자동 전송을 승인하고 `C-c a y/n`으로 제안을 수락/취소합니다.
@@ -13,7 +17,9 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 
 다른 프로젝트로 이동한 뒤 `jisu env`로 커밋 계정과 원격을 확인하세요. 추적 대상이 없어도 등록된 원격은 표시됩니다.
 
-## v0.15.0 빠른 관리
+## v0.16.0 빠른 관리
+
+`jisu upgrade`로 패키지를 갱신하세요. 이전 버전에서 처음 갱신할 때는 `jisu update`를 사용하세요. 기존 스크립트에서도 `update`가 계속 동작합니다.
 
 `jisu nvim -h`에서 설치 경로를 확인하고, `nvim`으로 프로젝트 파일을 연 후 `:checkhealth vim.lsp`로 연결을 점검합니다.
 
@@ -39,7 +45,7 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 
 macOS 기본 Bash 3.2에서도 자동완성을 사용할 수 있습니다. 직접 활성화하려면 `eval "$(jisu completion bash)"`로 등록한 뒤 `jisu gpg` 다음에 공백과 Tab을 입력하세요.
 
-`jisu update` 후 `jisu version`의 출력은 `jisu 0.15.0`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
+`jisu upgrade` 후 `jisu version`의 출력은 `jisu 0.16.0`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
 
 - `jisu --help`, `jisu log -h`, `man jisu`로 사용법을 확인합니다. Zsh와 Bash에서 하위 명령을 Tab으로 탐색합니다.
 - `jisu log`는 커밋을 한 줄씩 보여줍니다. Enter로 메시지 상세 창을 열고 Esc로 닫습니다.
@@ -51,7 +57,7 @@ macOS 기본 Bash 3.2에서도 자동완성을 사용할 수 있습니다. 직�
 
 - `jisu gpg github --tui`에서 계정 → SSH 또는 GPG → 키 → 작업을 선택합니다. 교체 중 삭제를 취소하면 두 키가 남습니다. 원격 인증 수단을 먼저 확인하세요.
 - `jisu alias suyeon`으로 별칭을 변경한 뒤 `scat README.md`로 헤더를 확인합니다. 파이프와 파일 출력은 원문입니다.
-- 관리 셸에서 `jisu update`는 변경되지 않은 배포 셸 파일을 백업한 뒤 갱신합니다. 사용자 수정본은 유지됩니다.
+- 관리 셸에서 `jisu upgrade`는 변경되지 않은 배포 셸 파일을 백업한 뒤 갱신합니다. 사용자 수정본은 유지됩니다.
 
 - `jisu gpg list`는 로컬 비밀 키의 지문과 공개 ID만 보여 줍니다. `jisu gpg edit`은 인증 키의 기본 이름과 이메일을 바꾸고 이전 ID를 보존합니다.
 - `jisu gpg --tui`에서 계정과 등록 대상을 확인하세요. 등록 전 취소하면 GitHub에는 아무것도 쓰지 않습니다. 이미 등록된 GPG 키의 ID는 갱신되지 않습니다.

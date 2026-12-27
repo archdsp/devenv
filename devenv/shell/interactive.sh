@@ -7,7 +7,7 @@ export PATH="$HOME/.local/bin:$PATH"
 jisu() {
   command jisu "$@" || return $?
   case ${1:-} in
-    update|alias|setup|apply)
+    upgrade|update|alias|setup|apply)
       hash -r
       if [ -n "${ZSH_VERSION:-}" ]; then
         source <(command jisu completion zsh)

@@ -21,7 +21,7 @@ echo original > "$HOME/.config/devenv/prompt.sh"
     else echo '# upgraded' >> "$HOME/opt/jisu/devenv/shell/starship.toml"; fi
   }
   export -f brew
-  jisu update
+  jisu upgrade
   grep -qx '# upgraded' "$HOME/.config/devenv/starship.toml"
   grep -qx original "$HOME/.config/devenv/prompt.sh"
 )

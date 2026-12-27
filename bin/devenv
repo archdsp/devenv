@@ -3,6 +3,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 if [[ -f "$root/share/archdsp-devenv/VERSION" ]]; then root="$root/share/archdsp-devenv"; fi
 case ${1:-help} in
+  update) shift; set -- upgrade "$@" ;;
   __complete) shift; exec bash "$root/scripts/help.sh" complete "$@" ;;
 esac
 path_args=()
@@ -11,7 +12,7 @@ if [[ -t 1 && -t 2 && -z ${CI:-} && ${TERM:-} != dumb && ${JISU_ART:-1} != 0 &&
   art_state="${XDG_STATE_HOME:-$HOME/.local/state}/jisu"
   case ${1:-help} in
     completion|refresh|uninstall) ;;
-    setup|update)
+    setup|upgrade)
       bash "$root/scripts/squirtle.sh" "$1" >&2 || :
       mkdir -p "$art_state/welcomed" 2>/dev/null || : ;;
     *)
@@ -37,10 +38,10 @@ case ${1:-help} in
       *) exit 2 ;;
     esac ;;
 esac
-if [[ ${2:-} == --tui && $1 != gpg && $1 != mcp ]]; then set -- --tui; fi
+if [[ ${2:-} == --tui && $1 != gpg && $1 != mcp && $1 != nvim ]]; then set -- --tui; fi
 if [[ -t 0 && -t 2 && -z ${JISU_CHECKED:-} && ${JISU_UPDATE_CHECK:-1} != 0 ]]; then
   case ${1:-help} in
-    env|update|uninstall|version|-V|--version|cat|deps) ;;
+    env|upgrade|uninstall|version|-V|--version|cat|deps) ;;
     *) export JISU_CHECKED=1; bash "$root/scripts/notice.sh" "$(cat "$root/VERSION")" >&2 || : ;;
   esac
 fi
@@ -50,7 +51,17 @@ case ${1:-help} in
     exec bash "$root/scripts/manage.sh" "$@" ;;
   log) shift; exec bash "$root/scripts/log.sh" "$@" ;;
   env) exec bash "$root/scripts/env.sh" ;;
-  nvim) exec bash "$root/scripts/setup-editors.sh" --nvim ;;
+  nvim)
+    case ${2:-} in
+      '') exec bash "$root/scripts/setup-editors.sh" --nvim ;;
+      config|--tui)
+        if [[ ! -f "$HOME/.config.d/nvim/settings.lua" || ! -x "$HOME/.local/bin/nvim" ]]; then
+          echo '먼저 jisu nvim으로 설치 또는 설정 갱신을 진행하세요.' >&2
+          exit 1
+        fi
+        exec "$HOME/.local/bin/nvim" -u NONE -i NONE -n -c 'lua dofile(vim.fn.expand("~/.config.d/nvim/settings.lua")).menu()' ;;
+      *) echo 'jisu nvim [config|--tui]' >&2; exit 2 ;;
+    esac ;;
   mcp)
     shift
     case ${1:-} in
@@ -79,8 +90,8 @@ case ${1:-help} in
   refresh)
     shift
     exec bash "$root/scripts/terminal.sh" refresh "$@" ;;
-  update|uninstall)
-    if [[ $1 == update ]]; then
+  upgrade|uninstall)
+    if [[ $1 == upgrade ]]; then
       clean=()
       for f in interactive.sh starship.toml prompt.sh cpu.zsh; do
         if cmp -s "$root/devenv/shell/$f" "$HOME/.config/devenv/$f"; then clean+=("$f"); fi

@@ -108,4 +108,5 @@
 [include]
     path = ~/.config/devenv/git/common.gitconfig
     path = ~/.config/devenv/git/personal.gitconfig
+    path = ~/.config/devenv/git/user.gitconfig
     path = ~/.config/devenv/git/scope.gitconfig

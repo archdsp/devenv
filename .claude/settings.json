@@ -3,6 +3,51 @@
     "code-review@claude-plugins-official": true,
     "github@claude-plugins-official": true
   },
+  "outputStyle": "Explanatory",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-1": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": 1000000
+    }
+  },
   "skipWorkflowUsageWarning": true,
-  "switchModelsOnFlag": false
+  "switchModelsOnFlag": false,
+  "useAutoModeDuringPlan": true,
+  "isolatePeerMachines": true,
+  "crossSessionInbound": "accept",
+  "enableWorkflows": true,
+  "workflowSizeGuideline": "unrestricted",
+  "enableArtifact": true,
+  "precomputeCompactionEnabled": true,
+  "respondToBashCommands": true,
+  "showTurnDuration": true,
+  "teammateMode": "tmux",
+  "tui": "default",
+  "fileCheckpointingEnabled": true
 }

@@ -170,13 +170,16 @@ plugin stevearc/conform.nvim 3543d000dafbc41cc7761d860cfdb24e82154f75
 config="$HOME/.config.d/nvim"
 if [[ -L $config ]]; then backup "$config"; fi
 mkdir -p "$config"
-if ! cmp -s "$ROOT/editors/nvim/init.lua" "$config/init.lua"; then
-  backup "$config/init.lua"
-  cp "$ROOT/editors/nvim/init.lua" "$config/init.lua"
-fi
+for file in settings.lua init.lua; do
+  if ! cmp -s "$ROOT/editors/nvim/$file" "$config/$file"; then
+    backup "$config/$file"
+    cp "$ROOT/editors/nvim/$file" "$config/$file"
+  fi
+done
+"$BIN/nvim" -u NONE -i NONE --headless -c 'lua local ok, err = pcall(function() dofile(vim.fn.expand("~/.config.d/nvim/settings.lua")).initialize() end); if not ok then print(err); vim.cmd("cquit") end' +qa
 link_file "$config" "${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
 if [[ $MODE == --nvim ]]; then
-  "$BIN/nvim" --headless '+lua if not (MiniCompletion and package.loaded.conform) then vim.cmd("cquit") end' +qa
+  "$BIN/nvim" --headless '+lua if not (package.loaded["mini.completion"] and package.loaded.conform) then vim.cmd("cquit") end' +qa
   if ! command -v codex >/dev/null && [[ -t 0 ]]; then
     read -rp 'ChatGPT 연결용 Codex CLI도 설치할까요? [y/N] ' answer || answer=n
     if [[ $answer == [yY] ]]; then

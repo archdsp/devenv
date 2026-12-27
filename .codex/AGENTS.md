@@ -82,3 +82,6 @@ scripts/check-docs.sh. Never bypass this check or stage unrelated edits.
 - User instructions in the current task override these defaults.
 - Keep unrelated user changes out of staging and commits.
 - Report validation commands and any residual risk clearly.
+<!-- jisu:begin -->
+Before working, read ~/AGENTS.md for user preferences if accessible. Respect more specific project instructions.
+<!-- jisu:end -->

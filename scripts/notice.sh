@@ -25,5 +25,5 @@ if awk -v a="$latest" -v b="$1" 'BEGIN{
   for(i=1;i<=3;i++) if(x[i]+0 != y[i]+0) exit !(x[i]+0 > y[i]+0)
   exit 1
 }'; then
-  printf '톡톡! jisu 새 버전(%s)이 도착했어요. 여유 있을 때 jisu update로 살짝 업그레이드해 주세요 :)\n' "$latest"
+  printf '톡톡! jisu 새 버전(%s)이 도착했어요. 여유 있을 때 jisu upgrade로 살짝 업그레이드해 주세요 :)\n' "$latest"
 fi

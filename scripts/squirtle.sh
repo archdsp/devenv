@@ -8,7 +8,7 @@ if [[ ${1:-} != brew ]]; then
 fi
 case ${1:-} in
   setup|install|brew) face=1 ;;
-  update) face=2 ;;
+  upgrade) face=2 ;;
   *) face=0 ;;
 esac
 eyes=('BWKBBBBBKWB' 'BKKBBBBBKKB' 'BWKBBBBBKKB')

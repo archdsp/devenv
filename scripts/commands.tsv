@@ -1,4 +1,6 @@
-편집기|nvim||Neovim과 LSP·플러그인 설치|nvim|Neovim 준비 완료|~/.config.d/nvim · ~/.local/share/devenv
+편집기|nvim||Neovim과 LSP·플러그인 설치|nvim|Neovim 준비 완료|~/.config.d/nvim · ~/.local/share/devenv|메뉴에서는 설정을 엽니다. 처음에는 jisu nvim으로 설치하세요.
+편집기|nvim config||Neovim 설정 변경|nvim config|방향키 이동 · Space 변경 · s 저장 · q 취소|~/.config.d/nvim/jisu.conf
+편집기|nvim --tui||Neovim 설정 메뉴|nvim --tui|설정 목록|~/.config.d/nvim/jisu.conf
 Git|env||현재 Git 계정과 저장소·원격 확인|env|작성자 · 커미터 · 브랜치 · 원격|현재 디렉터리 기준 Git 설정과 환경 변수
 AI|mcp||Workspace별 MCP 계정 관리|mcp setup|프로필 메뉴|~/.local/share/devenv/mcp/|회사 경로 안팎에 따라 서버와 앱 설정을 나눕니다. launch로 분리된 환경을 엽니다.
 AI|mcp setup||방향키로 연결 관리|mcp setup|MCP 메뉴|현재 위치 자동 선택
@@ -54,7 +56,7 @@ AI|mcp remove|NAME|로컬 목록에서만 삭제|mcp remove demo|앱 연결 유�
 백업|restore|ID|현재 설정을 백업한 뒤 지정한 ID 복원|restore backup.ABCD1234|backup.XYZ12345|~/.local/share/devenv/terminal/ → ~/.config/devenv/
 백업|apply||공통 설정 백업·적용 및 홈 AGENTS.md 연결, ChatGPT용 파일 생성|apply|backup.ABCD1234|~/.config/devenv/ 덮어쓰기 · ~/.local/share/devenv/terminal/
 백업|check||설치본과 설정 파일 비교|check|일치하면 출력 없음|~/.config/devenv/ 읽기
-관리|update||설치 패키지와 수정하지 않은 셸 설정 갱신|update|Upgrading jisu|Homebrew 또는 APT · ~/.config/devenv/
+관리|upgrade||설치 패키지와 수정하지 않은 셸 설정 갱신|upgrade|Upgrading jisu|Homebrew 또는 APT · ~/.config/devenv/
 관리|uninstall||프로그램 제거, 개인 설정 유지|uninstall|Uninstalling jisu|Homebrew 또는 APT 설치 경로
 관리|version||설치 버전 확인 (-V, --version)|version|jisu @VERSION@|설치본 VERSION 읽기
 관리|completion||현재 셸에 맞는 자동완성 코드 출력|completion zsh|#compdef jisu|표준 출력 · 파일 변경 없음
