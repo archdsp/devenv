@@ -1,8 +1,14 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## v0.16.0 패키지 업그레이드와 Neovim 설정 TUI
+## v0.17.0 홈 저장소의 로컬 설정
 
-`jisu upgrade`로 패키지를 갱신하세요. 이전 버전에서 처음 갱신할 때는 `jisu update`를 사용하세요. 기존 스크립트에서도 `update`가 계속 동작합니다.
+macOS와 Ubuntu에서 홈 자체가 일반 Git 저장소일 때 `jisu setup` 저장 또는 `jisu apply`로 적용합니다. 다른 프로젝트나 기존 사용자 필터는 변경하지 않습니다. 미추적 `WIP.md`, `.agents/skills/`, 개인 Git 설정 경로를 제외하며 이미 추적하는 작업 기록·스킬은 유지합니다.
+
+새 필터는 추적 중인 `.claude/settings.json`, `.codex/config.toml`, `.gitconfig` 전체를 로컬 전용으로 처리합니다. 공통 설정 변경도 스테이징되지 않습니다. 앱은 원래 파일을 읽고 Git은 기존 인덱스 내용을 유지합니다. 개인 설정 변경 후 브랜치를 전환하기 전 `jisu apply`로 `.git/jisu-home/`의 복사본을 갱신하세요. 이미 스테이징한 내용과 과거 이력은 제거하지 않습니다.
+
+## 패키지 업그레이드와 Neovim 설정 TUI
+
+`jisu upgrade`로 패키지를 갱신하세요. 0.15.x에서 처음 갱신할 때는 `jisu update`를 사용하세요. 기존 스크립트에서도 `update`가 계속 동작합니다.
 
 `jisu nvim`으로 Neovim, 언어 서버와 플러그인을 설치합니다. 기본 편집기는 바뀌지 않습니다. [설치와 설정 복구](https://archdsp.github.io/devenv/docs/#nvim)
 

@@ -129,6 +129,7 @@
 !devenv/wave/*.json
 !scripts/lib/
 !scripts/lib/*.cjs
+!scripts/home-filter.pl
 !tests/dev-*.sh
 !tests/dev-*.cjs
 !.bashrc

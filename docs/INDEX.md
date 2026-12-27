@@ -6,7 +6,14 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
-`jisu upgrade`로 패키지를 갱신하세요. 이전 버전에서 처음 갱신할 때는 `jisu update`를 사용하세요. 기존 스크립트에서도 `update`가 계속 동작합니다.
+## v0.17.0 홈 저장소의 로컬 설정
+
+macOS와 Ubuntu에서 홈 자체가 일반 Git 저장소일 때 `jisu setup` 저장 또는 `jisu apply`로 적용합니다. 다른 프로젝트나 기존 사용자 필터는 변경하지 않습니다. 미추적 `WIP.md`, `.agents/skills/`, 개인 Git 설정 경로를 제외하며 이미 추적하는 작업 기록·스킬은 유지합니다.
+
+새 필터는 추적 중인 `.claude/settings.json`, `.codex/config.toml`, `.gitconfig` 전체를 로컬 전용으로 처리합니다. 공통 설정 변경도 스테이징되지 않습니다. 앱은 원래 파일을 읽고 Git은 기존 인덱스 내용을 유지합니다. 개인 설정 변경 후 브랜치를 전환하기 전 `jisu apply`로 `.git/jisu-home/`의 복사본을 갱신하세요. 이미 스테이징한 내용과 과거 이력은 제거하지 않습니다.
+
+
+`jisu upgrade`로 패키지를 갱신하세요. 0.15.x에서 처음 갱신할 때는 `jisu update`를 사용하세요. 기존 스크립트에서도 `update`가 계속 동작합니다.
 
 <a id="nvim"></a>
 
@@ -88,9 +95,9 @@ jisu mcp logout github claude
 - Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
 - ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
 
-macOS · Ubuntu 24.04 이상 · v0.16.0
+macOS · Ubuntu 24.04 이상 · v0.17.0
 
-[v0.16.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.16.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.17.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.17.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 

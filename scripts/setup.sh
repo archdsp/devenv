@@ -273,6 +273,7 @@ if [[ -n $alias_name ]]; then
     fi
   fi
 fi
+bash "$root/scripts/home-local.sh" >&2
 if [[ -n $existing_alias ]]; then
   bash "$root/scripts/personal.sh" alias "$existing_alias" || echo '기존 별칭을 유지했습니다. 상태 명령 충돌을 확인하세요.' >&2
 fi
