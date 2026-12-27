@@ -1,3 +1,4 @@
+편집기|nvim||Neovim과 LSP·플러그인 설치|nvim|Neovim 준비 완료|~/.config.d/nvim · ~/.local/share/devenv
 Git|env||현재 Git 계정과 저장소·원격 확인|env|작성자 · 커미터 · 브랜치 · 원격|현재 디렉터리 기준 Git 설정과 환경 변수
 AI|mcp||Workspace별 MCP 계정 관리|mcp setup|프로필 메뉴|~/.local/share/devenv/mcp/|회사 경로 안팎에 따라 서버와 앱 설정을 나눕니다. launch로 분리된 환경을 엽니다.
 AI|mcp setup||방향키로 연결 관리|mcp setup|MCP 메뉴|현재 위치 자동 선택

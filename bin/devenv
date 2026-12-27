@@ -50,6 +50,7 @@ case ${1:-help} in
     exec bash "$root/scripts/manage.sh" "$@" ;;
   log) shift; exec bash "$root/scripts/log.sh" "$@" ;;
   env) exec bash "$root/scripts/env.sh" ;;
+  nvim) exec bash "$root/scripts/setup-editors.sh" --nvim ;;
   mcp)
     shift
     case ${1:-} in

@@ -2,8 +2,15 @@
   "name": "devenv-editor-tools",
   "private": true,
   "version": "1.0.0",
+  "overrides": {
+    "bash-language-server": {
+      "zod": "4.6.7",
+      "minimatch": "11.0.28"
+    }
+  },
   "dependencies": {
     "@taplo/cli": "0.7.0",
+    "bash-language-server": "5.8.1",
     "vscode-langservers-extracted": "4.7.0",
     "yaml-language-server": "2.0.0"
   }

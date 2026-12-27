@@ -4,6 +4,8 @@ permalink: /docs/usage.html
 
 # jisu 사용 안내
 
+`jisu nvim`으로 Neovim과 언어 서버를 설치합니다. `:CondaEnv /path/to/env`는 현재 프로젝트의 분석용 Python을 선택합니다. `:ChatGPT`는 별도 로그인한 Codex CLI를 실행합니다.
+
 `jisu mcp --help`로 [원격 MCP 관리](./#mcp)를 확인하세요. `jisu mcp list`는 앱의 실시간 연결 상태가 아니라 저장된 서버 목록입니다.
 
 Doom: LSP 후보와 별도로 `C-c a t`로 버퍼별 gptel 자동 전송을 승인하고 `C-c a y/n`으로 제안을 수락/취소합니다.
@@ -11,7 +13,9 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 
 다른 프로젝트로 이동한 뒤 `jisu env`로 커밋 계정과 원격을 확인하세요. 추적 대상이 없어도 등록된 원격은 표시됩니다.
 
-## v0.14.0 빠른 관리
+## v0.15.0 빠른 관리
+
+`jisu nvim -h`에서 설치 경로를 확인하고, `nvim`으로 프로젝트 파일을 연 후 `:checkhealth vim.lsp`로 연결을 점검합니다.
 
 `jisu mcp setup`에서 서버를 선택한 뒤 `sync`로 등록하고 앱별로 인증합니다. `jisu mcp launch APP`으로 현재 경로에 맞게 실행하세요. `status`는 등록 이력, `doctor`는 로컬 진단입니다. Cursor의 `logout`은 등록 제거이며 ChatGPT 연결 해제는 수동입니다.
 
@@ -35,7 +39,7 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 
 macOS 기본 Bash 3.2에서도 자동완성을 사용할 수 있습니다. 직접 활성화하려면 `eval "$(jisu completion bash)"`로 등록한 뒤 `jisu gpg` 다음에 공백과 Tab을 입력하세요.
 
-`jisu update` 후 `jisu version`의 출력은 `jisu 0.14.0`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
+`jisu update` 후 `jisu version`의 출력은 `jisu 0.15.0`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
 
 - `jisu --help`, `jisu log -h`, `man jisu`로 사용법을 확인합니다. Zsh와 Bash에서 하위 명령을 Tab으로 탐색합니다.
 - `jisu log`는 커밋을 한 줄씩 보여줍니다. Enter로 메시지 상세 창을 열고 Esc로 닫습니다.

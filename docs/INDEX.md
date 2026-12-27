@@ -6,6 +6,16 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
+<a id="nvim"></a>
+
+### Neovim 단독 설치
+
+`jisu update`는 관리 도구만 갱신합니다. Neovim을 설치하거나 설정을 갱신하려면 `jisu nvim`을 실행하세요. 기존 설정은 변경 시 `~/.local/share/devenv/backups/` 아래에 보관합니다. 복구할 때는 설치 시 표시된 백업 폴더에서 기존 설정을 확인하고 현재 설정을 따로 보관한 뒤 원래 위치로 되돌리세요.
+
+macOS와 Ubuntu 24.04 이상에서 conda를 준비한 뒤 `jisu nvim`을 실행합니다. 기본 설정은 `~/.config.d/nvim/init.lua`이며 일반 Neovim 설정 경로가 이 폴더를 가리킵니다. Python, C/C++, 셸, Make, CMake에 언어 서버를 연결합니다. `:checkhealth vim.lsp`로 연결을 확인하세요.
+
+`Space pf` 파일 검색, `Space pg` 본문 검색, `Space cf` 포맷, `Space dl` 진단 목록. Codex 설치 및 계정 로그인 후 `:ChatGPT`로 프로젝트 터미널을 엽니다. 설치 시에만 플러그인을 내려받습니다.
+
 <a id="art"></a>
 
 ### 터미널 꼬부기
@@ -72,9 +82,9 @@ jisu mcp logout github claude
 - Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
 - ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
 
-macOS · Ubuntu 24.04 이상 · v0.14.0
+macOS · Ubuntu 24.04 이상 · v0.15.0
 
-[v0.14.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.14.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.15.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.15.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 

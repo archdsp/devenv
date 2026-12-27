@@ -1,6 +1,10 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## v0.14.0 Workspace별 MCP
+## v0.15.0 Neovim 개발 환경
+
+`jisu nvim`으로 Neovim, 언어 서버와 플러그인을 설치합니다. 기본 편집기는 바뀌지 않습니다. [설치와 설정 복구](https://archdsp.github.io/devenv/docs/#nvim)
+
+## Workspace별 MCP
 
 `jisu mcp setup`에서 현재 위치에 맞는 개인·회사 서버를 관리합니다. `jisu mcp workspace`로 경로를 확인하고 `jisu mcp launch cursor`처럼 앱을 열어 주세요. 기존 전역 설정은 자동 전환되지 않습니다. [프로필과 인증](docs/INDEX.md#mcp)
 
@@ -328,14 +332,14 @@ Homebrew/apt 단계를 생략할 수 있습니다. 중단된 설치는 같은 �
 | 경로 | 역할 |
 |---|---|
 | `editors/doom/{init,config,packages}.el` | Doom 모듈, 기존 키, 언어/AI 설정 |
-| `editors/nvim/init.lua` | 플러그인 없는 Neovim 내장 LSP/완성 설정 |
+| `editors/nvim/init.lua` | Neovim 내장 LSP, mini.nvim 및 conform.nvim 설정 |
 | `editors/versions.env` | Doom 커밋, Neovim 버전 및 체크섬 |
 | `editors/environment.yml` | 편집기 전용 Python 도구의 직접 의존성 버전 |
 | `editors/node/package-lock.json` | npm 직접/간접 의존성 잠금 |
 | `.emacs.d/early-init.el` | 별도 Doom 런타임을 초기 단계에서 불러오는 진입점 |
 | `editors/legacy/` | 전환 전 순정 Emacs 설정 원본 |
 | `~/.local/share/devenv/doom` | Git에서 제외되는 실제 Doom 런타임/패키지 |
-| `~/.config/doom`, `~/.config/nvim` | 저장소 설정으로 연결되는 링크 |
+| `~/.config/doom`, `~/.config/nvim` | Doom은 저장소, Neovim은 `~/.config.d/nvim`으로 연결 |
 | `~/.local/bin` | nvim, doom, 언어 서버 실행 링크; Python 실행 파일은 넣지 않음 |
 
 Doom/Neovim 및 npm은 버전을 고정합니다. OS 패키지, conda의 간접 의존성,
@@ -430,6 +434,12 @@ Make 기반은 Bear 등으로 compile_commands.json을 생성할 수 있습니�
 
 ## Neovim 키
 
+`jisu nvim`은 Emacs나 기본 편집기 선택을 바꾸지 않고 Neovim만 설치합니다. 소스에서는 `./bin/jisu nvim`을 실행하세요. conda가 필요합니다. `jisu setup`에서도 nvim과 설치를 선택할 수 있습니다. 초기 설치 시 Rust로 Makefile 서버를 빌드합니다. 기존 설정은 `~/.local/share/devenv/backups/`에 백업합니다.
+
+Python은 basedpyright, C/C++은 clangd, Shell은 bash-language-server와 ShellCheck, Make는 makefile-lsp, CMake는 cmake-language-server를 사용합니다. CMake 프로젝트에서는 `cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`으로 컴파일 정보를 생성하세요. Makefile의 레시피 탭은 유지합니다.
+
+`codex login`으로 ChatGPT 계정에 로그인한 뒤 `:ChatGPT`로 Codex 터미널을 엽니다. 코드 자동 전송이나 AI 인라인 완성이 아닙니다.
+
 Vim 기본 편집은 유지합니다. 리더 키는 Space입니다.
 
 | 키 / 명령 | 기능 |
@@ -439,7 +449,10 @@ Vim 기본 편집은 유지합니다. 리더 키는 Space입니다.
 | `Space s` 또는 `:Search 검색어` | ripgrep 검색 → quickfix |
 | `gd`, `gr`, `K` | 정의, 참조, 설명 (LSP 연결 시) |
 | `Space rn`, `Space ca`, `Space d` | 이름 변경, 코드 액션, 진단 |
-| `Ctrl-x Ctrl-o` | 수동 LSP 완성; 자동 완성은 서버 트리거 문자 기준 |
+| `Ctrl-x Ctrl-o` | 수동 완성; 입력 시 mini.completion이 후보 표시 |
+| `Space pf`, `Space pg` | 파일 검색, 본문 검색 |
+| `Space cf` | 수동 포맷 (Ruff, clang-format, shfmt 또는 지원 LSP) |
+| `Space ds`, `Space dl`, `gi` | 문서 심볼, 진단 목록, 구현 이동 |
 | `Ctrl-n / Ctrl-p`, `Ctrl-y` | 완성 후보 이동, 확정 |
 | `Space ac`, `Space al`, `Space ai` | Codex, Claude Code, Aider |
 | 터미널에서 `Esc Esc` | 터미널 입력에서 Normal 모드로 이동 |

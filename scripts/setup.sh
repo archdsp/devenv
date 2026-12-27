@@ -68,6 +68,9 @@ fi
 editing() { [[ $mode == full || $mode == "$1" ]]; }
 if editing editor; then
 editor=$(choose '편집기' emacs nvim vim doomemacs)
+if [[ $mode == editor && $editor == nvim ]]; then
+  packages=$(choose 'Neovim + LSP + 플러그인 설치' install skip)
+fi
 fi
 if editing shell; then
 shell=$(choose '대화형 셸' zsh bash)
@@ -162,9 +165,11 @@ case $editor in
 esac
 fi
 if [[ $packages == install ]]; then
-  bash "$root/scripts/tools.sh"
+  if [[ $mode == full ]]; then bash "$root/scripts/tools.sh"; fi
   if [[ -x $HOME/anaconda3/bin/conda ]]; then export PATH="$HOME/anaconda3/bin:$PATH"; fi
-  if [[ $os == macos ]]; then
+  if [[ $editor == nvim ]]; then
+    bash "$root/scripts/setup-editors.sh" --nvim
+  elif [[ $os == macos ]]; then
     brew install "$pkg"
   else
     sudo apt-get install -y "$pkg"

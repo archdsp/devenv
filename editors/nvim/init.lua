@@ -17,6 +17,30 @@ vim.opt.completeopt = { 'menu', 'menuone', 'noselect' }
 vim.opt.undofile = true
 vim.opt.autoread = true
 vim.env.PATH = vim.fn.expand('~/.local/bin') .. ':' .. vim.env.PATH
+local plugins = vim.fn.expand('~/.local/share/devenv/nvim-plugins/')
+for _, name in ipairs({ 'mini.nvim', 'conform.nvim' }) do
+  vim.opt.rtp:prepend(plugins .. name)
+end
+local has_mini, completion = pcall(require, 'mini.completion')
+if has_mini then
+  completion.setup({ delay = { completion = 120, info = 200, signature = 100 } })
+  require('mini.pairs').setup()
+  require('mini.surround').setup()
+  require('mini.pick').setup()
+  require('mini.statusline').setup({ use_icons = false })
+  vim.keymap.set('n', '<leader>pf', MiniPick.builtin.files, { desc = 'Find files' })
+  vim.keymap.set('n', '<leader>pg', MiniPick.builtin.grep_live, { desc = 'Live grep' })
+end
+local has_format, conform = pcall(require, 'conform')
+if has_format then
+  conform.setup({ formatters_by_ft = {
+    python = { 'ruff_format' }, c = { 'clang_format' }, cpp = { 'clang_format' },
+    sh = { 'shfmt' }, bash = { 'shfmt' },
+  } })
+  vim.keymap.set('n', '<leader>cf', function()
+    conform.format({ lsp_format = 'fallback', timeout_ms = 3000 })
+  end, { desc = 'Format buffer' })
+end
 vim.diagnostic.config({ virtual_text = false, signs = true, underline = true })
 vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter' }, { command = 'checktime' })
 -- Protect make recipe tabs, matching Emacs makefile-mode.
@@ -42,7 +66,7 @@ local function python_for(project)
 end
 local servers = {
   clangd = {
-    cmd = { 'clangd', '--background-index', '-j=2' },
+    cmd = { 'clangd', '--background-index', '--clang-tidy', '-j=2' },
     filetypes = { 'c', 'cpp', 'objc', 'objcpp', 'cuda' },
   },
   basedpyright = {
@@ -53,6 +77,11 @@ local servers = {
     settings = { basedpyright = { analysis = { diagnosticMode = 'openFilesOnly' } } },
   },
   cmake = { cmd = { 'cmake-language-server' }, filetypes = { 'cmake' } },
+  bashls = {
+    cmd = { 'bash-language-server', 'start' }, filetypes = { 'sh', 'bash' },
+    cmd_env = { PATH = vim.fn.expand('~/.local/share/devenv/node-tools/bin') .. ':' .. vim.env.PATH },
+  },
+  make = { cmd = { 'makefile-lsp' }, filetypes = { 'make' } },
   yaml = { cmd = { 'yaml-language-server', '--stdio' }, filetypes = { 'yaml' } },
   json = { cmd = { 'vscode-json-language-server', '--stdio' }, filetypes = { 'json', 'jsonc' } },
   taplo = { cmd = { 'taplo', 'lsp', 'stdio' }, filetypes = { 'toml' } },
@@ -65,7 +94,7 @@ end
 vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(event)
     local client = vim.lsp.get_client_by_id(event.data.client_id)
-    if client and client:supports_method('textDocument/completion') then
+    if not has_mini and client and client:supports_method('textDocument/completion') then
       vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = true })
     end
     local function map(lhs, rhs, desc)
@@ -74,6 +103,9 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('gd', vim.lsp.buf.definition, 'Definition')
     map('gr', vim.lsp.buf.references, 'References')
     map('K', vim.lsp.buf.hover, 'Documentation')
+    map('gi', vim.lsp.buf.implementation, 'Implementation')
+    map('<leader>ds', vim.lsp.buf.document_symbol, 'Document symbols')
+    map('<leader>dl', vim.diagnostic.setloclist, 'Buffer diagnostics')
     map('<leader>rn', vim.lsp.buf.rename, 'Rename')
     map('<leader>ca', vim.lsp.buf.code_action, 'Code action')
   end,
@@ -106,6 +138,7 @@ local function agent(command)
   vim.cmd('startinsert')
 end
 local map = vim.keymap.set
+vim.api.nvim_create_user_command('ChatGPT', function() agent('codex') end, {})
 map('n', '<leader>ac', function() agent('codex') end, { desc = 'Codex' })
 map('n', '<leader>al', function() agent('claude') end, { desc = 'Claude Code' })
 map('n', '<leader>ai', function() agent('aider') end, { desc = 'Aider (optional)' })
