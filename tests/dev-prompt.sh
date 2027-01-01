@@ -94,3 +94,17 @@ zsh -efc '
 ' zsh "$root" 2>"$tmp/module-errors"
 if [[ -s $tmp/module-errors ]]; then cat "$tmp/module-errors" >&2; exit 1; fi
 fi
+
+if command -v starship >/dev/null; then
+  mkdir -p "$HOME/.config/devenv"
+  cp "$root/devenv/shell/"{interactive.sh,prompt.sh,starship.toml} "$HOME/.config/devenv/"
+  bash --noprofile --norc -ic '
+    source "$HOME/.config/devenv/interactive.sh"
+    declare -F starship_precmd >/dev/null
+    if [[ -n ${precmd_functions-} && -z ${__bp_imported-}${bash_preexec_imported-} ]]; then
+      [[ ${PROMPT_COMMAND-} == *starship_precmd* ]]
+    fi
+    starship_precmd
+    [[ $PS1 != *"\\u@\\h"* && $PS1 == *"❯"* ]]
+  '
+fi

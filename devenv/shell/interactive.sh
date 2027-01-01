@@ -165,5 +165,18 @@ else
   if command -v starship >/dev/null 2>&1; then
     eval "$(starship init bash)"
     . "$HOME/.config/devenv/prompt.sh"
+    # Atuin 18.8 registers precmd_functions without bash-preexec. Starship then
+    # hooks those arrays and leaves PROMPT_COMMAND unchanged, so PS1 stays stock.
+    if declare -F starship_precmd >/dev/null &&
+       [[ ${PROMPT_COMMAND[*]-} != *starship_precmd* ]] &&
+       [[ -z ${__bp_imported-}${bash_preexec_imported-} ]]; then
+      if [[ -n ${PROMPT_COMMAND-} ]]; then
+        PROMPT_COMMAND=starship_precmd_pre$'\n'"${PROMPT_COMMAND}"$'\n\n'starship_precmd_post
+      else
+        PROMPT_COMMAND=starship_precmd
+      fi
+    fi
+  else
+    PS1='\[\e[36m\]────────────────────────────────────\[\e[0m\]\n\[\e[36m\][\d \t]\[\e[0m\] \[\e[33m\][dir]: \w\[\e[0m\]\n\[\e[34m\]\u@\h\[\e[0m\] $? ❯ '
   fi
 fi

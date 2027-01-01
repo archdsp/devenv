@@ -58,17 +58,7 @@ else FONTS="$HOME/.local/share/fonts"; fi
 mkdir -p "$FONTS"
 unzip -jo "$FONT_ZIP" 'D2KodingLigatureNerdFontMono-*.ttf' -d "$FONTS"
 if command -v fc-cache >/dev/null 2>&1; then fc-cache -f "$FONTS"; fi
-case "$(uname -s)-$(uname -m)" in
-  Darwin-arm64) STAR_TARGET=aarch64-apple-darwin; STAR_SHA=$STARSHIP_MAC_ARM_SHA ;;
-  Darwin-x86_64) STAR_TARGET=x86_64-apple-darwin; STAR_SHA=$STARSHIP_MAC_X64_SHA ;;
-  Linux-aarch64) STAR_TARGET=aarch64-unknown-linux-musl; STAR_SHA=$STARSHIP_LINUX_ARM_SHA ;;
-  Linux-x86_64) STAR_TARGET=x86_64-unknown-linux-musl; STAR_SHA=$STARSHIP_LINUX_X64_SHA ;;
-esac
-STAR_TAR="$STATE/downloads/starship-$STARSHIP_VERSION-$STAR_TARGET.tar.gz"
-fetch "https://github.com/starship/starship/releases/download/$STARSHIP_VERSION/starship-$STAR_TARGET.tar.gz" "$STAR_TAR" "$STAR_SHA"
-mkdir -p "$STATE/starship"
-tar -xzf "$STAR_TAR" -C "$STATE/starship"
-install -m 755 "$STATE/starship/starship" "$HOME/.local/bin/starship"
+bash "$ROOT/scripts/starship.sh"
 
 # Pinned, small zsh plugins; no Oh My Zsh framework or startup downloads.
 if [ "$PLATFORM" = macos ]; then
