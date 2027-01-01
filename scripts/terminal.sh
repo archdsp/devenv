@@ -81,6 +81,7 @@ case ${1:-check} in
       cp "$root/scripts/github-ssh.sh" "$root/scripts/work-scope.sh" "$dest/"
       chmod 755 "$dest/github-ssh.sh"
       bash "$root/scripts/github-ssh-sync.sh" >&2 || :
+      bash "$root/scripts/github-ssh-install.sh" >&2 || :
       exit 0
     fi
     bash "$root/scripts/home-local.sh" >&2
@@ -91,6 +92,7 @@ case ${1:-check} in
     cp "$root/scripts/github-ssh.sh" "$root/scripts/work-scope.sh" "$dest/"
     chmod 755 "$dest/github-ssh.sh"
     bash "$root/scripts/github-ssh-sync.sh" >&2 || echo 'GitHub SSH 키 전환을 준비하지 못했습니다.' >&2
+    bash "$root/scripts/github-ssh-install.sh" >&2 || echo 'GitHub SSH 경로 전환을 설치하지 못했습니다.' >&2
     bash "$root/scripts/starship.sh" >&2 || echo 'Starship을 설치하지 못했습니다. 셸을 다시 열기 전에 설치를 확인하세요.' >&2
     cp "$root/devenv/shell/atuin.toml" "$dest/atuin/config.toml"
     cp "$root/devenv/git/common.gitconfig" "$dest/git/"

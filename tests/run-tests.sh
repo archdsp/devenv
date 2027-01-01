@@ -40,7 +40,7 @@ check() {
 }
 
 BASH_FILES=".bash_profile .bash_logout .profile \
-devenv/shell/interactive.sh devenv/shell/prompt.sh scripts/setup-dev.sh scripts/github-ssh.sh scripts/github-ssh-sync.sh scripts/upgrade-user.sh tests/dev-prompt.sh tests/dev-github-ssh.sh tests/dev-upgrade-user.sh \
+devenv/shell/interactive.sh devenv/shell/prompt.sh scripts/setup-dev.sh scripts/github-ssh.sh scripts/github-ssh-sync.sh scripts/github-ssh-install.sh scripts/upgrade-user.sh tests/dev-prompt.sh tests/dev-github-ssh.sh tests/dev-upgrade-user.sh \
 .config/bash/.bashrc .config/bash/bash_aliases \
 .config/bash/bash_functions .config/bash/bash_variables .config/bash/config"
 

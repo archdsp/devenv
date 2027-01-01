@@ -69,3 +69,26 @@ bash --noprofile --norc -ic '
   ssh -T git@github.com
 '
 grep -qx "IdentityFile=$HOME/.config/devenv/ssh/work.pub" "$HOME/ssh-args"
+
+# Re-sourcing must install the wrapper even if the shell was initialized earlier.
+bash --noprofile --norc -ic '
+  _devenv_loaded=1
+  unset -f ssh
+  source "$HOME/.config/devenv/interactive.sh"
+  cd "$HOME/Workspaces/MotifDrive"
+  type ssh | grep -q "function"
+  ssh -T git@github.com
+'
+grep -qx "IdentityFile=$HOME/.config/devenv/ssh/work.pub" "$HOME/ssh-args"
+
+bash "$root/scripts/github-ssh-install.sh"
+test -x "$HOME/.local/bin/ssh"
+grep -q github-ssh.sh "$HOME/.local/bin/ssh"
+# PATH wrapper must switch keys even when the shell function is absent.
+bash --noprofile --norc -c '
+  export PATH="$HOME/.local/bin:$PATH"
+  hash -r
+  cd "$HOME/Workspaces/MotifDrive"
+  ssh -T git@github.com
+'
+grep -qx "IdentityFile=$HOME/.config/devenv/ssh/work.pub" "$HOME/ssh-args"

@@ -20,7 +20,7 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 <a id="gpg-ssh"></a>
 ## v0.19.5 회사 경로 GitHub SSH
 
-회사 워크스페이스에서 `ssh -T git@github.com`은 회사 GPG 인증 키로 붙습니다. 그 밖에서는 개인 키를 씁니다.
+회사 워크스페이스에서 `ssh -T git@github.com`은 회사 GPG 인증 키로 붙습니다. 그 밖에서는 개인 키를 씁니다. 이미 열린 셸은 `hash -r` 후 다시 실행하거나 새 터미널을 여세요.
 
 ## v0.19.4 GPG 키 파일과 bash 프롬프트
 

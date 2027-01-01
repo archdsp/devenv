@@ -14,8 +14,6 @@ if [ -z "${SSH_CONNECTION:-}${SSH_CLIENT:-}${SSH_TTY:-}" ] && command -v gpgconf
       ;;
   esac
 fi
-[ -z "${_devenv_loaded:-}" ] || return 0
-_devenv_loaded=1
 export PATH="$HOME/.local/bin:$PATH"
 if [ -z "${GIT_SSH_COMMAND:-}" ] && [ -x "$HOME/.config/devenv/github-ssh.sh" ]; then
   GIT_SSH_COMMAND="$HOME/.config/devenv/github-ssh.sh"
@@ -28,6 +26,8 @@ ssh() {
     command ssh "$@"
   fi
 }
+[ -z "${_devenv_loaded:-}" ] || return 0
+_devenv_loaded=1
 # Keep the command lookup cache and prompt hooks current in the calling shell.
 jisu() {
   command jisu "$@" || return $?
