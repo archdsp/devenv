@@ -10,7 +10,7 @@ work=$(devenv_workspaces_root)
 mkdir -p "$DEST/git/work-templates" "$work" "$HOME/.local/bin"
 work=$(cd "$work" && pwd -P)
 if [[ -s $DEST/work-root ]]; then
-  saved=$(devenv_setup_company_path "$(head -1 "$DEST/work-root")" || :)
+  saved=$(devenv_setup_company_path "$(devenv_read_work_root_file "$DEST/work-root")" || :)
   if [[ -n ${saved:-} ]]; then work=$saved; fi
 fi
 printf '%s\n' "$work" > "$DEST/work-root"

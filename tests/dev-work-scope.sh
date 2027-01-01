@@ -13,6 +13,11 @@ devenv_in_company "$HOME/Workspaces/MotifDrive/repo"
 printf '%s\n' "$HOME/Workspaces/MotifDrive" > "$HOME/.config/devenv/work-root"
 test "$(devenv_company_root "$HOME/Workspaces/MotifDrive/repo")" = "$(cd "$HOME/Workspaces/MotifDrive" && pwd -P)"
 ! devenv_in_company "$HOME/Workspaces/Acme/project"
+# Padded work-root must match the JavaScript trim, not fall back to every company folder.
+printf '  %s/Workspaces/MotifDrive  \n' "$HOME" > "$HOME/.config/devenv/work-root"
+test "$(devenv_configured_work_root)" = "$(cd "$HOME/Workspaces/MotifDrive" && pwd -P)"
+test "$(devenv_company_root "$HOME/Workspaces/MotifDrive/repo")" = "$(cd "$HOME/Workspaces/MotifDrive" && pwd -P)"
+! devenv_in_company "$HOME/Workspaces/Acme/project"
 devenv_setup_company_path "$HOME/Workspaces/Acme" >/dev/null
 ! devenv_setup_company_path "$HOME/Work" >/dev/null
 node -e '

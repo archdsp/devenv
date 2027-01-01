@@ -9,7 +9,7 @@ title: 사용 매뉴얼
 <a id="gpg-ssh"></a>
 ## v0.19.3 회사 워크스페이스 지정
 
-`jisu setup`에서 회사 워크스페이스 디렉터리를 지정합니다. 홈에서도 `work`를 선택할 수 있습니다. 지정한 경로에 회사 Git 이름·이메일·GitHub 로그인·GPG 서명을 적용합니다. 회사 GPG 공개키는 해당 GitHub 계정에 등록해야 합니다.
+`jisu setup`에서 회사 워크스페이스 디렉터리를 지정합니다. 홈에서도 `work`를 선택할 수 있습니다. 지정한 경로에 회사 Git 이름·이메일·GitHub 로그인·GPG 서명을 적용합니다. `~/.config/devenv/work-root` 앞뒤 공백은 무시합니다. 회사 GPG 공개키는 해당 GitHub 계정에 등록해야 합니다.
 
 ## v0.19.2 Cursor Remote SSH GPG 포워딩
 

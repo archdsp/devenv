@@ -132,7 +132,7 @@ register_work_github=n
 use_work=n
 saved_work=
 if [[ -s $dest/work-root ]]; then
-  saved_work=$(devenv_setup_company_path "$(head -1 "$dest/work-root")" || :)
+  saved_work=$(devenv_setup_company_path "$(devenv_read_work_root_file "$dest/work-root")" || :)
 fi
 if [[ $mode == work ]]; then
   use_work=y

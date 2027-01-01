@@ -3,7 +3,9 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 work="$HOME/Workspaces/Work"
 if [[ -s $HOME/.config/devenv/work-root ]]; then
-  configured=$(head -1 "$HOME/.config/devenv/work-root")
+  configured=$(head -1 "$HOME/.config/devenv/work-root" | tr -d '\r')
+  configured="${configured#"${configured%%[![:space:]]*}"}"
+  configured="${configured%"${configured##*[![:space:]]}"}"
   configured=${configured%/}
   if [[ -n $configured && $configured != "$HOME/Workspaces" && -d $configured ]]; then
     work=$configured

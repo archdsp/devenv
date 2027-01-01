@@ -14,9 +14,25 @@ devenv_company_name_ok() {
   [[ -n $name && $name != . && $name != .. && $name != .* && $name != */* && $name != *\\* ]]
 }
 
+devenv_trim() {
+  local value=$1
+  value=${value//$'\r'/}
+  value="${value#"${value%%[![:space:]]*}"}"
+  value="${value%"${value##*[![:space:]]}"}"
+  printf '%s\n' "$value"
+}
+
+devenv_read_work_root_file() {
+  local file=$1 value
+  [[ -r $file ]] || return 1
+  IFS= read -r value < "$file" || true
+  devenv_trim "$value"
+}
+
 devenv_resolve_path() {
   local input=$1 expanded
-  expanded=${input/#\~\//$HOME/}
+  expanded=$(devenv_trim "$input")
+  expanded=${expanded/#\~\//$HOME/}
   expanded=${expanded%/}
   if [[ -d $expanded ]]; then
     (cd "$expanded" && pwd -P)
@@ -39,7 +55,7 @@ devenv_configured_work_root() {
   local file="$HOME/.config/devenv/work-root" value workspaces
   workspaces=$(devenv_workspaces_root)
   if [[ -r $file ]]; then
-    value=$(head -1 "$file" | tr -d '\r')
+    value=$(devenv_read_work_root_file "$file")
     value=${value%/}
     if [[ -n $value ]]; then
       value=$(devenv_resolve_path "$value")

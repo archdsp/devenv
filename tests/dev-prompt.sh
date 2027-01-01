@@ -51,6 +51,13 @@ _devenv_prompt_context
 cd "$HOME/Workspaces/Work"
 _devenv_prompt_context
 [[ $DEVENV_CONTEXT == '🏠 개인' ]]
+printf '  %s/Workspaces/MotifDrive  \n' "$HOME" > "$HOME/.config/devenv/work-root"
+cd "$HOME/Workspaces/MotifDrive/project"
+_devenv_prompt_context
+[[ $DEVENV_CONTEXT == '🏢 회사' ]]
+cd "$HOME/Workspaces/Work"
+_devenv_prompt_context
+[[ $DEVENV_CONTEXT == '🏠 개인' ]]
 cd "$HOME"
 _devenv_prompt_context
 [[ $DEVENV_CONTEXT == '🏠 개인' ]]

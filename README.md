@@ -104,7 +104,7 @@ suyeon-status
 scat README.md
 ```
 
-회사 프로필은 `jisu setup`에서 회사 워크스페이스 디렉터리를 지정합니다. 홈에서도 `work`를 고를 수 있습니다. 지정한 폴더와 그 아래 Git 저장소에 별도의 이름·이메일·서명 정책과 GitHub 로그인을 적용합니다.
+회사 프로필은 `jisu setup`에서 회사 워크스페이스 디렉터리를 지정합니다. 홈에서도 `work`를 고를 수 있습니다. 지정한 폴더와 그 아래 Git 저장소에 별도의 이름·이메일·서명 정책과 GitHub 로그인을 적용합니다. `work-root` 앞뒤 공백은 무시합니다.
 입력하지 않으면 기존 회사 설정을 보존합니다. 회사 GPG 지문을 넣으면 해당 워크스페이스에서 서명을 켜고, GitHub 공개키 등록 여부를 묻습니다. SSH 키는 자동으로 바꾸지 않습니다.
 홈 Setup은 GitHub와 Origin 로그인을 함께 다루고, 홈이 Git 저장소이면 `origin`·`github` remote와 Origin 로컬 Git helper를 맞춥니다. remote가 없으면 Origin은 `dsparch/devenv`, GitHub는 `archdsp/devenv`입니다. 미러 상태를 확인한 뒤 사용자가 승인해도 inbound 생성 명령만 보여 주고 실행하지 않습니다. `jisu origin mirror create archdsp/devenv --confirm`은 GitHub → Origin inbound 미러이며, 이 프로젝트의 공개 배포는 Origin에서 GitHub입니다. 이미 미러가 있으면 건너뛰고, 회사 저장소에는 미러를 만들지 않습니다.
 자세한 확인 방법은 [계정 분리 안내](https://archdsp.github.io/devenv/docs/#profiles)를 참고하세요.

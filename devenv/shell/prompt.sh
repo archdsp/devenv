@@ -18,6 +18,8 @@ _devenv_prompt_context() {
   configured=
   if [ -r "$HOME/.config/devenv/work-root" ]; then
     configured=$(head -1 "$HOME/.config/devenv/work-root" | tr -d '\r')
+    configured="${configured#"${configured%%[![:space:]]*}"}"
+    configured="${configured%"${configured##*[![:space:]]}"}"
     configured=${configured%/}
     if [ -n "$configured" ] && [ -d "$configured" ]; then
       configured=$(cd "$configured" && pwd -P)
