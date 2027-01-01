@@ -40,7 +40,7 @@ check() {
 }
 
 BASH_FILES=".bash_profile .bash_logout .profile \
-devenv/shell/interactive.sh devenv/shell/prompt.sh scripts/setup-dev.sh scripts/github-ssh.sh scripts/github-ssh-sync.sh tests/dev-prompt.sh tests/dev-github-ssh.sh \
+devenv/shell/interactive.sh devenv/shell/prompt.sh scripts/setup-dev.sh scripts/github-ssh.sh scripts/github-ssh-sync.sh scripts/upgrade-user.sh tests/dev-prompt.sh tests/dev-github-ssh.sh tests/dev-upgrade-user.sh \
 .config/bash/.bashrc .config/bash/bash_aliases \
 .config/bash/bash_functions .config/bash/bash_variables .config/bash/config"
 
@@ -79,6 +79,7 @@ if have gpg && have gpgconf && have ssh-keygen; then
   check "내려받은 GPG 키 파일 import와 서명 설정" bash tests/dev-gpg-import.sh
 else skp "GPG 또는 OpenSSH 미설치"; fi
 check "회사 경로 GitHub SSH 키 전환" bash tests/dev-github-ssh.sh
+check "사용자 로컬 설치 업그레이드" bash tests/dev-upgrade-user.sh
 check "rebase 백업·충돌 해결·중단·복원·병합선" bash tests/dev-rebase.sh
 check "Ubuntu Byobu 및 한영 전환" bash tests/dev-ubuntu-input.sh
 check "홈 설정 로컬 보존 및 스테이징 차단" bash tests/dev-home-local.sh

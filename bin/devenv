@@ -104,6 +104,9 @@ case ${1:-help} in
       elif [[ $root == */Cellar/jisu/* ]]; then
         brew upgrade archdsp/devenv/jisu
         next="$(brew --prefix)/opt/jisu/bin/jisu"
+      elif [[ -d $HOME/.local/share/archdsp-devenv && $root == "$(cd "$HOME/.local/share/archdsp-devenv" && pwd -P)" ]]; then
+        bash "$root/scripts/upgrade-user.sh"
+        next="$HOME/.local/bin/jisu"
       else echo 'Source checkout: manage with Git.'; exit 2; fi
       if (( ${#clean[@]} )); then exec "$next" refresh "${clean[@]}"; fi
       exit 0
@@ -114,6 +117,11 @@ case ${1:-help} in
     elif [[ $root == */Cellar/jisu/* ]]; then
 
       exec brew uninstall archdsp/devenv/jisu
+    elif [[ -d $HOME/.local/share/archdsp-devenv && $root == "$(cd "$HOME/.local/share/archdsp-devenv" && pwd -P)" ]]; then
+      rm -rf "$root"
+      rm -f "$HOME/.local/bin/devenv" "$HOME/.local/bin/jisu" "$HOME/.local/bin/jisu-status" \
+        "$HOME/.local/bin/jcat" "$HOME/.local/bin/jgit"
+      exit 0
     else echo 'Source checkout: manage with Git.' >&2; exit 2; fi ;;
   *) echo "Unknown command: $1" >&2; exit 2 ;;
 esac

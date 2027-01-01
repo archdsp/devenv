@@ -578,7 +578,7 @@ jisu check
 
 **update**는 설치된 프로그램을 갱신합니다. **apply**는 관리하는 공통 설정을 백업한 다음 패키지 버전으로 덮어씁니다.
 직접 편집한 내용이 있다면 차이를 먼저 검토하세요. Touch ID 명령만 업데이트할 때는 apply가 필요 없습니다.
-Git 복제본에서 실행한 경우 패키지 관리자가 아니라 Git으로 갱신합니다.
+Git 복제본에서 실행한 경우 패키지 관리자가 아니라 Git으로 갱신합니다. `~/.local/share/archdsp-devenv`에 설치한 경우에는 sudo 없이 GitHub Releases에서 받아 갱신합니다.
 
 제거하려면 등록한 경우에만 `jisu deps off`와 `jisu alias --remove`를 먼저 실행한 뒤
 `jisu uninstall`을 사용하세요. 개인 설정과 별도 설치한 프로그램은 유지됩니다.

@@ -92,7 +92,7 @@ macOS와 Ubuntu에서 홈 자체가 일반 Git 저장소일 때 `jisu setup` 저
 
 ## v0.19.5 빠른 관리
 
-`jisu upgrade`로 패키지를 갱신하세요. 0.15.x에서 처음 갱신할 때는 `jisu update`를 사용하세요. 기존 스크립트에서도 `update`가 계속 동작합니다.
+`jisu upgrade`로 패키지를 갱신하세요. 0.15.x에서 처음 갱신할 때는 `jisu update`를 사용하세요. 기존 스크립트에서도 `update`가 계속 동작합니다. `~/.local`에 설치한 경우에는 sudo 없이 최신 릴리스로 갱신합니다.
 
 `jisu nvim -h`에서 설치 경로를 확인하고, `nvim`으로 프로젝트 파일을 연 후 `:checkhealth vim.lsp`로 연결을 점검합니다.
 

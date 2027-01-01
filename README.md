@@ -171,7 +171,7 @@ jisu setup
 | `jisu issue`, `jisu deps` | 공개 이슈 등록, 선택형 주간 의존성 PR |
 | `jisu backup`, `jisu restore ID` | 관리 대상 설정 백업 및 복원 |
 | `jisu apply`, `jisu check` | 공통 설정 반영 및 비교 |
-| `jisu upgrade`, `jisu uninstall` | 패키지 업데이트 및 제거. 사용자 설정은 유지 |
+| `jisu upgrade`, `jisu uninstall` | 패키지 업데이트 및 제거. 사용자 설정은 유지. `~/.local` 설치는 sudo 없이 갱신 |
 
 기존 Homebrew 사용자는 먼저 `brew uninstall archdsp/devenv/archdsp-devenv` 후
 새 Formula를 설치합니다. 기존 설정은 유지됩니다. Ubuntu는 이전 패키지도 jisu로 연결합니다.
