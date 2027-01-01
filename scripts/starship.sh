@@ -33,12 +33,12 @@ esac
 mkdir -p "$STATE/downloads" "$STATE/starship" "$HOME/.local/bin"
 verify() {
   if command -v sha256sum >/dev/null 2>&1; then
-    printf '%s  %s\n' "$2" "$1" | sha256sum -c -
-  else printf '%s  %s\n' "$2" "$1" | shasum -a 256 -c -; fi
+    printf '%s  %s\n' "$2" "$1" | sha256sum -c - >&2
+  else printf '%s  %s\n' "$2" "$1" | shasum -a 256 -c - >&2; fi
 }
 STAR_TAR="$STATE/downloads/starship-$STARSHIP_VERSION-$STAR_TARGET.tar.gz"
 if [ ! -f "$STAR_TAR" ]; then
-  curl -fL --retry 3 "https://github.com/starship/starship/releases/download/$STARSHIP_VERSION/starship-$STAR_TARGET.tar.gz" -o "$STAR_TAR"
+  curl -fsSL --retry 3 "https://github.com/starship/starship/releases/download/$STARSHIP_VERSION/starship-$STAR_TARGET.tar.gz" -o "$STAR_TAR"
 fi
 verify "$STAR_TAR" "$STAR_SHA"
 tar -xzf "$STAR_TAR" -C "$STATE/starship"

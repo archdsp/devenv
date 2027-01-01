@@ -85,7 +85,7 @@ case ${1:-check} in
     node "$root/scripts/lib/configure-cursor.cjs" >&2
     bash "$root/scripts/agent-rules.sh" >&2
     cp "$root"/devenv/shell/{prompt.sh,cpu.zsh,starship.toml,interactive.sh} "$dest/"
-    bash "$root/scripts/starship.sh" || echo 'Starship을 설치하지 못했습니다. 셸을 다시 열기 전에 설치를 확인하세요.' >&2
+    bash "$root/scripts/starship.sh" >&2 || echo 'Starship을 설치하지 못했습니다. 셸을 다시 열기 전에 설치를 확인하세요.' >&2
     cp "$root/devenv/shell/atuin.toml" "$dest/atuin/config.toml"
     cp "$root/devenv/git/common.gitconfig" "$dest/git/"
     if command -v delta >/dev/null 2>&1; then

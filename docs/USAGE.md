@@ -20,7 +20,7 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 <a id="gpg-ssh"></a>
 ## v0.19.4 GPG 키 파일과 bash 프롬프트
 
-`jisu setup`에서 개인·회사 GPG는 지문 또는 미리 받아 둔 키 파일 경로를 넣습니다. `jisu apply`는 Starship이 없으면 `~/.local/bin/starship`에 설치합니다.
+`jisu setup`에서 개인·회사 GPG는 지문 또는 미리 받아 둔 키 파일 경로를 넣습니다. `jisu apply`는 Starship이 없으면 `~/.local/bin/starship`에 설치합니다. 설치 로그는 백업 ID 출력과 섞이지 않습니다.
 
 ## v0.19.3 회사 워크스페이스 지정
 
