@@ -6,7 +6,7 @@ origin({
   jobs: {
     mirror: {
       image: "node:22-bookworm",
-      secrets: ["github-mirror"],
+      secrets: ["GITHUB_MIRROR"],
       egress: { allow: ["github.com"] },
       steps: [
         `set -eu

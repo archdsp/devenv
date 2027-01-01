@@ -240,7 +240,7 @@ Ubuntu는 apt와 bash를 사용합니다. macOS에서 PAM 변경을 건너뛰려
 
 ## v0.19.1 Origin 원본과 공개 배포
 
-이 프로젝트는 Origin main에 푸시합니다. origin.ci.ts는 github-mirror 시크릿을 사용해 서명과 커밋 ID를 유지한 채 GitHub main만 갱신합니다. PR에는 시크릿을 제공하지 마세요. GitHub가 갈라지면 강제 푸시하지 않고 양쪽 이력을 확인합니다.
+이 프로젝트는 Origin main에 푸시합니다. origin.ci.ts는 `GITHUB_MIRROR` 시크릿을 사용해 서명과 커밋 ID를 유지한 채 GitHub main만 갱신합니다. PR에는 시크릿을 제공하지 마세요. GitHub가 갈라지면 강제 푸시하지 않고 양쪽 이력을 확인합니다.
 
 GitHub Actions에서 테스트 후 새 VERSION과 Formula 체크섬이 일치하면 Brew·APT 패키지와 Pages를 배포합니다. 릴리스 태그는 GitHub에서 생성하며 Origin으로 역동기화하지 않습니다.
 
