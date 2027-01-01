@@ -7,6 +7,10 @@ title: 사용 매뉴얼
 # jisu 사용 매뉴얼
 
 <a id="gpg-ssh"></a>
+## v0.19.4 GPG 키 파일과 bash 프롬프트
+
+`jisu setup`에서 개인·회사 GPG 지문 대신 미리 받아 둔 키 파일 경로를 넣을 수 있습니다. 경로를 넣으면 비밀 키를 가져와 서명에 연결합니다. `jisu apply`는 Starship이 없으면 사용자 경로에 설치하고, bash 프롬프트가 기본값으로 남지 않게 합니다. `work-root` 앞뒤 공백은 무시합니다.
+
 ## v0.19.3 회사 워크스페이스 지정
 
 `jisu setup`에서 회사 워크스페이스 디렉터리를 지정합니다. 홈에서도 `work`를 선택할 수 있습니다. 지정한 경로에 회사 Git 이름·이메일·GitHub 로그인·GPG 서명을 적용합니다. `~/.config/devenv/work-root` 앞뒤 공백은 무시합니다. 개인·회사 GPG 입력란에는 지문 또는 미리 받아 둔 키 파일 경로를 넣을 수 있습니다. 경로를 넣으면 키를 가져와 서명에 연결합니다. 회사 GPG 공개키는 해당 GitHub 계정에 등록해야 합니다. `jisu apply`는 Starship이 없으면 사용자 경로에 설치합니다. macOS `gpg-agent`는 Touch ID pinentry를 사용합니다.
@@ -142,9 +146,9 @@ jisu mcp logout github claude
 - Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
 - ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
 
-macOS · Ubuntu 24.04 이상 · v0.19.3
+macOS · Ubuntu 24.04 이상 · v0.19.4
 
-[v0.19.3 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.19.3) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.19.4 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.19.4) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 

@@ -239,6 +239,10 @@ Ubuntu는 apt와 bash를 사용합니다. macOS에서 PAM 변경을 건너뛰려
 `--skip-touchid`, 시스템 패키지가 준비된 경우에는 `--skip-system`을 사용합니다.
 새 컴퓨터에서는 gh에 두 계정을 각각 로그인하고 개인 서명 키를 준비합니다.
 
+## v0.19.4 GPG 키 파일과 bash 프롬프트
+
+`jisu setup`에서 개인·회사 GPG 키 파일 경로를 넣으면 가져와 서명에 연결합니다. `jisu apply`는 Starship이 없으면 설치하고 bash 프롬프트를 연결합니다.
+
 ## v0.19.3 회사 워크스페이스 지정
 
 `jisu setup`에서 회사 워크스페이스 디렉터리를 지정합니다. 홈에서도 `work`를 고를 수 있습니다. 지정한 경로에 회사 Git 이름·이메일·GitHub 로그인·GPG 서명을 적용합니다.
