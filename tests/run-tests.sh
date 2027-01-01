@@ -76,6 +76,7 @@ else skp "git 미설치"; fi
 sec "셸 프롬프트"
 if have gpg && have gpgconf && have ssh-keygen; then
   check "GPG 기본 키·서브키 생성 및 SSH 공개키 복사" bash tests/dev-gpg.sh
+  check "내려받은 GPG 키 파일 import와 서명 설정" bash tests/dev-gpg-import.sh
 else skp "GPG 또는 OpenSSH 미설치"; fi
 check "rebase 백업·충돌 해결·중단·복원·병합선" bash tests/dev-rebase.sh
 check "Ubuntu Byobu 및 한영 전환" bash tests/dev-ubuntu-input.sh

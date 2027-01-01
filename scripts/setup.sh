@@ -11,6 +11,18 @@ umask 077
 root=$(cd "$(dirname "$0")/.." && pwd)
 dest="$HOME/.config/devenv"
 export PATH="$HOME/.local/bin:$PATH"
+if [[ -t 0 ]] && command -v gpg >/dev/null; then GPG_TTY=$(tty); export GPG_TTY; fi
+resolve_gpg() {
+  local value=$1
+  value=${value#"${value%%[![:space:]]*}"}
+  value=${value%"${value##*[![:space:]]}"}
+  [[ -n $value ]] || return 0
+  if [[ $value =~ ^[[:xdigit:]]{40}$ || $value =~ ^[[:xdigit:]]{64}$ ]]; then
+    printf '%s\n' "$value"
+    return 0
+  fi
+  bash "$root/scripts/gpg-import.sh" "$value"
+}
 case $(uname -s) in
   Darwin) os=macos ;;
   Linux)
@@ -92,9 +104,9 @@ if [[ -t 0 ]] && command -v gpg >/dev/null && ! gpg --with-colons --list-secret-
   read -rp 'GPG 키가 없습니다. 지금 생성 도우미를 열까요? [y/N] ' create_key
   if [[ $create_key == [yY] ]]; then bash "$root/scripts/gpg.sh" "$author" "$email"; fi
 fi
-read -rp 'GPG 서명 키 지문 (Enter: 기존 설정 유지): ' key
+read -rp 'GPG 서명 키 지문 또는 키 파일 (Enter: 기존 설정 유지): ' key
 if [[ -n $key ]]; then
-  [[ $key =~ ^[[:xdigit:]]{40}$ || $key =~ ^[[:xdigit:]]{64}$ ]] || exit 1
+  key=$(resolve_gpg "$key") || exit 1
   gpg --list-secret-keys "$key" >/dev/null
 fi
 fi
@@ -163,14 +175,14 @@ if [[ $use_work == [yY] ]]; then
   if [[ -n $work_login_new ]]; then
     [[ $work_login_new =~ ^[a-zA-Z0-9-]+$ ]] || { echo 'GitHub 로그인 이름을 확인하세요.' >&2; exit 2; }
   fi
-  read -rp '회사 GPG 지문 (Enter: 기존 유지, 신규는 끔 / -: 끄기): ' work_key
+  read -rp '회사 GPG 지문 또는 키 파일 (Enter: 기존 유지, 신규는 끔 / -: 끄기): ' work_key
   sign=''
   if [[ $work_key == - ]]; then work_key=; sign=false
   elif [[ -z $work_key ]]; then
     work_key=$work_key_saved
     if [[ -z $(setting "$company" commit.gpgsign) ]]; then sign=false; fi
   else
-    [[ $work_key =~ ^[[:xdigit:]]{40}$ || $work_key =~ ^[[:xdigit:]]{64}$ ]] || exit 2
+    work_key=$(resolve_gpg "$work_key") || exit 2
     gpg --list-secret-keys "$work_key" >/dev/null
     sign=true
   fi
