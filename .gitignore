@@ -120,6 +120,7 @@
 !devenv/Brewfile
 !devenv/ubuntu.list
 !devenv/*/
+!devenv/cursor/*.json
 !devenv/shell/*.sh
 !devenv/shell/*.zsh
 !devenv/shell/*.toml

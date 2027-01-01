@@ -265,6 +265,7 @@ GitHub에서 가져오는 inbound 미러는 PR과 CI를 GitHub로 연결합니�
 `jisu setup`의 셸 설정 또는 `jisu apply` 후 새 터미널에서 `ssh-add -l`로 키를 확인합니다.
 macOS 기본 소켓은 GPG 에이전트에 키가 있을 때만 교체합니다. SSH로 접속한 세션과 별도 지정한 소켓은 유지합니다.
 기존 탭에서는 `source ~/.zshrc` 또는 `source ~/.bashrc`로 다시 연결합니다. [진단 방법](docs/USAGE.md#gpg-ssh)
+Cursor Remote SSH에서는 `jisu apply`가 사용자 설정에 GPG 에이전트 포워딩을 추가합니다. 이미 지정한 값은 바꾸지 않습니다.
 
 ## v0.18.0 cmux와 Grok
 

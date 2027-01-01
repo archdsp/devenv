@@ -33,7 +33,8 @@ GitHub에서 가져오는 inbound 미러는 PR과 CI를 GitHub로 연결합니�
 ## v0.18.1 GPG SSH 자동 연결
 
 기존 설치에서는 `jisu setup`의 셸 연결을 선택하세요. 셸 설정을 백업하고 갱신합니다.
-새 Bash 또는 Zsh에서 `ssh-add -l`로 인증 키를 확인하세요. 사용자 지정 소켓과 원격 포워딩은 변경하지 않습니다.
+새 Bash 또는 Zsh에서 `ssh-add -l`로 인증 키를 확인하세요. 사용자 지정 소켓과 일반 SSH 원격 포워딩은 변경하지 않습니다.
+Cursor Remote SSH에서는 `jisu apply`가 `remote.SSH.enableGPGAgentForwarding`을 추가합니다. 이미 지정한 값은 유지합니다.
 키가 없다면 `jisu gpg`로 인증 키와 공개키 등록 상태를 점검하세요.
 
 ## v0.18.0 cmux와 Grok

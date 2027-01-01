@@ -49,7 +49,7 @@ devenv/shell/interactive.sh devenv/shell/prompt.sh devenv/shell/cpu.zsh \
 .config/zsh/functions .config/zsh/variables"
 
 FISH_FILES=".config/fish/config.fish"
-JSON_FILES=".claude/settings.json"
+JSON_FILES=".claude/settings.json devenv/cursor/settings.json"
 TOML_FILES=".codex/config.toml devenv/shell/starship.toml devenv/shell/atuin.toml"
 ELISP_FILES=".emacs .emacs.d/init.el .emacs.d/cursor-like.el"
 
@@ -82,6 +82,7 @@ check "Ubuntu Byobu 및 한영 전환" bash tests/dev-ubuntu-input.sh
 check "홈 설정 로컬 보존 및 스테이징 차단" bash tests/dev-home-local.sh
 check "Git 계정과 원격 인증정보 보호" bash tests/dev-env.sh
 if have node; then check "MCP 인증정보 거부 및 동명 설정 보호" bash tests/dev-mcp.sh; fi
+if have node; then check "Cursor SSH GPG 에이전트 포워딩 설정" bash tests/dev-cursor.sh; fi
 check "Git 그래프·체리픽·HEAD 수정·rebase 예시" bash tests/dev-graph.sh
 check "도움말·자동완성·Git 트리·정리 화면" bash tests/dev-interface.sh
 check "선택 설치·삭제와 14일 업데이트 확인" bash tests/dev-menu.sh

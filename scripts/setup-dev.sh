@@ -98,6 +98,7 @@ if [ -f "$HOME/.bash_profile" ]; then
   fi
 fi
 node "$ROOT/scripts/lib/configure-cmux.cjs"
+node "$ROOT/scripts/lib/configure-cursor.cjs"
 bash "$ROOT/scripts/setup-git.sh"
 # OS-appropriate GPG pinentry, preserving unrelated gpg-agent options.
 mkdir -p "$HOME/.gnupg"

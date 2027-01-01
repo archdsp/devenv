@@ -57,7 +57,8 @@ ssh -T git@github.com
 ```
 
 두 키 목록이 다르면 로컬 셸에서 `source ~/.zshrc` 또는 `source ~/.bashrc`로 다시 불러오세요.
-GitHub의 인증 성공 인사와 계정명을 확인하세요. 원격 포워딩은 별도이며 자동으로 켜지지 않습니다.
+GitHub의 인증 성공 인사와 계정명을 확인하세요. 일반 SSH 원격 포워딩은 별도입니다.
+Cursor Remote SSH에서는 `jisu setup` 또는 `jisu apply`가 사용자 설정에 `remote.SSH.enableGPGAgentForwarding`을 추가합니다. 이미 지정한 값은 바꾸지 않습니다.
 
 ## v0.18.0 cmux와 Grok
 
