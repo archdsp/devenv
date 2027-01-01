@@ -106,7 +106,7 @@ scat README.md
 
 회사 프로필은 `~/Workspaces/<회사명>`에서만 설정합니다. 그 아래 Git 저장소에 별도의 이름·이메일·서명 정책을 적용합니다.
 입력하지 않으면 기존 회사 설정을 보존합니다. GitHub 로그인이나 SSH 키를 자동으로 바꾸지 않습니다.
-홈 Setup은 GitHub와 Origin 로그인을 함께 다루고, 홈이 Git 저장소이면 `origin`·`github` remote와 Origin 로컬 Git helper를 맞춥니다. remote가 없으면 Origin은 `dsparch/devenv`, GitHub는 `archdsp/devenv`입니다. 미러는 상태를 확인한 뒤 사용자가 승인할 때만 `jisu origin mirror create archdsp/devenv --confirm`으로 만듭니다. `create-mirrored`는 GitHub 저장소를 원본으로 받는 inbound 연결이며, 이 프로젝트의 공개 배포는 Origin에서 GitHub입니다. 회사 저장소에는 미러를 만들지 않습니다.
+홈 Setup은 GitHub와 Origin 로그인을 함께 다루고, 홈이 Git 저장소이면 `origin`·`github` remote와 Origin 로컬 Git helper를 맞춥니다. remote가 없으면 Origin은 `dsparch/devenv`, GitHub는 `archdsp/devenv`입니다. 미러 상태를 확인한 뒤 사용자가 승인해도 inbound 생성 명령만 보여 주고 실행하지 않습니다. `jisu origin mirror create archdsp/devenv --confirm`은 GitHub → Origin inbound 미러이며, 이 프로젝트의 공개 배포는 Origin에서 GitHub입니다. 이미 미러가 있으면 건너뛰고, 회사 저장소에는 미러를 만들지 않습니다.
 자세한 확인 방법은 [계정 분리 안내](https://archdsp.github.io/devenv/docs/#profiles)를 참고하세요.
 
 `jisu --tui` 상단에서 홈 디스크와 메모리 사용량, 현재 PATH에서 실행 가능한 도구 23종을 확인합니다.

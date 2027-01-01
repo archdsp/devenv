@@ -111,16 +111,21 @@ grep -q 'repo mirror status -R dsparch/devenv' "$HOME/origin-calls"
 grep -q 'auth login --hostname github.com --git-protocol https --web' "$HOME/gh-calls"
 grep -q 'auth setup-git --hostname github.com' "$HOME/gh-calls"
 test ! -s "$HOME/origin-creates"
-# Confirm creates the GitHub → Origin mirror from the GitHub slug.
-printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\ny\ny\n' |
-  PATH="$HOME/.local/bin:$PATH" bash "$root/scripts/setup.sh" --full >/dev/null
-grep -q 'repo create-mirrored archdsp/devenv' "$HOME/origin-creates"
+# Confirm prints the inbound create command and does not run it.
+confirm_out=$(printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\ny\ny\n' |
+  PATH="$HOME/.local/bin:$PATH" bash "$root/scripts/setup.sh" --full)
+printf '%s\n' "$confirm_out" | grep -F 'jisu origin mirror create archdsp/devenv --confirm'
+printf '%s\n' "$confirm_out" | grep -F 'origin repo create-mirrored archdsp/devenv --github-repo archdsp/devenv'
+printf '%s\n' "$confirm_out" | grep -F 'inbound GitHub → Origin'
+test ! -s "$HOME/origin-creates"
+! grep -q 'repo create-mirrored' "$HOME/origin-calls"
 # Existing mirror is left alone even if the user confirms.
 : > "$HOME/origin-creates"
 export MODE=inbound
 printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\ny\ny\n' |
   PATH="$HOME/.local/bin:$PATH" bash "$root/scripts/setup.sh" --full >/dev/null
 test ! -s "$HOME/origin-creates"
+! grep -q 'repo create-mirrored' "$HOME/origin-calls"
 # Company workspace setup must not create a home or company mirror.
 export MODE=no-mirror
 : > "$HOME/origin-creates"

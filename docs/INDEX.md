@@ -343,7 +343,7 @@ jisu setup
 2. **셸**: Zsh 또는 Bash를 고릅니다. 선택한 셸의 시작 파일에 설정을 연결하며 로그인 셸 자체는 바꾸지 않습니다.
 3. **Git**: 커밋에 표시할 이름과 이메일을 입력합니다. 공개 저장소라면 GitHub의 비공개 이메일 주소도 사용할 수 있습니다.
 4. **서명**: 기존 비밀키의 지문만 입력합니다. Enter는 기존 설정 유지입니다. 개인키 내용이나 암호를 입력하는 단계가 아닙니다.
-5. **인증**: login은 브라우저를 통한 GitHub HTTPS 로그인과 Origin 로그인입니다. Origin Git helper는 홈 저장소에 로컬로 설정합니다. 기존 인증을 계속 쓸 경우 skip을 선택합니다. 홈이 Git 저장소이면 remote와 미러 상태도 같은 Setup에서 확인합니다.
+5. **인증**: login은 브라우저를 통한 GitHub HTTPS 로그인과 Origin 로그인입니다. Origin Git helper는 홈 저장소에 로컬로 설정합니다. 기존 인증을 계속 쓸 경우 skip을 선택합니다. 홈이 Git 저장소이면 remote와 미러 상태도 같은 Setup에서 확인합니다. inbound 미러 생성 명령은 실행하지 않습니다.
 6. **패키지**: install은 개발 도구를 설치합니다. skip은 선택한 편집기와 셸이 이미 있는 경우에만 사용합니다.
 7. **개인 명령어**: 예시 이름 `cha suyeon`은 `suyeon`을 추천합니다. 마지막 단어를 소문자로 바꾸며, Enter로 수락하거나 원하는 영문 이름을 입력합니다. `-`는 생략합니다.
 8. **회사 Git**: `~/Workspaces/<회사명>`에서만 y를 입력해 회사 폴더와 이름, 이메일, 서명 정책을 설정합니다. 홈에서 실행하면 회사 항목을 건너뜁니다. Enter로 기존 구성을 유지합니다.
@@ -374,7 +374,7 @@ git -C ~/Workspaces/Work/project config --get commit.gpgsign
 ```
 
 회사 범위는 Git의 실제 저장소 디렉터리 기준입니다. 저장소 자체 설정이 우선할 수 있습니다.
-설정은 로컬 `~/.config/devenv/git/` 및 `work-root`(`~/Workspaces`)에 저장됩니다. GitHub 인증과 SSH는 별개입니다. 홈 저장소에는 Origin remote `origin`과 GitHub remote `github`를 둡니다. remote가 없으면 `https://origin.cursor.com/dsparch/devenv.git`와 `https://github.com/archdsp/devenv.git`를 추가하고, 이미 slug가 있으면 그 값을 유지합니다. 홈 Setup은 `jisu origin mirror status`와 `origin repo view --json mirrorStatus`로 미러를 확인합니다. 미러가 없고 사용자가 승인하면 GitHub slug로 `jisu origin mirror create archdsp/devenv --confirm`을 실행합니다. `origin repo create-mirrored`는 GitHub 저장소를 원본으로 받는 inbound 미러입니다. 이 프로젝트의 공개 배포는 Origin `dsparch/devenv`에서 GitHub `archdsp/devenv`입니다. 이미 미러가 있으면 다시 만들지 않고, 회사 저장소에는 미러를 만들지 않습니다.
+설정은 로컬 `~/.config/devenv/git/` 및 `work-root`(`~/Workspaces`)에 저장됩니다. GitHub 인증과 SSH는 별개입니다. 홈 저장소에는 Origin remote `origin`과 GitHub remote `github`를 둡니다. remote가 없으면 `https://origin.cursor.com/dsparch/devenv.git`와 `https://github.com/archdsp/devenv.git`를 추가하고, 이미 slug가 있으면 그 값을 유지합니다. 홈 Setup은 `jisu origin mirror status`와 `origin repo view --json mirrorStatus`로 미러를 확인합니다. 미러가 없고 사용자가 승인해도 `jisu origin mirror create archdsp/devenv --confirm`과 `origin repo create-mirrored archdsp/devenv --github-repo archdsp/devenv`만 출력하고 실행하지 않습니다. 이 명령은 GitHub 저장소를 원본으로 받는 inbound 미러입니다. 이 프로젝트의 공개 배포는 Origin `dsparch/devenv`에서 GitHub `archdsp/devenv`이며 `origin.ci.ts`와 `GITHUB_MIRROR`를 사용합니다. 이미 미러가 있으면 건너뛰고, 회사 저장소에는 미러를 만들지 않습니다.
 
 ## 05. 개발 도구와 AI
 {: #tools}

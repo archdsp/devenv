@@ -301,7 +301,7 @@ if [[ -n $alias_name ]]; then
   fi
 fi
 bash "$root/scripts/home-local.sh" >&2
-# Home-only GitHub → Origin mirror. Never create for company workspace repos.
+# Home-only mirror check. Never create inbound GitHub → Origin mirrors here.
 home_remote_slug() {
   local url=$1
   url=${url%.git}
@@ -324,7 +324,6 @@ setup_home_mirror() {
   devenv_in_company && return 0
   [[ -d $HOME/.git && ! -L $HOME/.git ]] || return 0
   command -v origin >/dev/null || return 0
-  command -v node >/dev/null || { echo '홈 미러 확인에는 node가 필요합니다.' >&2; return 0; }
   origin_slug=$(git -C "$HOME" remote get-url origin 2>/dev/null) || return 0
   github_slug=$(git -C "$HOME" remote get-url github 2>/dev/null) || return 0
   origin_slug=$(home_remote_slug "$origin_slug") || return 0
@@ -341,14 +340,14 @@ setup_home_mirror() {
     echo "홈 미러가 이미 있습니다 ($mirror_status). 다시 만들지 않습니다."
     return 0
   fi
-  echo "미러 생성은 GitHub 저장소 $github_slug 를 원본으로 받습니다. Origin $origin_slug 와 연결합니다."
-  echo '이 프로젝트의 공개 배포 방향은 Origin에서 GitHub입니다. create-mirrored는 GitHub → Origin inbound 미러입니다.'
+  echo "Origin CLI의 미러 생성은 GitHub $github_slug 를 원본으로 받는 inbound 연결입니다."
+  echo "이 저장소의 공개 배포는 Origin $origin_slug 에서 GitHub $github_slug 입니다."
   answer=n
-  read -rp "홈 GitHub → Origin 미러를 만들까요? ($github_slug) [y/N] " answer || answer=n
+  read -rp "홈 미러 생성 명령을 확인할까요? ($github_slug) [y/N] " answer || answer=n
   [[ $answer == [yY] ]] || { echo '홈 미러를 만들지 않았습니다.'; return 0; }
-  if ! node "$root/scripts/lib/origin.cjs" origin mirror create "$github_slug" --confirm; then
-    echo "홈 미러 생성을 확인하세요: jisu origin mirror create $github_slug --confirm" >&2
-  fi
+  echo "jisu origin mirror create $github_slug --confirm"
+  echo "origin repo create-mirrored $github_slug --github-repo $github_slug"
+  echo '위 명령은 inbound GitHub → Origin 미러를 만듭니다. 홈 devenv에는 방향이 맞지 않아 실행하지 않습니다.'
 }
 setup_home_mirror
 if [[ -n $existing_alias ]]; then
