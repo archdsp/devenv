@@ -239,6 +239,10 @@ Ubuntu는 apt와 bash를 사용합니다. macOS에서 PAM 변경을 건너뛰려
 `--skip-touchid`, 시스템 패키지가 준비된 경우에는 `--skip-system`을 사용합니다.
 새 컴퓨터에서는 gh에 두 계정을 각각 로그인하고 개인 서명 키를 준비합니다.
 
+## v0.19.5 회사 경로 GitHub SSH
+
+회사 워크스페이스에서 `ssh -T git@github.com`은 회사 GPG 인증 키로 붙습니다. 그 밖에서는 개인 키를 씁니다. 새 셸을 열거나 `source ~/.zshrc` 또는 `source ~/.bashrc`로 다시 연결하세요.
+
 ## v0.19.4 GPG 키 파일과 bash 프롬프트
 
 `jisu setup`에서 개인·회사 GPG 키 파일 경로를 넣으면 가져와 서명에 연결합니다. `jisu apply`는 Starship이 없으면 설치하고 bash 프롬프트를 연결합니다. 설치 로그는 백업 ID 출력과 섞이지 않습니다. 스크립트에서 `jisu apply` 결과는 백업 ID입니다.

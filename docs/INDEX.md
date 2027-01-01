@@ -7,6 +7,10 @@ title: 사용 매뉴얼
 # jisu 사용 매뉴얼
 
 <a id="gpg-ssh"></a>
+## v0.19.5 회사 경로 GitHub SSH
+
+회사 워크스페이스에서 `ssh -T git@github.com`은 회사 GPG 인증 키로 붙습니다. 그 밖에서는 개인 키를 씁니다. 해당 SSH 공개키는 각 GitHub 계정에 등록되어 있어야 합니다. 새 셸을 열거나 설정 파일을 다시 읽으세요.
+
 ## v0.19.4 GPG 키 파일과 bash 프롬프트
 
 `jisu setup`에서 개인·회사 GPG 지문 대신 미리 받아 둔 키 파일 경로를 넣을 수 있습니다. 경로를 넣으면 비밀 키를 가져와 서명에 연결합니다. `jisu apply`는 Starship이 없으면 사용자 경로에 설치하고, bash 프롬프트가 기본값으로 남지 않게 합니다. 설치 로그는 표준 오류로 보내 백업 ID와 섞이지 않습니다. 스크립트에서 `jisu apply` 결과는 백업 ID입니다. `work-root` 앞뒤 공백은 무시합니다. 회사 워크스페이스 안의 GitHub SSH는 회사 GPG 인증 키를 사용합니다.
@@ -146,9 +150,9 @@ jisu mcp logout github claude
 - Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
 - ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
 
-macOS · Ubuntu 24.04 이상 · v0.19.4
+macOS · Ubuntu 24.04 이상 · v0.19.5
 
-[v0.19.4 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.19.4) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.19.5 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.19.5) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 
