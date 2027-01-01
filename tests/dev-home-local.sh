@@ -25,7 +25,9 @@ bash "$root/scripts/terminal.sh" apply >/dev/null
 [[ $(git check-attr filter -- .gitconfig) == *existing ]]
 sed '/filter=existing/d' .git/info/attributes > .git/info/new
 mv .git/info/new .git/info/attributes
-bash "$root/scripts/home-local.sh"
+printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$*" >> "$HOME/origin-calls"' 'exit 0' > "$tmp/origin"
+chmod +x "$tmp/origin"
+PATH="$tmp:$PATH" bash "$root/scripts/home-local.sh"
 git check-ignore -q WIP.md
 git check-ignore -q .agents/skills/local/SKILL.md
 [[ $(grep -c '^# jisu: home-only' .gitignore) == 1 ]]
@@ -38,3 +40,8 @@ for file in .claude/settings.json .codex/config.toml .gitconfig; do
   grep -q private "$file"
   git cat-file --filters ":$file" | cmp - "$file"
 done
+test "$(git remote get-url origin)" = "https://origin.cursor.com/dsparch/devenv.git"
+test "$(git remote get-url github)" = "https://github.com/archdsp/devenv.git"
+! git remote get-url cursor >/dev/null 2>&1
+grep -qx 'auth setup-git --local' "$HOME/origin-calls"
+

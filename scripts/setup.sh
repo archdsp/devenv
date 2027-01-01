@@ -5,6 +5,8 @@
 set -euo pipefail
 # shellcheck source=scripts/menu.sh
 source "$(dirname "$0")/menu.sh"
+# shellcheck source=scripts/work-scope.sh
+source "$(dirname "$0")/work-scope.sh"
 umask 077
 root=$(cd "$(dirname "$0")/.." && pwd)
 dest="$HOME/.config/devenv"
@@ -49,9 +51,11 @@ editor=$(cat "$dest/editor" 2>/dev/null || echo '기본')
 shell=$(cat "$dest/shell" 2>/dev/null || basename "${SHELL:-bash}")
 alias_old=$(head -1 "$dest/aliases" 2>/dev/null || :)
 key='' auth=skip packages=skip
+company_cwd=
+if company_cwd=$(devenv_company_root); then :; else company_cwd=; fi
 if [[ -n ${1:-} && $1 != --full ]]; then echo 'Usage: jisu setup [--full]' >&2; exit 2; fi
 if [[ ${1:-} != --full && ( -f $dest/interactive.sh || -s $old_personal ) ]]; then
-  choices=("editor   편집기: $editor" "shell    셸 연결: $shell" "personal 개인 Git: $author $email" "work     회사 Git: $work_author $work_email" "alias    별칭: ${alias_old:-없음}" 'login    GitHub 로그인' 'packages 프로그램 선택' 'full     전체 설정' 'gpg      GPG 키 관리')
+  choices=("editor   편집기: $editor" "shell    셸 연결: $shell" "personal 개인 Git: $author $email" "work     회사 Git: $work_author $work_email" "alias    별칭: ${alias_old:-없음}" 'login    GitHub · Origin 로그인' 'packages 프로그램 선택' 'full     전체 설정' 'gpg      GPG 키 관리')
   if [[ -t 0 && -t 1 ]] && command -v fzf >/dev/null; then
     selected=$(printf '%s\n' "${choices[@]}" | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=70% --layout=reverse --no-sort --border=rounded --bind='ctrl-e:accept' --prompt='설정 › ' --header='↑↓ 이동  Ctrl-E 수정  Enter 선택  Esc 뒤로') || exit 0
   else
@@ -61,6 +65,7 @@ if [[ ${1:-} != --full && ( -f $dest/interactive.sh || -s $old_personal ) ]]; th
   case $mode in
     quit) exit 0 ;;
     gpg) exec bash "$root/scripts/gpg.sh" "$author" "$email" ;;
+    work) [[ -n $company_cwd ]] || { echo '회사 Git은 ~/Workspaces/<회사명>에서 설정하세요.' >&2; exit 2; } ;;
     packages) exec bash "$root/scripts/packages.sh" ;;
     login) auth=login ;;
   esac
@@ -92,7 +97,7 @@ if [[ -n $key ]]; then
 fi
 fi
 if [[ $mode == full ]]; then
-auth=$(choose 'GitHub HTTPS 인증' skip login)
+auth=$(choose 'GitHub · Origin HTTPS 인증' skip login)
 packages=$(choose '시스템 도구 설치 (기본: 개발 도구 + AI 앱 + Anaconda)' install skip)
 fi
 alias_name=
@@ -121,19 +126,22 @@ else
 fi
 work=
 use_work=n
-if [[ $mode == work ]]; then use_work=y
+if [[ $mode == work ]]; then
+  [[ -n $company_cwd ]] || { echo '회사 Git은 ~/Workspaces/<회사명>에서 설정하세요.' >&2; exit 2; }
+  use_work=y
+elif [[ $mode == full && -n $company_cwd ]]; then
+  read -rp '회사 Git 프로필 추가·수정? (Enter: 기존 설정 유지) [y/N] ' use_work
 elif [[ $mode == full ]]; then
-read -rp '회사 Git 프로필 추가·수정? (Enter: 기존 설정 유지) [y/N] ' use_work
+  echo '회사 Git·GPG는 ~/Workspaces/<회사명>에서 설정합니다.'
 fi
 if [[ $use_work == [yY] ]]; then
-  default_work="$HOME/Workspaces/Work"
-  if [[ -s $dest/work-root ]]; then default_work=$(cat "$dest/work-root"); fi
-  read -rp "회사 저장소 상위 폴더 [$default_work]: " work
+  [[ -n $company_cwd ]] || { echo '회사 Git은 ~/Workspaces/<회사명>에서 설정하세요.' >&2; exit 2; }
+  default_work=$company_cwd
+  read -rp "회사 폴더 [$default_work]: " work
   work=${work:-$default_work}
   work=${work/#\~\//$HOME/}
   work=${work%/}
-  physical_home=$(cd "$HOME" && pwd -P)
-  [[ $work == "$HOME/"* || $work == "$physical_home/"* ]] || { echo '홈 아래 전용 폴더를 입력하세요.' >&2; exit 2; }
+  devenv_valid_company_path "$work" >/dev/null || { echo '회사 경로는 ~/Workspaces/<회사명> 아래여야 합니다.' >&2; exit 2; }
   case "/$work/" in */../*|*/./*|*'*'*|*'?'*|*'['*|*\\*) echo '올바른 경로가 아닙니다.' >&2; exit 2 ;; esac
   read -rp "회사 Git 이름 [$work_author]: " value
   work_author=${value:-$work_author}
@@ -149,6 +157,10 @@ if [[ $use_work == [yY] ]]; then
     gpg --list-secret-keys "$work_key" >/dev/null
   fi
   printf '회사: %s <%s> · %s\n' "$work_author" "$work_email" "$work"
+  if [[ -t 0 ]]; then
+    read -rp '회사 GPG 서브키 갱신과 UID 이메일을 지금 수정할까요? [y/N] ' company_gpg
+    if [[ $company_gpg == [yY] ]]; then bash "$root/scripts/gpg.sh" "$work_author" "$work_email"; fi
+  fi
 fi
 printf '\n%s | %s | %s | GitHub: %s | packages: %s\n' "$os" "$editor" "$shell" "$auth" "$packages"
 if [[ $mode == personal ]]; then printf '개인: %s <%s>\n' "$author" "$email"; fi
@@ -190,10 +202,9 @@ for file in "$HOME/.gitconfig" "$profile" "$rc" "$HOME/.bash_profile" "$dest/edi
   if [[ -f $file ]]; then cp -p "$file" "$save/"; fi
 done
 if [[ -n $work ]]; then
-  mkdir -p "$work"
+  mkdir -p "$work" "$(devenv_workspaces_root)"
   work=$(cd "$work" && pwd -P)
-  physical_home=$(cd "$HOME" && pwd -P)
-  [[ $work == "$physical_home/"* ]] || { echo '홈 외부 경로는 사용할 수 없습니다.' >&2; exit 2; }
+  devenv_valid_company_path "$work" >/dev/null || { echo '회사 경로는 ~/Workspaces/<회사명> 아래여야 합니다.' >&2; exit 2; }
   case "$work" in *'*'*|*'?'*|*'['*|*\\*|*$'\n'*) exit 2 ;; esac
   company="$dest/git/work.gitconfig"
   for section in user author committer; do
@@ -209,14 +220,28 @@ if [[ -n $work ]]; then
     git config -f "$company" commit.gpgsign "$sign"
     git config -f "$company" tag.gpgsign "$sign"
   fi
+  workspaces=$(cd "$(devenv_workspaces_root)" && pwd -P)
   scope=$(mktemp "$dest/git/scope.XXXXXXXX")
-  git config -f "$scope" "includeIf.gitdir:$work/.path" '~/.config/devenv/git/work.gitconfig'
+  git config -f "$scope" "includeIf.gitdir:$workspaces/*/.path" '~/.config/devenv/git/work.gitconfig'
   mv "$scope" "$dest/git/scope.gitconfig"
-  printf '%s\n' "$work" > "$dest/work-root"
+  printf '%s\n' "$workspaces" > "$dest/work-root"
 fi
 if [[ $auth == login ]]; then
   gh auth login --hostname github.com --git-protocol https --web
   gh auth setup-git --hostname github.com
+  if ! command -v origin >/dev/null; then
+    curl -fsSL https://downloads.cursor.com/origin/install.sh | sh
+    export PATH="$HOME/.local/bin:$PATH"
+  fi
+  if [[ -d $HOME/.git && ! -L $HOME/.git ]]; then
+    if ! (cd "$HOME" && origin auth status) >/dev/null 2>&1; then
+      (cd "$HOME" && origin auth login --local)
+    fi
+    (cd "$HOME" && origin auth setup-git --local)
+  else
+    if ! origin auth status >/dev/null 2>&1; then origin auth login --local; fi
+    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then origin auth setup-git --local; fi
+  fi
 fi
 if [[ $mode == full || ( $mode == shell && ! -f $dest/interactive.sh ) ]]; then
   bash "$root/scripts/terminal.sh" apply
@@ -276,6 +301,55 @@ if [[ -n $alias_name ]]; then
   fi
 fi
 bash "$root/scripts/home-local.sh" >&2
+# Home-only mirror check. Never create inbound GitHub → Origin mirrors here.
+home_remote_slug() {
+  local url=$1
+  url=${url%.git}
+  url=${url%/}
+  case $url in
+    https://github.com/*) url=${url#https://github.com/} ;;
+    https://origin.cursor.com/*) url=${url#https://origin.cursor.com/} ;;
+    git@github.com:*) url=${url#git@github.com:} ;;
+    git@origin.cursor.com:*) url=${url#git@origin.cursor.com:} ;;
+    *) return 1 ;;
+  esac
+  [[ $url == [A-Za-z0-9]*/[A-Za-z0-9]* ]] || return 1
+  printf '%s\n' "$url"
+}
+json_string() {
+  printf '%s' "$1" | sed -n "s/.*\"$2\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p"
+}
+setup_home_mirror() {
+  local origin_slug github_slug view_json status_json mirror_status answer
+  devenv_in_company && return 0
+  [[ -d $HOME/.git && ! -L $HOME/.git ]] || return 0
+  command -v origin >/dev/null || return 0
+  origin_slug=$(git -C "$HOME" remote get-url origin 2>/dev/null) || return 0
+  github_slug=$(git -C "$HOME" remote get-url github 2>/dev/null) || return 0
+  origin_slug=$(home_remote_slug "$origin_slug") || return 0
+  github_slug=$(home_remote_slug "$github_slug") || return 0
+  view_json=$(cd "$HOME" && origin repo view "$origin_slug" --json mirrorStatus 2>/dev/null) || {
+    echo '홈 미러 상태를 확인하지 못했습니다. Origin 로그인을 확인하세요.' >&2
+    return 0
+  }
+  status_json=$(cd "$HOME" && origin repo mirror status -R "$origin_slug" --json mirrorStatus 2>/dev/null) || status_json=
+  mirror_status=$(json_string "$view_json" mirrorStatus)
+  [[ -n $mirror_status ]] || mirror_status=$(json_string "$status_json" mirrorStatus)
+  (cd "$HOME" && origin repo mirror status -R "$origin_slug") || true
+  if [[ -n $mirror_status && $mirror_status != no-mirror ]]; then
+    echo "홈 미러가 이미 있습니다 ($mirror_status). 다시 만들지 않습니다."
+    return 0
+  fi
+  echo "Origin CLI의 미러 생성은 GitHub $github_slug 를 원본으로 받는 inbound 연결입니다."
+  echo "이 저장소의 공개 배포는 Origin $origin_slug 에서 GitHub $github_slug 입니다."
+  answer=n
+  read -rp "홈 미러 생성 명령을 확인할까요? ($github_slug) [y/N] " answer || answer=n
+  [[ $answer == [yY] ]] || { echo '홈 미러를 만들지 않았습니다.'; return 0; }
+  echo "jisu origin mirror create $github_slug --confirm"
+  echo "origin repo create-mirrored $github_slug --github-repo $github_slug"
+  echo '위 명령은 inbound GitHub → Origin 미러를 만듭니다. 홈 devenv에는 방향이 맞지 않아 실행하지 않습니다.'
+}
+setup_home_mirror
 if [[ -n $existing_alias ]]; then
   bash "$root/scripts/personal.sh" alias "$existing_alias" || echo '기존 별칭을 유지했습니다. 상태 명령 충돌을 확인하세요.' >&2
 fi

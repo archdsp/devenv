@@ -9,7 +9,12 @@ gpg() { command gpg --batch --pinentry-mode loopback --passphrase '' "$@"; }
 pbcopy() { cat > "$HOME/copied"; }
 export -f gpg pbcopy
 run() { bash "$root/bin/jisu" gpg "$@"; }
-printf 'cha suyeon\nuser@example.invalid\ny\ny\ny\n' | run
+printf 'cha suyeon\nuser@example.invalid\ny\nn\n' | run
+mkdir -p "$HOME/Workspaces/Acme"
+(
+  cd "$HOME/Workspaces/Acme"
+  printf '1\ny\ny\nn\nn\n' | run
+)
 keys=$(gpg --with-colons --list-secret-keys)
 awk -F: '
   $1=="sec" || $1=="ssb" {
@@ -21,11 +26,47 @@ sub=$(awk -F: '$1=="fpr"{id=$10} END{print id}' <<< "$keys")
 file="$HOME/.ssh/jisu-$sub.pub"
 cmp "$HOME/copied" "$file"
 gpg --export-ssh-key "$sub!" | awk '{print $1,$2}' | cmp - "$file"
+(
+  cd "$HOME/Workspaces/Acme"
+  printf '1\ny\nn\nn\nn\n' | run
+)
+expire=$(gpg --with-colons --list-keys "$sub" | awk -F: '$1=="sub" {print $7; exit}')
+[[ -z $expire ]]
+# A later extra subkey must not be renewed just because it is last.
+primary=$(gpg --with-colons --list-secret-keys | awk -F: '$1=="fpr"{print $10; exit}')
+gpg --quick-add-key "$primary" rsa3072 sign,encr,auth 2y >/dev/null
+extra=$(gpg --with-colons --list-secret-keys | awk -F: '$1=="fpr"{id=$10} END{print id}')
+[[ $extra != "$sub" ]]
+mkdir -p "$HOME/.config/devenv/git"
+git config -f "$HOME/.config/devenv/git/work.gitconfig" user.signingkey "$sub"
+(
+  cd "$HOME/Workspaces/Acme"
+  printf '1\ny\nn\nn\nn\n' | run
+)
+expire=missing
+extra_expire=missing
+want= exp=
+while IFS=: read -r kind _ _ _ _ _ exp_field _ _ fpr _; do
+  case $kind in
+    sub) exp=$exp_field ;;
+    fpr)
+      [[ $fpr == "$sub" ]] && expire=$exp
+      [[ $fpr == "$extra" ]] && extra_expire=$exp
+      ;;
+  esac
+done < <(gpg --with-colons --list-keys)
+[[ -z $expire ]]
+[[ -n $extra_expire && $extra_expire != missing ]]
 printf '1\nn\n' | run
 ! cmp -s "$HOME/copied" "$file" || exit 1
 run list | grep 'user@example.invalid'
 printf '1\nCorrect Name\nnew@example.invalid\ny\n' | run edit
 run list | grep 'new@example.invalid'
+(
+  cd "$HOME/Workspaces/Acme"
+  printf '1\nn\nn\ny\nWork User\nwork@example.invalid\ny\nn\n' | run
+)
+run list | grep 'work@example.invalid'
 gh() {
   case "$1 $2" in
     'auth status') printf 'personal\nwork\n' ;;
@@ -54,11 +95,11 @@ gh() {
 }
 export -f gh
 touch "$HOME/gpg_ids" "$HOME/ssh_keys"
-if printf '2\nn\ny\n2\n' | MOCK_LOGIN=personal run; then exit 1; fi
-printf '2\nn\ny\n2\ny\ny\nn\n' | run
+if printf '2\ny\n2\n' | MOCK_LOGIN=personal run; then exit 1; fi
+printf '2\ny\n2\ny\ny\nn\n' | run
 [[ ! -f $HOME/posts ]]
-printf '2\nn\ny\n2\ny\ny\ny\n' | run
-printf '2\nn\ny\n2\ny\ny\ny\n' | run
+printf '2\ny\n2\ny\ny\ny\n' | run
+printf '2\ny\n2\ny\ny\ny\n' | run
 [[ $(cat "$HOME/posts") == $'GPG\nSSH' ]]
 printf '2\n1\n1\n3\ny\nn\n' | run github
 printf '2\n2\n1\n3\nn\n' | run github

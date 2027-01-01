@@ -13,10 +13,16 @@ _devenv_prompt_context() {
   fi
 
   here=$(pwd -P 2>/dev/null) || here=$PWD
-  work="$HOME/Workspaces/Work"
-  if [ -s "$HOME/.config/devenv/work-root" ]; then work=$(< "$HOME/.config/devenv/work-root"); fi
+  work="$HOME/Workspaces"
+  if [ -d "$HOME" ]; then work="$(cd "$HOME" && pwd -P)/Workspaces"; fi
   case "$here/" in
-    "$work/"*) export DEVENV_CONTEXT='🏢 회사' ;;
+    "$work/"?*)
+      company=${here#"$work"/}
+      company=${company%%/*}
+      case "$company" in
+        ''|.*|*/*) export DEVENV_CONTEXT='🏠 개인' ;;
+        *) export DEVENV_CONTEXT='🏢 회사' ;;
+      esac ;;
     *) export DEVENV_CONTEXT='🏠 개인' ;;
   esac
 

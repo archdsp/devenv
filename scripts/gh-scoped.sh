@@ -4,9 +4,17 @@ set -euo pipefail
 REAL_GH=$(cat "$HOME/.config/devenv/gh-path")
 profile=personal
 HERE=$(pwd -P)
-work="$HOME/Workspaces/Work"
-if [ -s "$HOME/.config/devenv/work-root" ]; then work=$(cat "$HOME/.config/devenv/work-root"); fi
-case "$HERE/" in "$work/"*) profile=work ;; esac
+work="$HOME/Workspaces"
+if [ -d "$HOME" ]; then work="$(cd "$HOME" && pwd -P)/Workspaces"; fi
+case "$HERE/" in
+  "$work/"?*)
+    company=${HERE#"$work"/}
+    company=${company%%/*}
+    case "$company" in
+      ''|.*|*/*) ;;
+      *) profile=work ;;
+    esac ;;
+esac
 ACCOUNT=$(git config -f "$HOME/.config/devenv/git/$profile.gitconfig" credential.https://github.com.username)
 # Auth management must access the real multi-account keyring, not a token override.
 case "${1:-}" in auth|completion|version|--version|--help|help) exec "$REAL_GH" "$@" ;; esac

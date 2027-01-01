@@ -85,7 +85,7 @@ Homebrew에서 Zsh를 업데이트한 뒤 이전 셸이 `zsh/rlimits`를 찾지 
 - `jisu gpg list`로 로컬 키와 ID를 조회하고 `jisu gpg edit`으로 새 기본 ID를 추가합니다. 기존 ID는 삭제되지 않습니다.
 
 - `jisu gpg`로 SSH 인증 키를 선택하거나 새 GPG 키와 선택적 회사용 서브키를 만듭니다. SSH 공개키는 `~/.ssh/jisu-지문.pub`에 저장하고 클립보드에 복사합니다.
-- 회사 서브키도 기본 키의 공개 ID를 공유합니다. [계정별 등록 방법과 주의사항](https://archdsp.github.io/devenv/docs/#gpg)을 먼저 확인하세요.
+- 회사 서브키도 기본 키의 공개 ID를 공유합니다. 갱신은 `work.gitconfig`의 `user.signingkey`가 기본 키의 서브키이면 그 키를 쓰고, 아니면 서브키를 직접 고릅니다. [계정별 등록 방법과 주의사항](https://archdsp.github.io/devenv/docs/#gpg)을 먼저 확인하세요.
 
 - `jisu --tui`에서 ↑↓로 이동하고 Enter로 메뉴를 엽니다. 프로그램 관리에서 설치 또는 삭제를 고른 뒤 Space로 여러 항목을 체크하세요. Enter는 검토, y는 실행, q는 취소입니다.
 - `jisu packages`는 프로그램 관리로 바로 이동합니다. 선택한 패키지 외에 패키지 관리자가 처리할 의존성도 확인하세요.
@@ -104,8 +104,9 @@ suyeon-status
 scat README.md
 ```
 
-회사 프로필을 선택하면 지정한 홈 하위 디렉터리의 Git 저장소에만 별도의 이름·이메일·서명 정책을 적용합니다.
+회사 프로필은 `~/Workspaces/<회사명>`에서만 설정합니다. 그 아래 Git 저장소에 별도의 이름·이메일·서명 정책을 적용합니다.
 입력하지 않으면 기존 회사 설정을 보존합니다. GitHub 로그인이나 SSH 키를 자동으로 바꾸지 않습니다.
+홈 Setup은 GitHub와 Origin 로그인을 함께 다루고, 홈이 Git 저장소이면 `origin`·`github` remote와 Origin 로컬 Git helper를 맞춥니다. remote가 없으면 Origin은 `dsparch/devenv`, GitHub는 `archdsp/devenv`입니다. 미러 상태를 확인한 뒤 사용자가 승인해도 inbound 생성 명령만 보여 주고 실행하지 않습니다. `jisu origin mirror create archdsp/devenv --confirm`은 GitHub → Origin inbound 미러이며, 이 프로젝트의 공개 배포는 Origin에서 GitHub입니다. 이미 미러가 있으면 건너뛰고, 회사 저장소에는 미러를 만들지 않습니다.
 자세한 확인 방법은 [계정 분리 안내](https://archdsp.github.io/devenv/docs/#profiles)를 참고하세요.
 
 `jisu --tui` 상단에서 홈 디스크와 메모리 사용량, 현재 PATH에서 실행 가능한 도구 23종을 확인합니다.
@@ -250,7 +251,7 @@ macOS와 Ubuntu에서 `jisu origin setup`으로 CLI와 로그인을 준비하고
 
 ```bash
 jisu origin repo list
-jisu git remote origin example/demo  # 기존 GitHub remote 유지
+jisu git remote origin example/demo  # Origin remote 이름은 origin, 기존 GitHub remote 유지
 jisu git provider origin             # 이 저장소의 jisu 기본값
 jisu origin mirror status
 jisu origin pr list
@@ -274,7 +275,7 @@ macOS에서는 `jisu tools`로 cmux를 설치하고 AI 도구 설치에 동의�
 기존 Ghostty 설정이 없으면 14pt, Option을 Alt로 사용, 붙여넣기 보호를 설정합니다. Grok 기본 설정은 `~/.grok/config.toml`의 설치 채널을 보존하고 도구 호출을 묶어 표시합니다. 사용자 설정이 있으면 그대로 두며, 변경 전 백업은 `~/.local/share/devenv/backups/cmux-*`입니다. CLI는 `grok login`, 데스크톱 앱은 각 앱에서 로그인합니다.
 
 Starship은 날짜·요일·시각, 계정과 호스트, 경로, Git 변경, Python 환경을 표시합니다.
-실제 경로가 `~/Workspaces/Work`이거나 그 하위이면 🏢 회사, 그 외에는 🏠 개인입니다.
+실제 경로가 `~/Workspaces/<회사명>`이거나 그 하위이면 🏢 회사, 그 외에는 🏠 개인입니다. `~/Workspaces/Work`도 회사 이름으로 유효합니다.
 
 ```text
 ╭─ 🏠 개인 user@mac  2026-12-20 Sun 15:30:00
@@ -306,7 +307,7 @@ macOS zsh는 자동 제안과 구문 강조도 사용합니다.
 
 최초 설치 시 개인과 회사의 GitHub 로그인명, 이름, 이메일을 각각 입력합니다.
 ~/.config/devenv/git/ 아래 개인별 설정은 재설치 시 보존합니다.
-~/Workspaces/Work/ 아래는 회사 계정과 서명 해제를 적용하고 그 외에는 개인 계정과 GPG 서명을 사용합니다.
+~/Workspaces/<회사명>/ 아래는 회사 계정과 서명 해제를 적용하고 그 외에는 개인 계정과 GPG 서명을 사용합니다.
 
 회사 폴더 안에서 HTTPS로 클론하세요. Git은 gitdir 조건으로 템플릿과 HTTPS 인증을,
 ~/.local/bin/gh는 현재 작업 경로로 계정을 선택합니다. SSH 원격, 별도 Git 디렉터리가
@@ -557,8 +558,8 @@ set_touchid
 
 - macOS는 `devenv/Brewfile`, Ubuntu 24.04 이상은 `devenv/ubuntu.list`를 사용한다.
   Ubuntu의 `?` 항목은 apt 후보가 없으면 설치된 Linuxbrew로 보완하며, 둘 다 없으면 설치 명령을 출력한다.
-- 사용자 작업 경로는 `~/.config/devenv/work-root`에 절대 물리 경로 한 줄로 저장하고
-  `bash scripts/setup-git.sh`를 실행한다. 기본값은 `~/Workspaces/Work`다.
+- 회사 작업 경로의 상위 폴더는 `~/Workspaces`이며 `~/.config/devenv/work-root`에 그 절대 물리 경로를 저장하고
+  `bash scripts/setup-git.sh`를 실행한다. 회사 기능은 `~/Workspaces/<회사명>`에서만 동작한다.
   SSH 설정과 작업 계정, 실제 경로는 저장소에 추가하지 않는다.
 - Zsh와 Bash 4 이상은 Atuin을 자동 동기화 없이 사용한다. 기존 Ctrl+R은 유지하고
   `ah`로 기록을 검색한다. Bash 3.2는 기본 기록을 사용한다. 신뢰하는 프로젝트에서만

@@ -2,7 +2,7 @@
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 work="$HOME/Workspaces/Work"
-if [ -s "$HOME/.config/devenv/work-root" ]; then work=$(cat "$HOME/.config/devenv/work-root"); fi
+mkdir -p "$work"
 tmp=$(mktemp -d "$work/.check.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 git init -q "$tmp"

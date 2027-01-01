@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
+# shellcheck source=scripts/work-scope.sh
+source "$(dirname "$0")/work-scope.sh"
 section() {
   if [[ -t 1 && -z ${NO_COLOR:-} ]]; then printf '\n\033[1;36m◆  %s\033[0m\n' "$1"
   else printf '\n◆  %s\n' "$1"; fi
@@ -136,13 +138,80 @@ if [[ ${edit:-no} == yes ]] || { [[ ${JISU_GPG_TUI:-0} == 1 ]] && confirm '이�
 fi
 section 'SSH  /  공개키'
 echo '회사 서브키도 기본 키의 공개 ID를 공유합니다. 별도 회사 이메일은 등록하지 않습니다.'
-answer=n
-if confirm '회사 계정용 서브키 새로 만들기 (RSA3072 SEA, 2년)'; then answer=y; fi
-if [[ $answer == [yY] ]]; then
-  work=$(created --quick-add-key "$primary" rsa3072 sign,encr,auth 2y)
-  echo "회사 서브키: $work"
-  read -rp '이번에 회사 서브키의 SSH 공개키를 저장할까요? [y/N] ' answer
-  if [[ $answer == [yY] ]]; then selected=$work; fi
+primary_subkeys() {
+  gpg --with-colons --fixed-list-mode --list-secret-keys "$1" | awk -F: '
+    $1=="ssb" {want=1; next}
+    $1=="fpr" && want {print $10; want=0}'
+}
+match_subkey() {
+  local primary=$1 want=$2 fpr upper
+  want=$(printf '%s' "$want" | tr '[:lower:]' '[:upper:]')
+  [[ -n $want ]] || return 1
+  while read -r fpr; do
+    [[ -n $fpr ]] || continue
+    upper=$(printf '%s' "$fpr" | tr '[:lower:]' '[:upper:]')
+    [[ $upper == "$want" || $upper == *"$want" ]] && { printf '%s\n' "$fpr"; return 0; }
+  done <<EOF
+$(primary_subkeys "$primary")
+EOF
+  return 1
+}
+company_sub=
+if signing=$(git config -f "$HOME/.config/devenv/git/work.gitconfig" --get user.signingkey 2>/dev/null); then
+  company_sub=$(match_subkey "$primary" "$signing" || :)
+fi
+if [[ -z $company_sub ]]; then
+  subkeys=()
+  while read -r fpr; do
+    [[ -n $fpr ]] && subkeys+=("$fpr")
+  done <<EOF
+$(primary_subkeys "$primary")
+EOF
+  if (( ${#subkeys[@]} == 1 )); then
+    company_sub=${subkeys[0]}
+  elif (( ${#subkeys[@]} > 1 )); then
+    echo '회사 서브키를 선택하세요. 마지막 서브키를 자동으로 쓰지 않습니다.'
+    pick '회사 서브키' "${subkeys[@]}"
+    company_sub=$picked
+    match_subkey "$primary" "$company_sub" >/dev/null || company_sub=
+  fi
+fi
+if devenv_in_company; then
+  if [[ -n $company_sub ]]; then
+    echo '현재 회사 서브키:'
+    gpg --list-secret-keys --with-subkey-fingerprint "$company_sub"
+    if confirm '기존 회사 서브키 만료를 갱신할까요? (만료 없음)'; then
+      gpg --quick-set-expire "$primary" 0 "$company_sub"
+      echo "회사 서브키 만료를 해제했습니다: $company_sub"
+    fi
+    read -rp '이번에 회사 서브키의 SSH 공개키를 저장할까요? [y/N] ' answer
+    if [[ $answer == [yY] ]]; then selected=$company_sub; fi
+  else
+    echo '회사 서브키가 없습니다. 갱신할 기존 서브키가 필요합니다.'
+    answer=n
+    if confirm '회사 계정용 서브키 새로 만들기 (RSA3072 SEA, 2년)'; then answer=y; fi
+    if [[ $answer == [yY] ]]; then
+      work=$(created --quick-add-key "$primary" rsa3072 sign,encr,auth 2y)
+      echo "회사 서브키: $work"
+      read -rp '이번에 회사 서브키의 SSH 공개키를 저장할까요? [y/N] ' answer
+      if [[ $answer == [yY] ]]; then selected=$work; fi
+    fi
+  fi
+  if confirm '회사 GPG UID 이름·이메일 수정'; then
+    gpg --list-keys "$primary"
+    read -rp '새 이름 › ' name
+    read -rp '새 GitHub 이메일 › ' email
+    [[ $name =~ [^[:space:]] && $name != -* && ! $name =~ [[:cntrl:]\<\>] &&
+       $email =~ ^[^[:space:]\<\>@]+@[^[:space:]\<\>@]+$ ]] || exit 1
+    uid="$name <$email>"
+    if confirm "$uid 를 기본 ID로 추가 (기존 ID도 공개됨)"; then
+      gpg --quick-add-uid "$primary" "$uid"
+      gpg --quick-set-primary-uid "$primary" "$uid"
+      echo '로컬 기본 ID를 변경했습니다. 회사 서브키도 같은 UID를 공유합니다.'
+    fi
+  fi
+else
+  echo '회사 서브키 갱신과 UID 수정은 ~/Workspaces/<회사명>에서 실행하세요.'
 fi
 
 mkdir -p "$HOME/.ssh"

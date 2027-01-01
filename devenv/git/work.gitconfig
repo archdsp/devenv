@@ -1,4 +1,4 @@
-# Included ONLY for repositories under ~/Workspaces/Work/.
+# Included ONLY for repositories under ~/Workspaces/<company>/.
 [commit]
     gpgsign = false
     template = ~/.config/devenv/git/work.gitmessage
