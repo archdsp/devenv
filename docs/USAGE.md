@@ -18,6 +18,12 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 다른 프로젝트로 이동한 뒤 `jisu env`로 커밋 계정과 원격을 확인하세요. 추적 대상이 없어도 등록된 원격은 표시됩니다.
 
 <a id="gpg-ssh"></a>
+## v0.19.1 Origin 원본과 공개 배포
+
+이 프로젝트는 Origin main에 푸시합니다. origin.ci.ts는 github-mirror 시크릿을 사용해 서명과 커밋 ID를 유지한 채 GitHub main만 갱신합니다. PR에는 시크릿을 제공하지 마세요. GitHub가 갈라지면 강제 푸시하지 않고 양쪽 이력을 확인합니다.
+
+GitHub Actions에서 테스트 후 새 VERSION과 Formula 체크섬이 일치하면 Brew·APT 패키지와 Pages를 배포합니다. 릴리스 태그는 GitHub에서 생성하며 Origin으로 역동기화하지 않습니다.
+
 ## v0.19.0 Cursor Origin
 
 macOS와 Ubuntu에서 `jisu origin setup`으로 CLI와 로그인을 준비하고 `jisu origin status`로 프로필, 서명 설정과 SSH 키 수를 확인합니다. `jisu origin --tui`에서 저장소와 PR을 조회합니다.
@@ -31,7 +37,7 @@ jisu origin pr list
 jisu origin ci 12 --log build
 ```
 
-GitHub에서 가져오는 inbound 미러는 PR과 CI를 GitHub로 연결합니다. provider 설정은 Git의 push 대상을 바꾸지 않습니다. 기존 GitHub 배포를 유지하려면 GitHub remote로 푸시하세요. `jisu git provider auto`로 자동 선택을 복원합니다.
+GitHub에서 가져오는 inbound 미러는 PR과 CI를 GitHub로 연결합니다. provider 설정은 Git의 push 대상을 바꾸지 않습니다. 이 프로젝트는 반대로 Origin에서 GitHub로 배포합니다. `jisu git provider auto`로 자동 선택을 복원합니다.
 
 회사 경로는 ~/.config/devenv 아래 mcp-work-root, work-root 순으로 선택합니다. 절대 경로를 사용하세요. 회사에서 Origin은 JISU_ORIGIN_WORK_API_KEY, GitHub 작업은 JISU_GITHUB_WORK_TOKEN이 필요합니다. 개인 프로필은 기존 로그인 또는 JISU_ORIGIN_PERSONAL_API_KEY, JISU_GITHUB_PERSONAL_TOKEN을 사용합니다. 비밀값은 저장소에 기록하지 마세요.
 
@@ -67,7 +73,7 @@ macOS와 Ubuntu에서 홈 자체가 일반 Git 저장소일 때 `jisu setup` 저
 
 새 필터는 추적 중인 `.claude/settings.json`, `.codex/config.toml`, `.gitconfig` 전체를 로컬 전용으로 처리합니다. 공통 설정 변경도 스테이징되지 않습니다. 앱은 원래 파일을 읽고 Git은 기존 인덱스 내용을 유지합니다. 개인 설정 변경 후 브랜치를 전환하기 전 `jisu apply`로 `.git/jisu-home/`의 복사본을 갱신하세요. 이미 스테이징한 내용과 과거 이력은 제거하지 않습니다.
 
-## v0.19.0 빠른 관리
+## v0.19.1 빠른 관리
 
 `jisu upgrade`로 패키지를 갱신하세요. 0.15.x에서 처음 갱신할 때는 `jisu update`를 사용하세요. 기존 스크립트에서도 `update`가 계속 동작합니다.
 
@@ -95,7 +101,7 @@ macOS와 Ubuntu에서 홈 자체가 일반 Git 저장소일 때 `jisu setup` 저
 
 macOS 기본 Bash 3.2에서도 자동완성을 사용할 수 있습니다. 직접 활성화하려면 `eval "$(jisu completion bash)"`로 등록한 뒤 `jisu gpg` 다음에 공백과 Tab을 입력하세요.
 
-`jisu upgrade` 후 `jisu version`의 출력은 `jisu 0.19.0`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
+`jisu upgrade` 후 `jisu version`의 출력은 `jisu 0.19.1`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
 
 - `jisu --help`, `jisu log -h`, `man jisu`로 사용법을 확인합니다. Zsh와 Bash에서 하위 명령을 Tab으로 탐색합니다.
 - `jisu log`는 커밋을 한 줄씩 보여줍니다. Enter로 메시지 상세 창을 열고 Esc로 닫습니다.
