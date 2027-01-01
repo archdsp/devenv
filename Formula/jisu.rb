@@ -2,7 +2,7 @@ class Jisu < Formula
   desc "Terminal setup, diagnostics and maintenance for developers"
   homepage "https://archdsp.github.io/devenv/"
   url "https://github.com/archdsp/devenv/releases/download/v0.19.4/devenv-0.19.4.tar"
-  sha256 "4e03b3985a2bb2842db72aee3429a0d4f9b0e9ef0e4a4c454885c777f483c916"
+  sha256 "cccdf92bf45a9be63c4e13c1918e31453819dddc34ac81014b561f4f40f973ba"
 
   depends_on "bat"
   depends_on "fzf"

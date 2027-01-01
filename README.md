@@ -241,7 +241,7 @@ Ubuntu는 apt와 bash를 사용합니다. macOS에서 PAM 변경을 건너뛰려
 
 ## v0.19.4 GPG 키 파일과 bash 프롬프트
 
-`jisu setup`에서 개인·회사 GPG 키 파일 경로를 넣으면 가져와 서명에 연결합니다. `jisu apply`는 Starship이 없으면 설치하고 bash 프롬프트를 연결합니다. 설치 로그는 백업 ID 출력과 섞이지 않습니다.
+`jisu setup`에서 개인·회사 GPG 키 파일 경로를 넣으면 가져와 서명에 연결합니다. `jisu apply`는 Starship이 없으면 설치하고 bash 프롬프트를 연결합니다. 설치 로그는 백업 ID 출력과 섞이지 않습니다. 스크립트에서 `jisu apply` 결과는 백업 ID입니다.
 
 ## v0.19.3 회사 워크스페이스 지정
 
