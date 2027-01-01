@@ -138,10 +138,44 @@ if [[ ${edit:-no} == yes ]] || { [[ ${JISU_GPG_TUI:-0} == 1 ]] && confirm '이�
 fi
 section 'SSH  /  공개키'
 echo '회사 서브키도 기본 키의 공개 ID를 공유합니다. 별도 회사 이메일은 등록하지 않습니다.'
-company_sub=$(gpg --with-colons --fixed-list-mode --list-secret-keys "$primary" | awk -F: '
-  $1=="ssb" {want=1; next}
-  $1=="fpr" && want {id=$10; want=0}
-  END {print id}')
+primary_subkeys() {
+  gpg --with-colons --fixed-list-mode --list-secret-keys "$1" | awk -F: '
+    $1=="ssb" {want=1; next}
+    $1=="fpr" && want {print $10; want=0}'
+}
+match_subkey() {
+  local primary=$1 want=$2 fpr upper
+  want=$(printf '%s' "$want" | tr '[:lower:]' '[:upper:]')
+  [[ -n $want ]] || return 1
+  while read -r fpr; do
+    [[ -n $fpr ]] || continue
+    upper=$(printf '%s' "$fpr" | tr '[:lower:]' '[:upper:]')
+    [[ $upper == "$want" || $upper == *"$want" ]] && { printf '%s\n' "$fpr"; return 0; }
+  done <<EOF
+$(primary_subkeys "$primary")
+EOF
+  return 1
+}
+company_sub=
+if signing=$(git config -f "$HOME/.config/devenv/git/work.gitconfig" --get user.signingkey 2>/dev/null); then
+  company_sub=$(match_subkey "$primary" "$signing" || :)
+fi
+if [[ -z $company_sub ]]; then
+  subkeys=()
+  while read -r fpr; do
+    [[ -n $fpr ]] && subkeys+=("$fpr")
+  done <<EOF
+$(primary_subkeys "$primary")
+EOF
+  if (( ${#subkeys[@]} == 1 )); then
+    company_sub=${subkeys[0]}
+  elif (( ${#subkeys[@]} > 1 )); then
+    echo '회사 서브키를 선택하세요. 마지막 서브키를 자동으로 쓰지 않습니다.'
+    pick '회사 서브키' "${subkeys[@]}"
+    company_sub=$picked
+    match_subkey "$primary" "$company_sub" >/dev/null || company_sub=
+  fi
+fi
 if devenv_in_company; then
   if [[ -n $company_sub ]]; then
     echo '현재 회사 서브키:'

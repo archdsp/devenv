@@ -91,18 +91,45 @@ mkdir -p "$HOME/.local/bin"
 printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$*" >> "$HOME/origin-calls"' \
   'if [ "$1 $2" = "auth status" ]; then [ -f "$HOME/origin-logged-in" ]; exit; fi' \
   'if [ "$1 $2" = "auth login" ]; then touch "$HOME/origin-logged-in"; fi' \
+  'if [ "$1 $2" = "repo view" ]; then printf "{\"mirrorStatus\":\"%s\"}\n" "${MODE:-no-mirror}"; exit 0; fi' \
+  'if [ "$1 $2" = "repo mirror" ] && [ "$3" = "status" ]; then printf "{\"mirrorStatus\":\"%s\"}\n" "${MODE:-no-mirror}"; exit 0; fi' \
+  'if [ "$1 $2" = "repo create-mirrored" ]; then printf "%s\n" "$*" >> "$HOME/origin-creates"; exit 0; fi' \
   'exit 0' > "$HOME/.local/bin/origin"
 printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$*" >> "$HOME/gh-calls"' 'exit 0' > "$HOME/.local/bin/gh"
 chmod +x "$HOME/.local/bin/origin" "$HOME/.local/bin/gh"
-printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\ny\n' |
+export MODE=no-mirror
+: > "$HOME/origin-creates"
+printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\ny\nn\n' |
   PATH="$HOME/.local/bin:$PATH" bash "$root/scripts/setup.sh" --full >/dev/null
-test "$(git -C "$HOME" remote get-url origin)" = "https://origin.cursor.com/dsparch/$(basename "$HOME").git"
-test "$(git -C "$HOME" remote get-url github)" = "https://github.com/archdsp/$(basename "$HOME").git"
+test "$(git -C "$HOME" remote get-url origin)" = "https://origin.cursor.com/dsparch/devenv.git"
+test "$(git -C "$HOME" remote get-url github)" = "https://github.com/archdsp/devenv.git"
 ! git -C "$HOME" remote get-url cursor >/dev/null 2>&1
 grep -q 'auth login --local' "$HOME/origin-calls"
 grep -q 'auth setup-git --local' "$HOME/origin-calls"
+grep -q 'repo view dsparch/devenv --json mirrorStatus' "$HOME/origin-calls"
+grep -q 'repo mirror status -R dsparch/devenv' "$HOME/origin-calls"
 grep -q 'auth login --hostname github.com --git-protocol https --web' "$HOME/gh-calls"
 grep -q 'auth setup-git --hostname github.com' "$HOME/gh-calls"
+test ! -s "$HOME/origin-creates"
+# Confirm creates the GitHub → Origin mirror from the GitHub slug.
+printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\ny\ny\n' |
+  PATH="$HOME/.local/bin:$PATH" bash "$root/scripts/setup.sh" --full >/dev/null
+grep -q 'repo create-mirrored archdsp/devenv' "$HOME/origin-creates"
+# Existing mirror is left alone even if the user confirms.
+: > "$HOME/origin-creates"
+export MODE=inbound
+printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\ny\ny\n' |
+  PATH="$HOME/.local/bin:$PATH" bash "$root/scripts/setup.sh" --full >/dev/null
+test ! -s "$HOME/origin-creates"
+# Company workspace setup must not create a home or company mirror.
+export MODE=no-mirror
+: > "$HOME/origin-creates"
+(
+  cd "$HOME/Workspaces/Acme"
+  printf '3\n2\ncha suyeon\nme@example.invalid\n\n1\n2\n\ny\n\nWork User\nwork@example.invalid\n\ny\n' |
+    PATH="$HOME/.local/bin:$PATH" bash "$root/scripts/setup.sh" --full >/dev/null
+)
+test ! -s "$HOME/origin-creates"
 # Existing host remotes stay; the missing remote is added. Company repos stay untouched.
 git -C "$HOME" remote set-url origin https://origin.cursor.com/dsparch/kept.git
 git -C "$HOME" remote remove github

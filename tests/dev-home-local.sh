@@ -40,8 +40,8 @@ for file in .claude/settings.json .codex/config.toml .gitconfig; do
   grep -q private "$file"
   git cat-file --filters ":$file" | cmp - "$file"
 done
-test "$(git remote get-url origin)" = "https://origin.cursor.com/dsparch/home-dir.git"
-test "$(git remote get-url github)" = "https://github.com/archdsp/home-dir.git"
+test "$(git remote get-url origin)" = "https://origin.cursor.com/dsparch/devenv.git"
+test "$(git remote get-url github)" = "https://github.com/archdsp/devenv.git"
 ! git remote get-url cursor >/dev/null 2>&1
 grep -qx 'auth setup-git --local' "$HOME/origin-calls"
 

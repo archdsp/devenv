@@ -85,7 +85,7 @@ Homebrew에서 Zsh를 업데이트한 뒤 이전 셸이 `zsh/rlimits`를 찾지 
 - `jisu gpg list`로 로컬 키와 ID를 조회하고 `jisu gpg edit`으로 새 기본 ID를 추가합니다. 기존 ID는 삭제되지 않습니다.
 
 - `jisu gpg`로 SSH 인증 키를 선택하거나 새 GPG 키와 선택적 회사용 서브키를 만듭니다. SSH 공개키는 `~/.ssh/jisu-지문.pub`에 저장하고 클립보드에 복사합니다.
-- 회사 서브키도 기본 키의 공개 ID를 공유합니다. [계정별 등록 방법과 주의사항](https://archdsp.github.io/devenv/docs/#gpg)을 먼저 확인하세요.
+- 회사 서브키도 기본 키의 공개 ID를 공유합니다. 갱신은 `work.gitconfig`의 `user.signingkey`가 기본 키의 서브키이면 그 키를 쓰고, 아니면 서브키를 직접 고릅니다. [계정별 등록 방법과 주의사항](https://archdsp.github.io/devenv/docs/#gpg)을 먼저 확인하세요.
 
 - `jisu --tui`에서 ↑↓로 이동하고 Enter로 메뉴를 엽니다. 프로그램 관리에서 설치 또는 삭제를 고른 뒤 Space로 여러 항목을 체크하세요. Enter는 검토, y는 실행, q는 취소입니다.
 - `jisu packages`는 프로그램 관리로 바로 이동합니다. 선택한 패키지 외에 패키지 관리자가 처리할 의존성도 확인하세요.
@@ -106,7 +106,7 @@ scat README.md
 
 회사 프로필은 `~/Workspaces/<회사명>`에서만 설정합니다. 그 아래 Git 저장소에 별도의 이름·이메일·서명 정책을 적용합니다.
 입력하지 않으면 기존 회사 설정을 보존합니다. GitHub 로그인이나 SSH 키를 자동으로 바꾸지 않습니다.
-홈 Setup은 GitHub와 Origin 로그인을 함께 다루고, 홈이 Git 저장소이면 `origin`·`github` remote와 Origin 로컬 Git helper를 맞춥니다.
+홈 Setup은 GitHub와 Origin 로그인을 함께 다루고, 홈이 Git 저장소이면 `origin`·`github` remote와 Origin 로컬 Git helper를 맞춥니다. remote가 없으면 Origin은 `dsparch/devenv`, GitHub는 `archdsp/devenv`입니다. 미러는 상태를 확인한 뒤 사용자가 승인할 때만 `jisu origin mirror create archdsp/devenv --confirm`으로 만듭니다. `create-mirrored`는 GitHub 저장소를 원본으로 받는 inbound 연결이며, 이 프로젝트의 공개 배포는 Origin에서 GitHub입니다. 회사 저장소에는 미러를 만들지 않습니다.
 자세한 확인 방법은 [계정 분리 안내](https://archdsp.github.io/devenv/docs/#profiles)를 참고하세요.
 
 `jisu --tui` 상단에서 홈 디스크와 메모리 사용량, 현재 PATH에서 실행 가능한 도구 23종을 확인합니다.

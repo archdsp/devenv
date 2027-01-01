@@ -32,6 +32,31 @@ gpg --export-ssh-key "$sub!" | awk '{print $1,$2}' | cmp - "$file"
 )
 expire=$(gpg --with-colons --list-keys "$sub" | awk -F: '$1=="sub" {print $7; exit}')
 [[ -z $expire ]]
+# A later extra subkey must not be renewed just because it is last.
+primary=$(gpg --with-colons --list-secret-keys | awk -F: '$1=="fpr"{print $10; exit}')
+gpg --quick-add-key "$primary" rsa3072 sign,encr,auth 2y >/dev/null
+extra=$(gpg --with-colons --list-secret-keys | awk -F: '$1=="fpr"{id=$10} END{print id}')
+[[ $extra != "$sub" ]]
+mkdir -p "$HOME/.config/devenv/git"
+git config -f "$HOME/.config/devenv/git/work.gitconfig" user.signingkey "$sub"
+(
+  cd "$HOME/Workspaces/Acme"
+  printf '1\ny\nn\nn\nn\n' | run
+)
+expire=missing
+extra_expire=missing
+want= exp=
+while IFS=: read -r kind _ _ _ _ _ exp_field _ _ fpr _; do
+  case $kind in
+    sub) exp=$exp_field ;;
+    fpr)
+      [[ $fpr == "$sub" ]] && expire=$exp
+      [[ $fpr == "$extra" ]] && extra_expire=$exp
+      ;;
+  esac
+done < <(gpg --with-colons --list-keys)
+[[ -z $expire ]]
+[[ -n $extra_expire && $extra_expire != missing ]]
 printf '1\nn\n' | run
 ! cmp -s "$HOME/copied" "$file" || exit 1
 run list | grep 'user@example.invalid'

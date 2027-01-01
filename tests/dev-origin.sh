@@ -29,6 +29,10 @@ test "$(node "$cli" origin pr list)" = "origin pr list -R user/demo"
 export MODE=unknown
 if node "$cli" origin pr list; then exit 1; fi
 if node "$cli" origin mirror sync main; then exit 1; fi
+if node "$cli" origin mirror create example/demo; then exit 1; fi
+: > "$HOME/origin-calls"
+node "$cli" origin mirror create example/demo --confirm >/dev/null
+grep -qx 'repo create-mirrored example/demo --github-repo example/demo' "$HOME/origin-calls"
 mkdir -p "$HOME/Workspaces/Acme" .config/devenv
 printf '%s\n' "$HOME/Work" > .config/devenv/work-root
 if (cd "$HOME/Workspaces/Acme" && node "$cli" origin repo list); then exit 1; fi

@@ -80,9 +80,8 @@ remote_repo() {
   url=${url%/}
   printf '%s\n' "${url##*/}"
 }
-repo_name=$(basename "$(pwd -P)")
-repo_name=${repo_name// /-}
-[[ $repo_name =~ ^[A-Za-z0-9._-]+$ ]] || repo_name=home
+# $HOME is the Mac home devenv repo; its directory name is the user folder, not devenv.
+repo_name=devenv
 if git remote get-url origin >/dev/null 2>&1; then
   origin_url=$(git remote get-url origin)
   case $(remote_host "$origin_url") in
@@ -105,6 +104,7 @@ if git remote get-url origin >/dev/null 2>&1 &&
    [[ $(remote_host "$(git remote get-url origin)") == origin ]]; then
   repo_name=$(remote_repo "$(git remote get-url origin)")
 fi
+[[ $repo_name =~ ^[A-Za-z0-9._-]+$ ]] || repo_name=devenv
 if ! git remote get-url origin >/dev/null 2>&1; then
   git remote add origin "https://origin.cursor.com/dsparch/${repo_name}.git"
 elif [[ $(remote_host "$(git remote get-url origin)") != origin ]]; then

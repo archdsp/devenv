@@ -203,7 +203,7 @@ TUI의 cat은 저장소 안의 추적된 Markdown 문서를 표시합니다. 표
 
 1. `jisu gpg` 또는 기존 설정 메뉴의 gpg를 여세요. 키가 없으면 이름(예: cha suyeon)과 GitHub에서 인증한 이메일을 입력하세요. 기존 인증 키가 있으면 번호를 고르거나 n으로 새로 만듭니다.
 2. 공개 ID를 검토하고 y로 승인한 뒤 GPG 창에서 암호를 설정하세요. 기본 키는 RSA 3072비트, 2년, 서명·키 인증·암호화·인증(SCEA)용입니다. 개인 키와 폐기 인증서는 안전하게 백업하세요.
-3. 회사 워크스페이스에서 기존 회사용 서브키를 확인하고 만료를 없애 갱신합니다. 새 서브키 발급은 갱신 경로가 아닙니다. UID 이메일 수정도 같은 기본 키에 적용되며 **회사 서브키와 공개 ID가 연결됩니다.** 회사와 개인 정보가 분리되어야 한다면 서브키 대신 별도 기본 키와 회사 이메일을 사용하세요.
+3. 회사 워크스페이스에서 기존 회사용 서브키를 확인하고 만료를 없애 갱신합니다. `~/.config/devenv/git/work.gitconfig`의 `user.signingkey`가 기본 키의 서브키이면 그 키를 갱신하고, 아니면 서브키를 직접 고릅니다. 마지막 서브키를 자동으로 고르지 않습니다. 새 서브키 발급은 갱신 경로가 아닙니다. UID 이메일 수정도 같은 기본 키에 적용되며 **회사 서브키와 공개 ID가 연결됩니다.** 회사와 개인 정보가 분리되어야 한다면 서브키 대신 별도 기본 키와 회사 이메일을 사용하세요.
 4. 선택한 SSH 공개키는 `~/.ssh/jisu-지문.pub`에 저장합니다. macOS는 pbcopy, Linux는 wl-copy 또는 xclip/xsel을 사용합니다. 복사할 수 없어도 파일은 남습니다. SSH 설정과 에이전트는 변경하지 않습니다.
 
 ### GitHub 계정 선택과 자동 등록
@@ -343,7 +343,7 @@ jisu setup
 2. **셸**: Zsh 또는 Bash를 고릅니다. 선택한 셸의 시작 파일에 설정을 연결하며 로그인 셸 자체는 바꾸지 않습니다.
 3. **Git**: 커밋에 표시할 이름과 이메일을 입력합니다. 공개 저장소라면 GitHub의 비공개 이메일 주소도 사용할 수 있습니다.
 4. **서명**: 기존 비밀키의 지문만 입력합니다. Enter는 기존 설정 유지입니다. 개인키 내용이나 암호를 입력하는 단계가 아닙니다.
-5. **인증**: login은 브라우저를 통한 GitHub HTTPS 로그인과 Origin 로그인입니다. Origin Git helper는 홈 저장소에 로컬로 설정합니다. 기존 인증을 계속 쓸 경우 skip을 선택합니다.
+5. **인증**: login은 브라우저를 통한 GitHub HTTPS 로그인과 Origin 로그인입니다. Origin Git helper는 홈 저장소에 로컬로 설정합니다. 기존 인증을 계속 쓸 경우 skip을 선택합니다. 홈이 Git 저장소이면 remote와 미러 상태도 같은 Setup에서 확인합니다.
 6. **패키지**: install은 개발 도구를 설치합니다. skip은 선택한 편집기와 셸이 이미 있는 경우에만 사용합니다.
 7. **개인 명령어**: 예시 이름 `cha suyeon`은 `suyeon`을 추천합니다. 마지막 단어를 소문자로 바꾸며, Enter로 수락하거나 원하는 영문 이름을 입력합니다. `-`는 생략합니다.
 8. **회사 Git**: `~/Workspaces/<회사명>`에서만 y를 입력해 회사 폴더와 이름, 이메일, 서명 정책을 설정합니다. 홈에서 실행하면 회사 항목을 건너뜁니다. Enter로 기존 구성을 유지합니다.
@@ -374,7 +374,7 @@ git -C ~/Workspaces/Work/project config --get commit.gpgsign
 ```
 
 회사 범위는 Git의 실제 저장소 디렉터리 기준입니다. 저장소 자체 설정이 우선할 수 있습니다.
-설정은 로컬 `~/.config/devenv/git/` 및 `work-root`(`~/Workspaces`)에 저장됩니다. GitHub 인증과 SSH는 별개입니다. 홈 저장소에는 Origin remote `origin`과 GitHub remote `github`를 둡니다.
+설정은 로컬 `~/.config/devenv/git/` 및 `work-root`(`~/Workspaces`)에 저장됩니다. GitHub 인증과 SSH는 별개입니다. 홈 저장소에는 Origin remote `origin`과 GitHub remote `github`를 둡니다. remote가 없으면 `https://origin.cursor.com/dsparch/devenv.git`와 `https://github.com/archdsp/devenv.git`를 추가하고, 이미 slug가 있으면 그 값을 유지합니다. 홈 Setup은 `jisu origin mirror status`와 `origin repo view --json mirrorStatus`로 미러를 확인합니다. 미러가 없고 사용자가 승인하면 GitHub slug로 `jisu origin mirror create archdsp/devenv --confirm`을 실행합니다. `origin repo create-mirrored`는 GitHub 저장소를 원본으로 받는 inbound 미러입니다. 이 프로젝트의 공개 배포는 Origin `dsparch/devenv`에서 GitHub `archdsp/devenv`입니다. 이미 미러가 있으면 다시 만들지 않고, 회사 저장소에는 미러를 만들지 않습니다.
 
 ## 05. 개발 도구와 AI
 {: #tools}

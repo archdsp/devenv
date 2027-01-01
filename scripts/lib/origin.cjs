@@ -171,7 +171,8 @@ function main(group,action,...args) {
     const op = args.shift() || 'status'
     if (op === 'create') {
       if (args.length !== 2 || args[1] !== '--confirm') fail('mirror create owner/repo --confirm')
-      return run('origin',['repo','create-mirrored',slug(args[0])])
+      const githubRepo = slug(args[0])
+      return run('origin',['repo','create-mirrored',githubRepo,'--github-repo',githubRepo])
     }
     const target = context(args)
     if (target.provider !== 'origin') fail('Origin 저장소를 -R org/repo로 지정하세요.')
