@@ -18,6 +18,10 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 다른 프로젝트로 이동한 뒤 `jisu env`로 커밋 계정과 원격을 확인하세요. 추적 대상이 없어도 등록된 원격은 표시됩니다.
 
 <a id="gpg-ssh"></a>
+## v0.19.2 Cursor Remote SSH GPG 포워딩
+
+`jisu setup` 또는 `jisu apply`는 Cursor 사용자 설정에 `remote.SSH.enableGPGAgentForwarding`을 추가합니다. 이미 지정한 값은 바꾸지 않습니다. Cursor 설정 폴더가 없으면 건너뜁니다.
+
 ## v0.19.1 Origin 원본과 공개 배포
 
 이 프로젝트는 Origin main에 푸시합니다. origin.ci.ts는 `GITHUB_MIRROR` 시크릿을 사용해 서명과 커밋 ID를 유지한 채 GitHub main만 갱신합니다. PR에는 시크릿을 제공하지 마세요. CI의 Git 푸시 명령만 `/workspace`를 신뢰하며 전역 설정은 변경하지 않습니다. GitHub가 갈라지면 강제 푸시하지 않고 양쪽 이력을 확인합니다.
@@ -74,7 +78,7 @@ macOS와 Ubuntu에서 홈 자체가 일반 Git 저장소일 때 `jisu setup` 저
 
 새 필터는 추적 중인 `.claude/settings.json`, `.codex/config.toml`, `.gitconfig` 전체를 로컬 전용으로 처리합니다. 공통 설정 변경도 스테이징되지 않습니다. 앱은 원래 파일을 읽고 Git은 기존 인덱스 내용을 유지합니다. 개인 설정 변경 후 브랜치를 전환하기 전 `jisu apply`로 `.git/jisu-home/`의 복사본을 갱신하세요. 이미 스테이징한 내용과 과거 이력은 제거하지 않습니다.
 
-## v0.19.1 빠른 관리
+## v0.19.2 빠른 관리
 
 `jisu upgrade`로 패키지를 갱신하세요. 0.15.x에서 처음 갱신할 때는 `jisu update`를 사용하세요. 기존 스크립트에서도 `update`가 계속 동작합니다.
 
@@ -102,7 +106,7 @@ macOS와 Ubuntu에서 홈 자체가 일반 Git 저장소일 때 `jisu setup` 저
 
 macOS 기본 Bash 3.2에서도 자동완성을 사용할 수 있습니다. 직접 활성화하려면 `eval "$(jisu completion bash)"`로 등록한 뒤 `jisu gpg` 다음에 공백과 Tab을 입력하세요.
 
-`jisu upgrade` 후 `jisu version`의 출력은 `jisu 0.19.1`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
+`jisu upgrade` 후 `jisu version`의 출력은 `jisu 0.19.2`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
 
 - `jisu --help`, `jisu log -h`, `man jisu`로 사용법을 확인합니다. Zsh와 Bash에서 하위 명령을 Tab으로 탐색합니다.
 - `jisu log`는 커밋을 한 줄씩 보여줍니다. Enter로 메시지 상세 창을 열고 Esc로 닫습니다.

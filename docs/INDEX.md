@@ -7,6 +7,10 @@ title: 사용 매뉴얼
 # jisu 사용 매뉴얼
 
 <a id="gpg-ssh"></a>
+## v0.19.2 Cursor Remote SSH GPG 포워딩
+
+`jisu apply`는 Cursor 사용자 설정에 `remote.SSH.enableGPGAgentForwarding`을 추가합니다. 이미 지정한 값은 유지합니다. Cursor가 없으면 건너뜁니다.
+
 ## v0.19.1 Origin 원본과 공개 배포
 
 이 프로젝트는 Origin main에 푸시합니다. origin.ci.ts는 `GITHUB_MIRROR` 시크릿을 사용해 서명과 커밋 ID를 유지한 채 GitHub main만 갱신합니다. PR에는 시크릿을 제공하지 마세요. CI의 Git 푸시 명령만 `/workspace`를 신뢰하며 전역 설정은 변경하지 않습니다. GitHub가 갈라지면 강제 푸시하지 않고 양쪽 이력을 확인합니다.
@@ -134,9 +138,9 @@ jisu mcp logout github claude
 - Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
 - ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
 
-macOS · Ubuntu 24.04 이상 · v0.19.1
+macOS · Ubuntu 24.04 이상 · v0.19.2
 
-[v0.19.1 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.19.1) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.19.2 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.19.2) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 

@@ -239,6 +239,10 @@ Ubuntu는 apt와 bash를 사용합니다. macOS에서 PAM 변경을 건너뛰려
 `--skip-touchid`, 시스템 패키지가 준비된 경우에는 `--skip-system`을 사용합니다.
 새 컴퓨터에서는 gh에 두 계정을 각각 로그인하고 개인 서명 키를 준비합니다.
 
+## v0.19.2 Cursor Remote SSH GPG 포워딩
+
+`jisu apply`는 Cursor 사용자 설정에 `remote.SSH.enableGPGAgentForwarding`을 추가합니다. 이미 지정한 값은 바꾸지 않습니다. [진단 방법](docs/USAGE.md#gpg-ssh)
+
 ## v0.19.1 Origin 원본과 공개 배포
 
 이 프로젝트는 Origin main에 푸시합니다. origin.ci.ts는 `GITHUB_MIRROR` 시크릿을 사용해 서명과 커밋 ID를 유지한 채 GitHub main만 갱신합니다. PR에는 시크릿을 제공하지 마세요. CI의 Git 푸시 명령만 `/workspace`를 신뢰하며 전역 설정은 변경하지 않습니다. GitHub가 갈라지면 강제 푸시하지 않고 양쪽 이력을 확인합니다.
