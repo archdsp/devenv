@@ -6,6 +6,13 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
+<a id="gpg-ssh"></a>
+## v0.18.1 GPG SSH 자동 연결
+
+기존 설치에서는 `jisu setup`의 셸 연결을 선택하세요. 셸 설정을 백업하고 갱신합니다.
+새 Bash 또는 Zsh에서 `ssh-add -l`로 인증 키를 확인하세요. 사용자 지정 소켓과 원격 포워딩은 변경하지 않습니다.
+키가 없다면 `jisu gpg`로 인증 키와 공개키 등록 상태를 점검하세요.
+
 ## v0.18.0 cmux와 Grok
 
 macOS에서는 `jisu tools`로 cmux를 설치하고 AI 도구 설치에 동의하면 Grok CLI, Grok Build, Grok Bot도 준비합니다. `jisu setup`의 전체 도구 설치에서도 같은 절차가 실행됩니다. 기존 Wave 앱과 데이터는 삭제하지 않습니다. Ubuntu는 tmux·Byobu와 Grok CLI를 사용합니다.
@@ -103,9 +110,9 @@ jisu mcp logout github claude
 - Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
 - ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
 
-macOS · Ubuntu 24.04 이상 · v0.18.0
+macOS · Ubuntu 24.04 이상 · v0.18.1
 
-[v0.18.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.18.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.18.1 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.18.1) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 

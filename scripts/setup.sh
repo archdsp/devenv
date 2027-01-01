@@ -220,6 +220,8 @@ if [[ $auth == login ]]; then
 fi
 if [[ $mode == full || ( $mode == shell && ! -f $dest/interactive.sh ) ]]; then
   bash "$root/scripts/terminal.sh" apply
+elif [[ $mode == shell ]]; then
+  bash "$root/scripts/terminal.sh" refresh-shell
 fi
 if editing personal; then
 for section in user author committer; do

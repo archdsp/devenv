@@ -1,5 +1,19 @@
 # Shared interactive additions. Works in bash and zsh; no package installs here.
 case $- in *i*) ;; *) return ;; esac
+# Refresh the agent even when re-sourcing an already initialized shell.
+if [ -t 0 ]; then GPG_TTY=$(tty); export GPG_TTY; fi
+if [ -z "${SSH_CONNECTION:-}${SSH_CLIENT:-}${SSH_TTY:-}" ] && command -v gpgconf >/dev/null 2>&1; then
+  case "${SSH_AUTH_SOCK:-}" in
+    ''|/var/run/com.apple.launchd.*/Listeners|/private/var/run/com.apple.launchd.*/Listeners)
+      if _jisu_sock=$(gpgconf --list-dirs agent-ssh-socket 2>/dev/null) &&
+         gpgconf --launch gpg-agent >/dev/null 2>&1 && [ -S "$_jisu_sock" ] &&
+         { [ -z "${SSH_AUTH_SOCK:-}" ] || SSH_AUTH_SOCK="$_jisu_sock" ssh-add -l >/dev/null 2>&1; }; then
+        export SSH_AUTH_SOCK="$_jisu_sock"
+      fi
+      unset _jisu_sock
+      ;;
+  esac
+fi
 [ -z "${_devenv_loaded:-}" ] || return 0
 _devenv_loaded=1
 export PATH="$HOME/.local/bin:$PATH"
@@ -23,11 +37,6 @@ export STARSHIP_CONFIG="$HOME/.config/devenv/starship.toml"
 export EDITOR='emacs -nw' VISUAL='emacs -nw'
 export LESS='-R -S -F -X'
 export LESSCHARSET=utf-8
-if [ -t 0 ]; then GPG_TTY=$(tty); export GPG_TTY; fi
-if [ -z "${SSH_AUTH_SOCK:-}" ] && command -v gpgconf >/dev/null 2>&1; then
-  SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
-  export SSH_AUTH_SOCK
-fi
 if command -v emacsclient >/dev/null 2>&1; then
   export EDITOR='emacsclient -t -a emacs' VISUAL='emacsclient -t -a emacs'
 fi

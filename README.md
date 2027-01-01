@@ -238,6 +238,12 @@ Ubuntu는 apt와 bash를 사용합니다. macOS에서 PAM 변경을 건너뛰려
 `--skip-touchid`, 시스템 패키지가 준비된 경우에는 `--skip-system`을 사용합니다.
 새 컴퓨터에서는 gh에 두 계정을 각각 로그인하고 개인 서명 키를 준비합니다.
 
+## v0.18.1 GPG 키로 SSH 인증하기
+
+`jisu setup`의 셸 설정 또는 `jisu apply` 후 새 터미널에서 `ssh-add -l`로 키를 확인합니다.
+macOS 기본 소켓은 GPG 에이전트에 키가 있을 때만 교체합니다. SSH로 접속한 세션과 별도 지정한 소켓은 유지합니다.
+기존 탭에서는 `source ~/.zshrc` 또는 `source ~/.bashrc`로 다시 연결합니다. [진단 방법](docs/USAGE.md#gpg-ssh)
+
 ## v0.18.0 cmux와 Grok
 
 macOS에서는 `jisu tools`로 cmux를 설치하고 AI 도구 설치에 동의하면 Grok CLI, Grok Build, Grok Bot도 준비합니다. `jisu setup`의 전체 도구 설치에서도 같은 절차가 실행됩니다. 기존 Wave 앱과 데이터는 삭제하지 않습니다. Ubuntu는 tmux·Byobu와 Grok CLI를 사용합니다.

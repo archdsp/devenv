@@ -65,8 +65,21 @@ case ${1:-check} in
       [[ -f $dest/$file && ! -L $dest/$file ]] || continue
       cp "$root/devenv/shell/$file" "$dest/$file"
     done ;;
-  apply)
+  apply|refresh-shell)
     backup
+    agent_dir="${GNUPGHOME:-$HOME/.gnupg}"
+    agent_conf="$agent_dir/gpg-agent.conf"
+    if command -v gpgconf >/dev/null && [[ ! -L $agent_conf ]] &&
+       [[ ! -e $agent_conf || ( -f $agent_conf && -r $agent_conf && -w $agent_conf ) ]] &&
+       ! grep -Eq '^[[:space:]]*(enable|disable)-ssh-support([[:space:]]|$)' "$agent_conf" 2>/dev/null; then
+      mkdir -p "$agent_dir"
+      printf '\nenable-ssh-support\n' >> "$agent_conf"
+      gpgconf --reload gpg-agent || echo 'SSH 지원을 위해 gpg-agent를 다시 시작하세요.' >&2
+    fi
+    if [[ $1 == refresh-shell ]]; then
+      cp "$root/devenv/shell/interactive.sh" "$dest/"
+      exit 0
+    fi
     bash "$root/scripts/home-local.sh" >&2
     node "$root/scripts/lib/configure-cmux.cjs" >&2
     bash "$root/scripts/agent-rules.sh" >&2

@@ -4,7 +4,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" GIT_CONFIG_NOSYSTEM=1
-unset GIT_CONFIG_GLOBAL
+unset GIT_CONFIG_GLOBAL GNUPGHOME
 cd "$tmp"
 run() {
   printf '3\n2\nTest User\ntest@example.invalid\n\n1\n2\n-\nn\n%s\n' "$1" |
@@ -15,6 +15,9 @@ test ! -e "$HOME/.gitconfig"
 echo '# keep' > .bashrc
 run y
 run y
+if command -v gpgconf >/dev/null; then
+  test "$(grep -c '^enable-ssh-support$' "$HOME/.gnupg/gpg-agent.conf")" = 1
+fi
 test "$(git config --global --includes user.name)" = 'Test User'
 test "$(git config --global --includes core.editor)" = vim
 test "$(grep -c 'interactive.sh' .bashrc)" = 1

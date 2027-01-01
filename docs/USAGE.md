@@ -17,6 +17,23 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 
 다른 프로젝트로 이동한 뒤 `jisu env`로 커밋 계정과 원격을 확인하세요. 추적 대상이 없어도 등록된 원격은 표시됩니다.
 
+<a id="gpg-ssh"></a>
+## v0.18.1 SSH 인증 진단
+
+`jisu setup` 또는 `jisu apply`는 GPG 설정 디렉터리(기본 `~/.gnupg`)의
+`gpg-agent.conf`에 SSH 지원 설정이 없으면 `enable-ssh-support`를 추가합니다.
+심볼릭 링크와 명시적인 비활성화 설정은 덮어쓰지 않습니다. 키 자체를 복사하지 않습니다.
+
+```sh
+echo "$SSH_AUTH_SOCK"
+ssh-add -l
+SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)" ssh-add -l
+ssh -T git@github.com
+```
+
+두 키 목록이 다르면 로컬 셸에서 `source ~/.zshrc` 또는 `source ~/.bashrc`로 다시 불러오세요.
+GitHub의 인증 성공 인사와 계정명을 확인하세요. 원격 포워딩은 별도이며 자동으로 켜지지 않습니다.
+
 ## v0.18.0 cmux와 Grok
 
 macOS에서는 `jisu tools`로 cmux를 설치하고 AI 도구 설치에 동의하면 Grok CLI, Grok Build, Grok Bot도 준비합니다. `jisu setup`의 전체 도구 설치에서도 같은 절차가 실행됩니다. 기존 Wave 앱과 데이터는 삭제하지 않습니다. Ubuntu는 tmux·Byobu와 Grok CLI를 사용합니다.
@@ -31,7 +48,7 @@ macOS와 Ubuntu에서 홈 자체가 일반 Git 저장소일 때 `jisu setup` 저
 
 새 필터는 추적 중인 `.claude/settings.json`, `.codex/config.toml`, `.gitconfig` 전체를 로컬 전용으로 처리합니다. 공통 설정 변경도 스테이징되지 않습니다. 앱은 원래 파일을 읽고 Git은 기존 인덱스 내용을 유지합니다. 개인 설정 변경 후 브랜치를 전환하기 전 `jisu apply`로 `.git/jisu-home/`의 복사본을 갱신하세요. 이미 스테이징한 내용과 과거 이력은 제거하지 않습니다.
 
-## v0.18.0 빠른 관리
+## v0.18.1 빠른 관리
 
 `jisu upgrade`로 패키지를 갱신하세요. 0.15.x에서 처음 갱신할 때는 `jisu update`를 사용하세요. 기존 스크립트에서도 `update`가 계속 동작합니다.
 
@@ -59,7 +76,7 @@ macOS와 Ubuntu에서 홈 자체가 일반 Git 저장소일 때 `jisu setup` 저
 
 macOS 기본 Bash 3.2에서도 자동완성을 사용할 수 있습니다. 직접 활성화하려면 `eval "$(jisu completion bash)"`로 등록한 뒤 `jisu gpg` 다음에 공백과 Tab을 입력하세요.
 
-`jisu upgrade` 후 `jisu version`의 출력은 `jisu 0.18.0`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
+`jisu upgrade` 후 `jisu version`의 출력은 `jisu 0.18.1`입니다. 새 버전은 macOS·Ubuntu 테스트와 패키지 검증을 거쳐 공개되며 설치 검사가 끝나면 매뉴얼도 갱신됩니다.
 
 - `jisu --help`, `jisu log -h`, `man jisu`로 사용법을 확인합니다. Zsh와 Bash에서 하위 명령을 Tab으로 탐색합니다.
 - `jisu log`는 커밋을 한 줄씩 보여줍니다. Enter로 메시지 상세 창을 열고 Esc로 닫습니다.

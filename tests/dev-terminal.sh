@@ -4,6 +4,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp" TERM=xterm-256color
+unset GNUPGHOME
 export XDG_DATA_HOME="$tmp/data" XDG_CONFIG_HOME="$tmp/.config"
 unset ATUIN_SESSION
 tool="$root/scripts/terminal.sh"
@@ -30,6 +31,9 @@ unset CODEX_HOME CLAUDE_CONFIG_DIR JISU_CURSOR_PROJECT
 mkdir -p "$HOME/.codex"
 echo original > "$HOME/.codex/AGENTS.md"
 id=$(bash "$tool" apply)
+if command -v gpgconf >/dev/null; then
+  grep -qx enable-ssh-support "$HOME/.gnupg/gpg-agent.conf"
+fi
 grep -qx original "$HOME/.codex/AGENTS.md"
 grep -qx '@~/AGENTS.md' "$HOME/.claude/CLAUDE.md"
 grep -qx 'alwaysApply: true' "$HOME/.cursor/rules/jisu.mdc"
@@ -72,6 +76,31 @@ test ! -e "$HOME/.config/devenv/interactive.sh"
 if bash "$tool" restore ../bad; then exit 1; fi
 bash "$tool" apply >/dev/null
 export SSH_AUTH_SOCK="$tmp/forwarded"
+if command -v gpgconf >/dev/null; then
+  gpgconf --launch gpg-agent
+  test_sock=$(gpgconf --list-dirs agent-ssh-socket)
+  export test_sock
+fi
+for shell in bash zsh; do
+  opts=(--norc -ic)
+  if [[ $shell == zsh ]]; then opts=(-fic); fi
+  # shellcheck disable=SC2016
+  "$shell" "${opts[@]}" '
+    unset SSH_CLIENT SSH_TTY SSH_CONNECTION
+    _devenv_loaded=1
+    gpgconf() { [[ $1 == --launch ]] || echo "$HOME/test.sock"; }
+    ssh-add() { [[ $SSH_AUTH_SOCK == "$HOME/test.sock" ]]; }
+    export SSH_AUTH_SOCK=/var/run/com.apple.launchd.example/Listeners
+    source "$HOME/.config/devenv/interactive.sh"
+    [[ $SSH_AUTH_SOCK == /var/run/com.apple.launchd.example/Listeners ]] || exit 1
+    [[ -S $test_sock ]] || exit 0
+    gpgconf() { [[ $1 == --launch ]] || echo "$test_sock"; }
+    ssh-add() { [[ $SSH_AUTH_SOCK == "$test_sock" ]]; }
+    source "$HOME/.config/devenv/interactive.sh"
+    [[ $SSH_AUTH_SOCK == "$test_sock" ]]
+  '
+done
+if command -v gpgconf >/dev/null; then gpgconf --kill gpg-agent; fi
 bash --noprofile --norc -ic '. "$HOME/.config/devenv/interactive.sh"; shopt -q histverify && test "$SSH_AUTH_SOCK" = "$HOME/forwarded"'
 zsh -fic '. "$HOME/.config/devenv/interactive.sh"; [[ -o histverify && -o autopushd && $SSH_AUTH_SOCK = "$HOME/forwarded" ]]'
 test -z "$(git -C "$root" ls-files -- .ssh)"
