@@ -346,9 +346,9 @@ git -C ~/Work/project config --get commit.gpgsign
 Python, GCC/G++, Clang, Make, CMake, Bash, Zsh는 Homebrew 또는 Ubuntu 저장소에서 제공하는 버전을 사용합니다.
 기존 conda 환경을 일괄 업그레이드하지 않습니다.
 
-- AI 설치 질문의 기본값은 예입니다. CLI는 Codex, Claude Code, Cursor Agent이며 각 서비스에 별도로 로그인합니다.
-- macOS는 지원되는 데스크톱 앱을 설치합니다. Intel Mac에서는 ChatGPT 웹을 사용합니다.
-- Ubuntu 그래픽 세션에서는 Cursor 앱과 ChatGPT·Claude 웹 바로가기를 설치합니다. 서버에서는 그래픽 앱을 생략합니다.
+- AI 설치 질문의 기본값은 예입니다. CLI는 Codex, Claude Code, Cursor Agent, Origin, Grok TUI이며 각 서비스에 별도로 로그인합니다.
+- macOS는 ChatGPT, Claude, Cursor, Grok Bot, Grok Build 데스크톱 앱을 설치합니다. Intel Mac에서는 ChatGPT 웹을 사용합니다.
+- Ubuntu 그래픽 세션에서는 Grok Build(Cursor) 앱, Grok Bot, ChatGPT·Claude 웹 바로가기를 설치합니다. 서버에서는 그래픽 앱을 생략합니다.
 - Anaconda가 없으면 설치 파일의 SHA256을 확인하고 설치기를 시작합니다. 사용 조건과 설치 위치를 검토하세요.
 
 ## 06. 상태와 모니터링
@@ -361,7 +361,7 @@ jisu --tui
 방향키 ↑↓로 이동하고 Enter로 실행합니다. 검색어로 좁히거나 Esc로 종료합니다. fzf가 없거나 비대화형이면 번호 메뉴를 사용합니다.
 상단 Disk는 홈이 있는 파일 시스템의 사용량입니다. Linux RAM은 전체에서 사용 가능한 메모리를 뺀 값이고,
 macOS RAM est.는 활성·고정·압축기가 점유한 페이지 합계의 추정치입니다.
-도구 20종의 `[x]`는 현재 명령을 찾았다는 뜻이며 `[ ]`이면 설치 또는 PATH를 확인하세요.
+도구 23종의 `[x]`는 현재 명령을 찾았다는 뜻이며 `[ ]`이면 설치 또는 PATH를 확인하세요.
 상태만 보고 싶으면 아래 명령 중 하나를 선택하세요.
 
 - `jisu status` 또는 `jisu-status`: 호스트, 루트 디스크, 메모리, 현재 계정의 프로세스 수와 도구 경로를 표시합니다.
@@ -378,7 +378,7 @@ macOS RAM est.는 활성·고정·압축기가 점유한 페이지 합계의 추
 4. Enter로 목록을 검토합니다. 체크가 없으면 변경 없이 종료합니다. Ubuntu에서는 APT의 모의 실행 결과에 나오는 의존성도 확인하세요.
 5. y를 입력해야 실행됩니다. 관리자 암호나 패키지 관리자의 추가 확인이 필요할 수 있습니다.
 
-개발 도구 중심의 선별 목록입니다. macOS에서는 일부 AI 앱도 Cask로 관리합니다.
+개발 도구 중심의 선별 목록입니다. macOS에서는 ChatGPT, Claude, Cursor, Grok Bot, Grok Build와 각 CLI도 Cask로 관리합니다.
 직접 설치한 프로그램과 OS 기본 구성 요소는 관리 대상이 아닙니다. 전체 개발 도구 설치는 `jisu tools`입니다.
 
 ## 07. Touch ID와 sudo

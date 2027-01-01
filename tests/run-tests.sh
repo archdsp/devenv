@@ -85,6 +85,7 @@ if have node; then check "MCP 인증정보 거부 및 동명 설정 보호" bash
 check "Git 그래프·체리픽·HEAD 수정·rebase 예시" bash tests/dev-graph.sh
 check "도움말·자동완성·Git 트리·정리 화면" bash tests/dev-interface.sh
 check "선택 설치·삭제와 14일 업데이트 확인" bash tests/dev-menu.sh
+check "도구 설치에 Origin·Grok 포함" bash tests/dev-tools.sh
 if have git && have bash; then check "jisu 별칭·문서 훅·관리 메뉴" bash tests/dev-jisu.sh; fi
 if have bash && have zsh; then
   check "셸 설치·복구 및 SSH 제외" bash tests/dev-terminal.sh

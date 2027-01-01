@@ -104,9 +104,10 @@ Homebrew 또는 Ubuntu 저장소에서 갱신합니다. 운영체제에 따라 �
 macOS의 기본 컴파일러와 셸은 교체하지 않습니다. 기존 conda 환경은 보존하며 새 Anaconda
 설치 프로그램은 공식 아카이브의 SHA256을 확인합니다. 설치 시 라이선스를 검토하세요.
 
-AI 설치는 기본 예(Y)입니다. macOS에서는 ChatGPT·Claude·Cursor 앱과 Codex·Claude Code·Cursor CLI를
-사용합니다. Intel Mac의 ChatGPT는 웹을 사용하세요. Ubuntu 데스크톱에서는 ChatGPT·Claude 웹 바로가기와
-Cursor 앱을 사용합니다. 로그인은 서비스별로 직접 합니다. 서버에서는 GUI를 건너뜁니다.
+AI 설치는 기본 예(Y)입니다. macOS에서는 ChatGPT·Claude·Cursor·Grok Bot·Grok Build 앱과
+Codex·Claude Code·Cursor CLI·Origin·Grok TUI를 사용합니다. Intel Mac의 ChatGPT는 웹을 사용하세요.
+Ubuntu 데스크톱에서는 ChatGPT·Claude 웹 바로가기와 Grok Build·Grok Bot 앱을 사용합니다.
+로그인은 서비스별로 직접 합니다. 서버에서는 GUI를 건너뜁니다.
 
 ## 읽기와 관리
 
