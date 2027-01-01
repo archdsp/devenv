@@ -1,4 +1,5 @@
 brew "git"
+brew "node"
 brew "gh"
 brew "gnupg"
 brew "pinentry-mac"

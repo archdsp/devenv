@@ -68,6 +68,7 @@ case ${1:-check} in
   apply)
     backup
     bash "$root/scripts/home-local.sh" >&2
+    node "$root/scripts/lib/configure-cmux.cjs" >&2
     bash "$root/scripts/agent-rules.sh" >&2
     cp "$root"/devenv/shell/{prompt.sh,cpu.zsh,starship.toml,interactive.sh} "$dest/"
     cp "$root/devenv/shell/atuin.toml" "$dest/atuin/config.toml"

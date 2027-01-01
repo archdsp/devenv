@@ -126,7 +126,6 @@
 !devenv/shell/*.lock
 !devenv/git/*.gitconfig
 !devenv/git/*.gitmessage
-!devenv/wave/*.json
 !scripts/lib/
 !scripts/lib/*.cjs
 !scripts/home-filter.pl

@@ -40,7 +40,7 @@ dashboard() {
     meter 'RAM' "$((total-free_kb))" "$total"
   fi
   printf '\n%sTOOLS%s  [x] 사용 가능   [ ] 찾지 못함\n' "$accent" "$reset"
-  for tool in git gh gpg emacs nvim vim doom tmux bash zsh conda python3 cc c++ make cmake codex claude agent cursor grok origin grok-build; do
+  for tool in git gh gpg emacs nvim vim doom tmux bash zsh conda python3 cc c++ make cmake codex claude agent cursor cmux grok origin grok-build; do
     mark='[ ]'
     if command -v "$tool" >/dev/null; then mark="${accent}[x]${reset}"; fi
     printf '%s %-9s' "$mark" "$tool"
@@ -60,7 +60,7 @@ status() {
     else echo 'sudo Touch ID: not configured or ordered after password (jisu touchid)'; fi
   else free -h; fi
   ps -U "$UID" -o rss=,pcpu= | awk '{n++;r+=$1;c+=$2}END{printf "User: %d processes | CPU %.1f%% | RSS %.1f GiB\n",n,c,r/1048576}'
-  for tool in codex claude agent cursor grok origin grok-build conda python3 cc c++ make cmake bash zsh; do
+  for tool in codex claude agent cursor cmux grok origin grok-build conda python3 cc c++ make cmake bash zsh; do
     printf '%-10s %s\n' "$tool" "$(command -v "$tool" || echo missing)"
   done
 }

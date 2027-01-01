@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One entry point: system tools, editors, Wave, font, shell, scoped Git, macOS Touch ID.
+# One entry point: system tools, editors, cmux, font, shell, scoped Git, macOS Touch ID.
 set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 STATE="$HOME/.local/share/devenv"
@@ -33,7 +33,7 @@ if [ "$SKIP_SYSTEM" = 0 ]; then
       else eval "$(/usr/local/bin/brew shellenv)"; fi
     fi
     brew bundle install --no-upgrade --file="$ROOT/devenv/Brewfile"
-    if [ ! -d /Applications/Wave.app ]; then brew install --cask wave; fi
+    if [ ! -d /Applications/cmux.app ]; then brew install --cask cmux; fi
   else
     sudo apt-get update
     bash "$ROOT/scripts/ubuntu-tools.sh"
@@ -51,16 +51,6 @@ fetch() {
   if [ ! -f "$file" ]; then curl -fL --retry 3 "$url" -o "$file"; fi
   verify "$file" "$sha"
 }
-if [ "$PLATFORM" = linux ]; then
-  case "$(uname -m)" in
-    x86_64) ARCH=amd64; WAVE_SHA=$WAVE_LINUX_AMD64_SHA ;;
-    aarch64) ARCH=arm64; WAVE_SHA=$WAVE_LINUX_ARM64_SHA ;;
-    *) echo 'Unsupported CPU'; exit 1 ;;
-  esac
-  DEB="$STATE/downloads/waveterm-$WAVE_VERSION-$ARCH.deb"
-  fetch "https://github.com/wavetermdev/waveterm/releases/download/v$WAVE_VERSION/waveterm-linux-$ARCH-$WAVE_VERSION.deb" "$DEB" "$WAVE_SHA"
-  if [ "$SKIP_SYSTEM" = 0 ]; then sudo apt-get install -y "$DEB"; fi
-fi
 FONT_ZIP="$STATE/downloads/D2Coding-$FONT_VERSION.zip"
 fetch "https://github.com/ryanoasis/nerd-fonts/releases/download/$FONT_VERSION/D2Coding.zip" "$FONT_ZIP" "$FONT_SHA"
 if [ "$PLATFORM" = macos ]; then FONTS="$HOME/Library/Fonts";
@@ -101,13 +91,13 @@ if ! grep -Fqx "$HOOK" "$RC" 2>/dev/null; then
 fi
 done
 if [ -f "$HOME/.bash_profile" ]; then
-  # Wave uses login bash; an existing .bash_profile must also load interactive bashrc.
+  # For login bash; an existing .bash_profile must also load interactive bashrc.
   LOGIN_HOOK='case $- in *i*) [ ! -r "$HOME/.bashrc" ] || . "$HOME/.bashrc" ;; esac'
   if ! grep -Fqx "$LOGIN_HOOK" "$HOME/.bash_profile" 2>/dev/null; then
     printf '\n# devenv login bash\n%s\n' "$LOGIN_HOOK" >> "$HOME/.bash_profile"
   fi
 fi
-node "$ROOT/scripts/lib/configure-wave.cjs" "$ROOT"
+node "$ROOT/scripts/lib/configure-cmux.cjs"
 bash "$ROOT/scripts/setup-git.sh"
 # OS-appropriate GPG pinentry, preserving unrelated gpg-agent options.
 mkdir -p "$HOME/.gnupg"
@@ -126,5 +116,5 @@ if ! command -v gpg2 >/dev/null 2>&1; then ln -s "$(command -v gpg)" "$HOME/.loc
 if [ "$PLATFORM" = macos ] && [ "$SKIP_TOUCHID" = 0 ]; then
   sudo bash "$ROOT/scripts/setup-touchid.sh" "$(brew --prefix pam-reattach)/lib/pam/pam_reattach.so"
 fi
-printf '\nDevelopment environment configured. Restart Wave / open a new shell.\n'
-printf 'On a new computer, sign in to both gh accounts and set Wave OPENAI_KEY via its Secrets UI.\n'
+printf '\nDevelopment environment configured. Open cmux on macOS or start a new shell.\n'
+printf 'On a new computer, sign in to gh and use grok login for Grok.\n'

@@ -6,7 +6,15 @@ title: 사용 매뉴얼
 
 # jisu 사용 매뉴얼
 
-## v0.17.0 홈 저장소의 로컬 설정
+## v0.18.0 cmux와 Grok
+
+macOS에서는 `jisu tools`로 cmux를 설치하고 AI 도구 설치에 동의하면 Grok CLI, Grok Build, Grok Bot도 준비합니다. `jisu setup`의 전체 도구 설치에서도 같은 절차가 실행됩니다. 기존 Wave 앱과 데이터는 삭제하지 않습니다. Ubuntu는 tmux·Byobu와 Grok CLI를 사용합니다.
+
+`jisu apply`는 cmux 명령 팔레트에 Grok TUI, Grok Login, Grok Build(현재 폴더), Grok Bot을 추가합니다. cmux 안에서 `cmux reload-config`를 실행한 뒤 새 패널을 열어 확인하세요. 기존 사용자 명령 배열이 있으면 자동 변경하지 않으므로 `~/.config/devenv/cmux-commands.json`의 commands를 참고하세요.
+
+기존 Ghostty 설정이 없으면 14pt, Option을 Alt로 사용, 붙여넣기 보호를 설정합니다. Grok 기본 설정은 `~/.grok/config.toml`의 설치 채널을 보존하고 도구 호출을 묶어 표시합니다. 사용자 설정이 있으면 그대로 두며, 변경 전 백업은 `~/.local/share/devenv/backups/cmux-*`입니다. CLI는 `grok login`, 데스크톱 앱은 각 앱에서 로그인합니다.
+
+## 홈 저장소의 로컬 설정
 
 macOS와 Ubuntu에서 홈 자체가 일반 Git 저장소일 때 `jisu setup` 저장 또는 `jisu apply`로 적용합니다. 다른 프로젝트나 기존 사용자 필터는 변경하지 않습니다. 미추적 `WIP.md`, `.agents/skills/`, 개인 Git 설정 경로를 제외하며 이미 추적하는 작업 기록·스킬은 유지합니다.
 
@@ -95,9 +103,9 @@ jisu mcp logout github claude
 - Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
 - ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
 
-macOS · Ubuntu 24.04 이상 · v0.17.0
+macOS · Ubuntu 24.04 이상 · v0.18.0
 
-[v0.17.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.17.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.18.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.18.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 

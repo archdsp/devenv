@@ -52,8 +52,15 @@ if grep -Eq 'grok-bot|origin/install|x.ai/cli' "$HOME/calls"; then exit 1; fi
 
 : > "$HOME/calls"
 run_tools ''
-grep -Fq 'brew install --cask grok-bot' "$HOME/calls"
-grep -Fq 'brew install --cask grok-build-app' "$HOME/calls"
+[[ -d '/Applications/Grok Bot.app' ]] || grep -Fq 'brew install --cask grok-bot' "$HOME/calls"
+[[ -d '/Applications/Grok Build.app' ]] || grep -Fq 'brew install --cask grok-build-app' "$HOME/calls"
+grep -Fq 'tool_call_density' "$HOME/.grok/config.toml"
+if [[ $(command uname -s) == Darwin ]]; then
+  grep -Fq 'Grok Bot' "$HOME/.config/cmux/cmux.json"
+  printf '%s\n' '{"commands":[{"name":"Custom","command":"pwd"}]}' > "$HOME/.config/cmux/cmux.json"
+  node "$root/scripts/lib/configure-cmux.cjs"
+  grep -q Custom "$HOME/.config/cmux/cmux.json"
+fi
 grep -Fq 'curl -fsSL https://downloads.cursor.com/origin/install.sh' "$HOME/calls"
 grep -Fq 'curl -fsSL https://x.ai/cli/unified/install.sh' "$HOME/calls"
 test "$(readlink "$HOME/.local/bin/agent")" = "$tmp/cursor-agent/cursor-agent"

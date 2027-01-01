@@ -1,6 +1,6 @@
 # jisu | macOS와 Ubuntu 개발 환경 관리
 
-## v0.17.0 홈 저장소의 로컬 설정
+## 홈 저장소의 로컬 설정
 
 macOS와 Ubuntu에서 홈 자체가 일반 Git 저장소일 때 `jisu setup` 저장 또는 `jisu apply`로 적용합니다. 다른 프로젝트나 기존 사용자 필터는 변경하지 않습니다. 미추적 `WIP.md`, `.agents/skills/`, 개인 Git 설정 경로를 제외하며 이미 추적하는 작업 기록·스킬은 유지합니다.
 
@@ -232,22 +232,19 @@ bash "$HOME/dotfiles/scripts/setup-dev.sh"
 bash "$HOME/scripts/setup-dev.sh"
 ```
 
-전체 설치는 Wave, 편집기 2종, Git·gh·GnuPG 2, 폰트, 셸을 함께 설정합니다.
+전체 설치는 macOS의 cmux, 편집기 2종, Git·gh·GnuPG 2, 폰트, 셸을 함께 설정합니다.
 macOS는 Homebrew와 zsh를 사용하고 마지막 sudo 인증으로 Touch ID를 설정합니다.
 Ubuntu는 apt와 bash를 사용합니다. macOS에서 PAM 변경을 건너뛰려면
 `--skip-touchid`, 시스템 패키지가 준비된 경우에는 `--skip-system`을 사용합니다.
 새 컴퓨터에서는 gh에 두 계정을 각각 로그인하고 개인 서명 키를 준비합니다.
 
-### Wave와 셸
+## v0.18.0 cmux와 Grok
 
-Wave를 재시작하고 새 터미널을 여세요. macOS Option은 Meta로 동작합니다.
-D2KodingLigature Nerd Font Mono 14pt, 스크롤 10,000줄, Shift+Enter를 설정합니다.
-한글·합자 글꼴을 설치하지만 Wave 렌더러에 따라 합자가 따로 보일 수 있습니다.
-기본 Wave AI 모드는 GPT-6.3 Astra, 대안은 GPT-6.2 Sol입니다.
-두 모드 모두 OpenAI Responses API를 사용합니다. 새 기기에서는 Wave의
-`wsh secret ui`에서 OPENAI_KEY를 등록하세요. 기존 로컬 키는 로컬 설정에만 유지합니다.
-기존 JSON은 같은 폴더에 before-devenv 백업을 만들며 JSONC 주석은 재작성 시 사라집니다.
-백업에도 키가 포함될 수 있으므로 공유하지 마세요.
+macOS에서는 `jisu tools`로 cmux를 설치하고 AI 도구 설치에 동의하면 Grok CLI, Grok Build, Grok Bot도 준비합니다. `jisu setup`의 전체 도구 설치에서도 같은 절차가 실행됩니다. 기존 Wave 앱과 데이터는 삭제하지 않습니다. Ubuntu는 tmux·Byobu와 Grok CLI를 사용합니다.
+
+`jisu apply`는 cmux 명령 팔레트에 Grok TUI, Grok Login, Grok Build(현재 폴더), Grok Bot을 추가합니다. cmux 안에서 `cmux reload-config`를 실행한 뒤 새 패널을 열어 확인하세요. 기존 사용자 명령 배열이 있으면 자동 변경하지 않으므로 `~/.config/devenv/cmux-commands.json`의 commands를 참고하세요.
+
+기존 Ghostty 설정이 없으면 14pt, Option을 Alt로 사용, 붙여넣기 보호를 설정합니다. Grok 기본 설정은 `~/.grok/config.toml`의 설치 채널을 보존하고 도구 호출을 묶어 표시합니다. 사용자 설정이 있으면 그대로 두며, 변경 전 백업은 `~/.local/share/devenv/backups/cmux-*`입니다. CLI는 `grok login`, 데스크톱 앱은 각 앱에서 로그인합니다.
 
 Starship은 날짜·요일·시각, 계정과 호스트, 경로, Git 변경, Python 환경을 표시합니다.
 실제 경로가 `~/Workspaces/Work`이거나 그 하위이면 🏢 회사, 그 외에는 🏠 개인입니다.

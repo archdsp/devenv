@@ -51,6 +51,9 @@ install_grok_bot_linux() {
 }
 if [[ $os == Darwin ]]; then
   brew update
+  if [[ ! -d /Applications/cmux.app ]]; then
+    brew install --cask cmux
+  fi
   brew bundle install --file="$root/devenv/Brewfile"
 else
   # shellcheck disable=SC1091
@@ -59,10 +62,15 @@ else
   sudo apt-get update
   bash "$root/scripts/ubuntu-tools.sh"
 fi
+grok_args=()
 if ask 'ChatGPT/Codex, Claude, Cursor, Grok, Origin CLI 및 GUI 설치?'; then
   if [[ $os == Darwin ]]; then
     for app in codex claude-code cursor-cli chatgpt claude cursor grok-bot grok-build-app; do
       if [[ $app == chatgpt && $target == MacOSX-x86_64 ]]; then echo 'ChatGPT: https://chatgpt.com'; continue; fi
+      case "$app" in
+        grok-bot) [[ ! -d '/Applications/Grok Bot.app' ]] || continue ;;
+        grok-build-app) [[ ! -d '/Applications/Grok Build.app' ]] || continue ;;
+      esac
       brew install --cask "$app" || echo "확인 필요: $app" >&2
     done
   else
@@ -82,8 +90,10 @@ if ask 'ChatGPT/Codex, Claude, Cursor, Grok, Origin CLI 및 GUI 설치?'; then
     fi
   fi
   install_origin || echo '확인 필요: origin' >&2
+  grok_args=(--grok)
   install_grok || echo '확인 필요: grok' >&2
 fi
+node "$root/scripts/lib/configure-cmux.cjs" ${grok_args[@]+"${grok_args[@]}"}
 if command -v conda >/dev/null || [[ -d $HOME/anaconda3 || -d /opt/anaconda3 ]]; then
   echo '기존 conda 보존. 업데이트할 환경에서 conda update anaconda를 별도로 검토하세요.'
 elif ask 'Anaconda Distribution 최신 설치 프로그램 실행? (라이선스 확인 필요)'; then

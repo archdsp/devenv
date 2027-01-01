@@ -33,7 +33,7 @@ offer() {
 }
 for pkg in "${catalog[@]}"; do offer "$pkg" CLI "$installed"; done
 if [[ $os == Darwin ]]; then
-  for pkg in chatgpt claude cursor grok-bot grok-build-app codex claude-code cursor-cli grok-build; do offer "$pkg" Cask "$casks"; done
+  for pkg in cmux chatgpt claude cursor grok-bot grok-build-app codex claude-code cursor-cli grok-build; do offer "$pkg" Cask "$casks"; done
 fi
 (( ${#options[@]} )) || { echo "$mode 가능한 프로그램이 없습니다."; exit 0; }
 count=${#options[@]}
