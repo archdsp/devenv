@@ -33,9 +33,12 @@ if node "$cli" origin mirror create example/demo; then exit 1; fi
 : > "$HOME/origin-calls"
 node "$cli" origin mirror create example/demo --confirm >/dev/null
 grep -qx 'repo create-mirrored example/demo --github-repo example/demo' "$HOME/origin-calls"
-mkdir -p "$HOME/Workspaces/Acme" .config/devenv
+mkdir -p "$HOME/Workspaces/Acme" "$HOME/Workspaces/MotifDrive" .config/devenv
 printf '%s\n' "$HOME/Work" > .config/devenv/work-root
 if (cd "$HOME/Workspaces/Acme" && node "$cli" origin repo list); then exit 1; fi
+printf '%s\n' "$HOME/Workspaces/MotifDrive" > .config/devenv/work-root
+(cd "$HOME/Workspaces/Acme" && node "$cli" origin repo list)
+if (cd "$HOME/Workspaces/MotifDrive" && node "$cli" origin repo list); then exit 1; fi
 unset JISU_ORIGIN_PERSONAL_API_KEY
 : > "$HOME/origin-calls"
 ORIGIN_LOGGED_IN=0 node "$cli" origin setup >/dev/null

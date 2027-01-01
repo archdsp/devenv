@@ -12,7 +12,7 @@ trap 'rm -rf "$tmp"' EXIT
 base="$tmp/pkg/usr/share/archdsp-devenv"
 mkdir -p "$base" "$tmp/pkg/usr/bin" "$tmp/pkg/DEBIAN"
 chmod 755 "$tmp/pkg"
-git -c tar.umask=0022 archive "${2:-HEAD}" -- VERSION bin/{jisu,jisu-status,devenv,jcat,jgit} scripts/lib/{mcp,origin,configure-cmux,configure-cursor,work-scope}.cjs scripts/{commands.tsv,home-local.sh,home-filter.pl,markdown.pl,help.sh,jisu.bash,_jisu,work-scope.sh} scripts/{mcp-menu,setup,setup-editors,terminal,squirtle,agent-rules,ubuntu-tools,ubuntu-input,manage,tools,deps,personal,setup-touchid,packages,gpg,gpg-github,maintenance,log,env,graph-action,rebase,menu,notice}.sh \
+git -c tar.umask=0022 archive "${2:-HEAD}" -- VERSION bin/{jisu,jisu-status,devenv,jcat,jgit} scripts/lib/{mcp,origin,configure-cmux,configure-cursor,work-scope}.cjs scripts/{commands.tsv,home-local.sh,home-filter.pl,markdown.pl,help.sh,jisu.bash,_jisu,work-scope.sh,gh-scoped.sh,git-credential-scoped.sh} scripts/{mcp-menu,setup,setup-editors,terminal,squirtle,agent-rules,ubuntu-tools,ubuntu-input,manage,tools,deps,personal,setup-touchid,packages,gpg,gpg-github,maintenance,log,env,graph-action,rebase,menu,notice}.sh \
   devenv/{Brewfile,ubuntu.list,shell,cursor,git/common.gitconfig} editors .emacs .emacs.d |
   tar xf - -C "$base"
 install -m755 "$base/bin/"{devenv,jisu,jisu-status,jcat,jgit} "$tmp/pkg/usr/bin/"

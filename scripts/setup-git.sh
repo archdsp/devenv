@@ -9,6 +9,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/work-scope.sh"
 work=$(devenv_workspaces_root)
 mkdir -p "$DEST/git/work-templates" "$work" "$HOME/.local/bin"
 work=$(cd "$work" && pwd -P)
+if [[ -s $DEST/work-root ]]; then
+  saved=$(devenv_setup_company_path "$(head -1 "$DEST/work-root")" || :)
+  if [[ -n ${saved:-} ]]; then work=$saved; fi
+fi
 printf '%s\n' "$work" > "$DEST/work-root"
 # Keep arbitrary existing local includes intact, but apply scoped settings after them.
 # Local identities survive upgrades and are never copied back to the repository.
@@ -48,7 +52,11 @@ fi
 git config --global --fixed-value --unset-all include.path '~/.config/devenv/git/common.gitconfig' || [ "$?" = 5 ]
 git config --global --fixed-value --unset-all include.path '~/.config/devenv/git/personal.gitconfig' || [ "$?" = 5 ]
 scope=$(mktemp "$DEST/git/scope.XXXXXXXX")
-git config -f "$scope" "includeIf.gitdir:$work/*/.path" '~/.config/devenv/git/work.gitconfig'
+if [[ $work == "$(devenv_workspaces_root)" ]]; then
+  git config -f "$scope" "includeIf.gitdir:$work/*/.path" '~/.config/devenv/git/work.gitconfig'
+else
+  git config -f "$scope" "includeIf.gitdir:$work/.path" '~/.config/devenv/git/work.gitconfig'
+fi
 mv "$scope" "$DEST/git/scope.gitconfig"
 git config --global --fixed-value --unset-all include.path '~/.config/devenv/git/scope.gitconfig' || [ "$?" = 5 ]
 cat >> "$HOME/.gitconfig" <<'CONFIG'

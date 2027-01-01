@@ -15,16 +15,30 @@ _devenv_prompt_context() {
   here=$(pwd -P 2>/dev/null) || here=$PWD
   work="$HOME/Workspaces"
   if [ -d "$HOME" ]; then work="$(cd "$HOME" && pwd -P)/Workspaces"; fi
-  case "$here/" in
-    "$work/"?*)
-      company=${here#"$work"/}
-      company=${company%%/*}
-      case "$company" in
-        ''|.*|*/*) export DEVENV_CONTEXT='🏠 개인' ;;
-        *) export DEVENV_CONTEXT='🏢 회사' ;;
-      esac ;;
-    *) export DEVENV_CONTEXT='🏠 개인' ;;
-  esac
+  configured=
+  if [ -r "$HOME/.config/devenv/work-root" ]; then
+    configured=$(head -1 "$HOME/.config/devenv/work-root" | tr -d '\r')
+    configured=${configured%/}
+    if [ -n "$configured" ] && [ -d "$configured" ]; then
+      configured=$(cd "$configured" && pwd -P)
+    fi
+  fi
+  export DEVENV_CONTEXT='🏠 개인'
+  if [ -n "$configured" ] && [ "$configured" != "$work" ]; then
+    case "$here/" in
+      "$configured/"*) export DEVENV_CONTEXT='🏢 회사' ;;
+    esac
+  else
+    case "$here/" in
+      "$work/"?*)
+        company=${here#"$work"/}
+        company=${company%%/*}
+        case "$company" in
+          ''|.*|*/*) ;;
+          *) export DEVENV_CONTEXT='🏢 회사' ;;
+        esac ;;
+    esac
+  fi
 
   # Take one snapshot before starting awk. Exclude the measuring ps itself.
   unset DEVENV_ACCOUNT

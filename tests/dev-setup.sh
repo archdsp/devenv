@@ -7,7 +7,7 @@ export HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" GIT_CONFIG_NOSYSTEM=1
 unset GIT_CONFIG_GLOBAL GNUPGHOME CURSOR_API_KEY CURSOR_AUTH_TOKEN
 cd "$tmp"
 run() {
-  printf '3\n2\nTest User\ntest@example.invalid\n\n1\n2\n-\n%s\n' "$1" |
+  printf '3\n2\nTest User\ntest@example.invalid\n\n1\n2\n-\nn\n%s\n' "$1" |
     bash "$root/scripts/setup.sh" --full >/dev/null
 }
 run n
@@ -26,7 +26,7 @@ test ! -e .ssh
 test ! -e .zshrc
 test "$(git config --global --get-all include.path | wc -l | tr -d ' ')" = 2
 if command -v zsh >/dev/null; then
-  printf '3\n1\nTest User\ntest@example.invalid\n\n1\n2\n-\ny\n' |
+  printf '3\n1\nTest User\ntest@example.invalid\n\n1\n2\n-\nn\ny\n' |
     bash "$root/scripts/setup.sh" --full >/dev/null
   grep -q 'interactive.sh' .zshrc
 fi
@@ -35,7 +35,7 @@ cp "$root/scripts/menu.sh" "$tmp/menu.sh"
 cp "$root/scripts/work-scope.sh" "$tmp/work-scope.sh"
 sed -e 's|^    \. /etc/os-release$|    ID=ubuntu VERSION_ID=24.04|' -e 's/uname -s/echo Linux/' "$root/scripts/setup.sh" > "$tmp/linux.sh"
 (
-  printf '3\n2\nTest User\ntest@example.invalid\n\n1\n1\n-\nn\n' |
+  printf '3\n2\nTest User\ntest@example.invalid\n\n1\n1\n-\nn\nn\n' |
     bash "$tmp/linux.sh" --full > "$tmp/output"
   grep -q 'jisu | ubuntu' "$tmp/output"
 )
@@ -43,7 +43,7 @@ export PATH="$HOME/.local/bin:$root/bin:$PATH"
 mkdir -p "$HOME/Workspaces/Acme"
 (
   cd "$HOME/Workspaces/Acme"
-  printf '3\n2\ncha suyeon\nme@example.invalid\n\n1\n2\n\ny\n\nWork User\nwork@example.invalid\n\ny\n' |
+  printf '3\n2\ncha suyeon\nme@example.invalid\n\n1\n2\n\ny\n\nWork User\nwork@example.invalid\nwork\n\ny\n' |
     bash "$root/scripts/setup.sh" --full >/dev/null
 )
 test "$(suyeon version)" = "$(jisu version)"
@@ -55,12 +55,14 @@ git init -q 'Work space'
 git init -q 'Work'
 test "$(git -C 'Workspaces/Acme/project' config author.email)" = work@example.invalid
 test "$(git -C 'Workspaces/Acme/project' config commit.gpgsign)" = false
-test "$(git -C 'Workspaces/Beta/project' config author.email)" = work@example.invalid
+test "$(git -C 'Workspaces/Acme/project' config credential.https://github.com.username)" = work
+test "$(git -C 'Workspaces/Beta/project' config author.email)" = me@example.invalid
 test "$(git -C 'Work space' config user.email)" = me@example.invalid
 test "$(git -C 'Work' config user.email)" = me@example.invalid
+test "$(cat "$HOME/.config/devenv/work-root")" = "$(cd "$HOME/Workspaces/Acme" && pwd -P)"
 rm "$HOME/.local/bin/suyeon-status"
 sed -i.bak '/^suyeon-status$/d' "$HOME/.config/devenv/aliases"
-printf '3\n2\ncha suyeon\nme@example.invalid\n\n1\n2\ny\n' |
+printf '3\n2\ncha suyeon\nme@example.invalid\n\n1\n2\nn\ny\n' |
   bash "$root/scripts/setup.sh" --full >/dev/null
 test "$(git -C 'Workspaces/Acme/project' config committer.email)" = work@example.invalid
 test -x "$HOME/.local/bin/suyeon-status"
@@ -72,12 +74,14 @@ cmp saved .config/devenv/git/work.gitconfig
 grep -q '^# custom' .config/devenv/interactive.sh
 (
   cd "$HOME/Workspaces/Acme"
-  printf '4\n\n\nchanged@work.invalid\n\ny\n' | bash "$root/scripts/setup.sh"
+  printf '4\n\n\nchanged@work.invalid\n\n\ny\n' | bash "$root/scripts/setup.sh"
 )
 test "$(git -C 'Workspaces/Acme/project' config user.email)" = changed@work.invalid
-test "$(git -C 'Workspaces/Beta/project' config user.email)" = changed@work.invalid
+test "$(git -C 'Workspaces/Beta/project' config user.email)" = new@example.invalid
 test "$(git -C 'Work space' config user.email)" = new@example.invalid
-if printf '4\n' | bash "$root/scripts/setup.sh"; then exit 1; fi
+# Home can specify the company workspace directory.
+printf '4\nWorkspaces/Acme\n\n\n\n\ny\n' | bash "$root/scripts/setup.sh" >/dev/null
+test "$(git -C 'Workspaces/Acme/project' config user.email)" = changed@work.invalid
 printf '5\nsunny\ny\n' | bash "$root/scripts/setup.sh"
 test -x "$HOME/.local/bin/sunny-status"
 test ! -e "$HOME/.local/bin/suyeon"
@@ -99,7 +103,7 @@ printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$*" >> "$HOME/gh-calls"' 'exit 0' > "$
 chmod +x "$HOME/.local/bin/origin" "$HOME/.local/bin/gh"
 export MODE=no-mirror
 : > "$HOME/origin-creates"
-printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\ny\nn\n' |
+printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\nn\ny\nn\n' |
   PATH="$HOME/.local/bin:$PATH" bash "$root/scripts/setup.sh" --full >/dev/null
 test "$(git -C "$HOME" remote get-url origin)" = "https://origin.cursor.com/dsparch/devenv.git"
 test "$(git -C "$HOME" remote get-url github)" = "https://github.com/archdsp/devenv.git"
@@ -112,7 +116,7 @@ grep -q 'auth login --hostname github.com --git-protocol https --web' "$HOME/gh-
 grep -q 'auth setup-git --hostname github.com' "$HOME/gh-calls"
 test ! -s "$HOME/origin-creates"
 # Confirm prints the inbound create command and does not run it.
-confirm_out=$(printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\ny\ny\n' |
+confirm_out=$(printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\nn\ny\ny\n' |
   PATH="$HOME/.local/bin:$PATH" bash "$root/scripts/setup.sh" --full)
 printf '%s\n' "$confirm_out" | grep -F 'jisu origin mirror create archdsp/devenv --confirm'
 printf '%s\n' "$confirm_out" | grep -F 'origin repo create-mirrored archdsp/devenv --github-repo archdsp/devenv'
@@ -122,7 +126,7 @@ test ! -s "$HOME/origin-creates"
 # Existing mirror is left alone even if the user confirms.
 : > "$HOME/origin-creates"
 export MODE=inbound
-printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\ny\ny\n' |
+printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\nn\ny\ny\n' |
   PATH="$HOME/.local/bin:$PATH" bash "$root/scripts/setup.sh" --full >/dev/null
 test ! -s "$HOME/origin-creates"
 ! grep -q 'repo create-mirrored' "$HOME/origin-calls"
@@ -131,7 +135,7 @@ export MODE=no-mirror
 : > "$HOME/origin-creates"
 (
   cd "$HOME/Workspaces/Acme"
-  printf '3\n2\ncha suyeon\nme@example.invalid\n\n1\n2\n\ny\n\nWork User\nwork@example.invalid\n\ny\n' |
+  printf '3\n2\ncha suyeon\nme@example.invalid\n\n1\n2\n\ny\n\nWork User\nwork@example.invalid\nwork\n\ny\n' |
     PATH="$HOME/.local/bin:$PATH" bash "$root/scripts/setup.sh" --full >/dev/null
 )
 test ! -s "$HOME/origin-creates"

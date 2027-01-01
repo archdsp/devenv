@@ -47,10 +47,12 @@ author=$(setting "$old_personal" user.name)
 email=$(setting "$old_personal" user.email)
 work_author=$(setting "$company" user.name)
 work_email=$(setting "$company" user.email)
+work_login=$(setting "$company" credential.https://github.com.username)
+work_key_saved=$(setting "$company" user.signingkey)
 editor=$(cat "$dest/editor" 2>/dev/null || echo '기본')
 shell=$(cat "$dest/shell" 2>/dev/null || basename "${SHELL:-bash}")
 alias_old=$(head -1 "$dest/aliases" 2>/dev/null || :)
-key='' auth=skip packages=skip
+key='' work_key='' auth=skip packages=skip
 company_cwd=
 if company_cwd=$(devenv_company_root); then :; else company_cwd=; fi
 if [[ -n ${1:-} && $1 != --full ]]; then echo 'Usage: jisu setup [--full]' >&2; exit 2; fi
@@ -65,7 +67,7 @@ if [[ ${1:-} != --full && ( -f $dest/interactive.sh || -s $old_personal ) ]]; th
   case $mode in
     quit) exit 0 ;;
     gpg) exec bash "$root/scripts/gpg.sh" "$author" "$email" ;;
-    work) [[ -n $company_cwd ]] || { echo '회사 Git은 ~/Workspaces/<회사명>에서 설정하세요.' >&2; exit 2; } ;;
+    work) ;;
     packages) exec bash "$root/scripts/packages.sh" ;;
     login) auth=login ;;
   esac
@@ -125,40 +127,59 @@ else
   done
 fi
 work=
+work_login_new=
+register_work_github=n
 use_work=n
+saved_work=
+if [[ -s $dest/work-root ]]; then
+  saved_work=$(devenv_setup_company_path "$(head -1 "$dest/work-root")" || :)
+fi
 if [[ $mode == work ]]; then
-  [[ -n $company_cwd ]] || { echo '회사 Git은 ~/Workspaces/<회사명>에서 설정하세요.' >&2; exit 2; }
   use_work=y
 elif [[ $mode == full && -n $company_cwd ]]; then
   read -rp '회사 Git 프로필 추가·수정? (Enter: 기존 설정 유지) [y/N] ' use_work
 elif [[ $mode == full ]]; then
-  echo '회사 Git·GPG는 ~/Workspaces/<회사명>에서 설정합니다.'
+  read -rp '회사 워크스페이스 지정? [y/N] ' use_work
 fi
 if [[ $use_work == [yY] ]]; then
-  [[ -n $company_cwd ]] || { echo '회사 Git은 ~/Workspaces/<회사명>에서 설정하세요.' >&2; exit 2; }
-  default_work=$company_cwd
-  read -rp "회사 폴더 [$default_work]: " work
-  work=${work:-$default_work}
+  default_work=${company_cwd:-$saved_work}
+  if [[ -n $default_work ]]; then
+    read -rp "회사 워크스페이스 [$default_work]: " work
+    work=${work:-$default_work}
+  else
+    read -rp '회사 워크스페이스: ' work
+  fi
   work=${work/#\~\//$HOME/}
   work=${work%/}
-  devenv_valid_company_path "$work" >/dev/null || { echo '회사 경로는 ~/Workspaces/<회사명> 아래여야 합니다.' >&2; exit 2; }
+  devenv_setup_company_path "$work" >/dev/null || { echo '회사 워크스페이스는 ~/Workspaces 또는 ~/Workspaces/<회사명> 아래여야 합니다.' >&2; exit 2; }
   case "/$work/" in */../*|*/./*|*'*'*|*'?'*|*'['*|*\\*) echo '올바른 경로가 아닙니다.' >&2; exit 2 ;; esac
   read -rp "회사 Git 이름 [$work_author]: " value
   work_author=${value:-$work_author}
   read -rp "회사 Git 이메일 [$work_email]: " value
   work_email=${value:-$work_email}
   [[ -n $work_author && $work_email == ?*@?* && $work_email != *' '* ]] || exit 2
+  read -rp "회사 GitHub 로그인 [$work_login]: " value
+  work_login_new=${value:-$work_login}
+  if [[ -n $work_login_new ]]; then
+    [[ $work_login_new =~ ^[a-zA-Z0-9-]+$ ]] || { echo 'GitHub 로그인 이름을 확인하세요.' >&2; exit 2; }
+  fi
   read -rp '회사 GPG 지문 (Enter: 기존 유지, 신규는 끔 / -: 끄기): ' work_key
   sign=''
   if [[ $work_key == - ]]; then work_key=; sign=false
-  elif [[ -z $(setting "$company" commit.gpgsign) ]]; then sign=false; fi
-  if [[ -n $work_key ]]; then
+  elif [[ -z $work_key ]]; then
+    work_key=$work_key_saved
+    if [[ -z $(setting "$company" commit.gpgsign) ]]; then sign=false; fi
+  else
     [[ $work_key =~ ^[[:xdigit:]]{40}$ || $work_key =~ ^[[:xdigit:]]{64}$ ]] || exit 2
     gpg --list-secret-keys "$work_key" >/dev/null
+    sign=true
   fi
-  printf '회사: %s <%s> · %s\n' "$work_author" "$work_email" "$work"
+  printf '회사: %s <%s> · %s · GitHub %s\n' "$work_author" "$work_email" "$work" "${work_login_new:-없음}"
+  if [[ -n $work_key && -n $work_login_new ]]; then
+    read -rp "회사 GitHub @$work_login_new 에 GPG 공개키를 등록할까요? [y/N] " register_work_github
+  fi
   if [[ -t 0 ]]; then
-    read -rp '회사 GPG 서브키 갱신과 UID 이메일을 지금 수정할까요? [y/N] ' company_gpg
+    read -rp '회사 GPG 키를 지금 만들거나 수정할까요? [y/N] ' company_gpg
     if [[ $company_gpg == [yY] ]]; then bash "$root/scripts/gpg.sh" "$work_author" "$work_email"; fi
   fi
 fi
@@ -204,17 +225,39 @@ done
 if [[ -n $work ]]; then
   mkdir -p "$work" "$(devenv_workspaces_root)"
   work=$(cd "$work" && pwd -P)
-  devenv_valid_company_path "$work" >/dev/null || { echo '회사 경로는 ~/Workspaces/<회사명> 아래여야 합니다.' >&2; exit 2; }
+  devenv_setup_company_path "$work" >/dev/null || { echo '회사 워크스페이스는 ~/Workspaces 또는 ~/Workspaces/<회사명> 아래여야 합니다.' >&2; exit 2; }
   case "$work" in *'*'*|*'?'*|*'['*|*\\*|*$'\n'*) exit 2 ;; esac
   company="$dest/git/work.gitconfig"
   for section in user author committer; do
     git config -f "$company" "$section.name" "$work_author"
     git config -f "$company" "$section.email" "$work_email"
   done
+  if [[ -n $work_login_new ]]; then
+    mkdir -p "$HOME/.local/bin"
+    if [[ ! -x $HOME/.local/bin/devenv-git-credential ]]; then
+      install -m 755 "$root/scripts/git-credential-scoped.sh" "$HOME/.local/bin/devenv-git-credential"
+    fi
+    if command -v gh >/dev/null; then
+      GH_REAL=$(command -v gh)
+      case "$GH_REAL" in
+        "$HOME/.local/bin/gh")
+          [[ -s $dest/gh-path ]] && GH_REAL=$(cat "$dest/gh-path") ;;
+      esac
+      if [[ -x $GH_REAL ]]; then
+        printf '%s\n' "$GH_REAL" > "$dest/gh-path"
+        install -m 755 "$root/scripts/gh-scoped.sh" "$HOME/.local/bin/gh"
+      fi
+    fi
+    git config -f "$company" --replace-all credential.https://github.com.helper ''
+    git config -f "$company" --add credential.https://github.com.helper "!\"\$HOME/.local/bin/devenv-git-credential\" $work_login_new"
+    git config -f "$company" credential.https://github.com.username "$work_login_new"
+    git config -f "$company" credential.https://github.com.useHttpPath true
+  fi
   if [[ -n $work_key ]]; then
     git config -f "$company" user.signingkey "$work_key"
     git config -f "$company" gpg.format openpgp
-    sign=true
+  elif [[ $sign == false ]]; then
+    git config -f "$company" --unset-all user.signingkey || [ "$?" = 5 ]
   fi
   if [[ -n $sign ]]; then
     git config -f "$company" commit.gpgsign "$sign"
@@ -222,9 +265,38 @@ if [[ -n $work ]]; then
   fi
   workspaces=$(cd "$(devenv_workspaces_root)" && pwd -P)
   scope=$(mktemp "$dest/git/scope.XXXXXXXX")
-  git config -f "$scope" "includeIf.gitdir:$workspaces/*/.path" '~/.config/devenv/git/work.gitconfig'
+  if [[ $work == "$workspaces" ]]; then
+    git config -f "$scope" "includeIf.gitdir:$workspaces/*/.path" '~/.config/devenv/git/work.gitconfig'
+  else
+    git config -f "$scope" "includeIf.gitdir:$work/.path" '~/.config/devenv/git/work.gitconfig'
+  fi
   mv "$scope" "$dest/git/scope.gitconfig"
-  printf '%s\n' "$workspaces" > "$dest/work-root"
+  printf '%s\n' "$work" > "$dest/work-root"
+  if [[ $register_work_github == [yY] && -n $work_key && -n $work_login_new ]]; then
+    cli=gh
+    if [[ -s $dest/gh-path ]]; then cli=$(cat "$dest/gh-path"); fi
+    if token=$("$cli" auth token --hostname github.com --user "$work_login_new"); then
+      actual=$(GH_TOKEN="$token" "$cli" api --hostname github.com user --jq .login)
+      if [[ $actual == "$work_login_new" ]]; then
+        remote_gpg=$(GH_TOKEN="$token" "$cli" api --hostname github.com --paginate user/gpg_keys --jq '.[].key_id' || :)
+        if grep -Fxiq "${work_key: -16}" <<< "${remote_gpg:-}"; then
+          echo "GitHub @$work_login_new 에 회사 GPG 키가 이미 있습니다."
+        else
+          armored=$(gpg --armor --export "$work_key")
+          [[ $armored == '-----BEGIN PGP PUBLIC KEY BLOCK-----'* ]] || exit 1
+          if GH_TOKEN="$token" "$cli" api --hostname github.com user/gpg_keys -f "armored_public_key=$armored" -f 'name=jisu company GPG' --silent; then
+            echo "GitHub @$work_login_new 에 회사 GPG 공개키를 등록했습니다."
+          else
+            echo "GitHub GPG 등록에 실패했습니다. gh auth switch --user $work_login_new 후 gh auth refresh -h github.com -s admin:gpg_key 를 실행하고 다시 시도하세요." >&2
+          fi
+        fi
+      else
+        echo 'GitHub 계정이 일치하지 않아 키 등록을 건너뜁니다.' >&2
+      fi
+    else
+      echo "GitHub @$work_login_new 로그인이 필요합니다: gh auth login --hostname github.com" >&2
+    fi
+  fi
 fi
 if [[ $auth == login ]]; then
   gh auth login --hostname github.com --git-protocol https --web

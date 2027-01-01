@@ -58,7 +58,7 @@ function endpoint(input) {
 function workspace(dir) {
   const resolved = validCompanyPath(dir, home);
   if (!resolved || !fs.existsSync(resolved) || !fs.statSync(resolved).isDirectory())
-    fail('회사 경로는 ~/Workspaces/<회사명> 아래여야 합니다.');
+    fail('회사 경로는 지정한 회사 워크스페이스 아래여야 합니다.');
   return resolved;
 }
 

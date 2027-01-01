@@ -43,6 +43,14 @@ for dir in Work Workspaces; do
   _devenv_prompt_context
   [[ $DEVENV_CONTEXT == '🏠 개인' ]]
 done
+mkdir -p "$HOME/.config/devenv" "$HOME/Workspaces/MotifDrive/project"
+printf '%s\n' "$HOME/Workspaces/MotifDrive" > "$HOME/.config/devenv/work-root"
+cd "$HOME/Workspaces/MotifDrive/project"
+_devenv_prompt_context
+[[ $DEVENV_CONTEXT == '🏢 회사' ]]
+cd "$HOME/Workspaces/Work"
+_devenv_prompt_context
+[[ $DEVENV_CONTEXT == '🏠 개인' ]]
 cd "$HOME"
 _devenv_prompt_context
 [[ $DEVENV_CONTEXT == '🏠 개인' ]]

@@ -87,6 +87,7 @@ check "Git 그래프·체리픽·HEAD 수정·rebase 예시" bash tests/dev-grap
 check "도움말·자동완성·Git 트리·정리 화면" bash tests/dev-interface.sh
 check "선택 설치·삭제와 14일 업데이트 확인" bash tests/dev-menu.sh
 check "Origin 미러와 계정 분리" bash tests/dev-origin.sh
+check "회사 워크스페이스 경로 지정" bash tests/dev-work-scope.sh
 check "도구 설치에 Origin·Grok 포함" bash tests/dev-tools.sh
 if have git && have bash; then check "jisu 별칭·문서 훅·관리 메뉴" bash tests/dev-jisu.sh; fi
 if have bash && have zsh; then

@@ -211,7 +211,7 @@ if devenv_in_company; then
     fi
   fi
 else
-  echo '회사 서브키 갱신과 UID 수정은 ~/Workspaces/<회사명>에서 실행하세요.'
+  echo '회사 서브키 갱신과 UID 수정은 지정한 회사 워크스페이스에서 실행하세요.'
 fi
 
 mkdir -p "$HOME/.ssh"

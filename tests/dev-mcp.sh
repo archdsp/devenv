@@ -37,6 +37,12 @@ cd "$tmp/Workspaces/Beta"
 [[ $("$cli" mcp workspace) == work* ]]
 cd "$tmp/Work"
 [[ $("$cli" mcp workspace) == personal* ]]
+mkdir -p "$tmp/.config/devenv" "$tmp/Workspaces/MotifDrive"
+printf '%s\n' "$tmp/Workspaces/MotifDrive" > "$tmp/.config/devenv/work-root"
+cd "$tmp/Workspaces/MotifDrive"
+[[ $("$cli" mcp workspace) == work* ]]
+cd "$tmp/Workspaces/Acme"
+[[ $("$cli" mcp workspace) == personal* ]]
 if grep -q work.example.org "$config"; then exit 1; fi
 "$cli" mcp logout other cursor
 grep -q work.example.org "$base/work/.cursor/mcp.json"

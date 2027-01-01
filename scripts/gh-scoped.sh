@@ -6,15 +6,29 @@ profile=personal
 HERE=$(pwd -P)
 work="$HOME/Workspaces"
 if [ -d "$HOME" ]; then work="$(cd "$HOME" && pwd -P)/Workspaces"; fi
-case "$HERE/" in
-  "$work/"?*)
-    company=${HERE#"$work"/}
-    company=${company%%/*}
-    case "$company" in
-      ''|.*|*/*) ;;
-      *) profile=work ;;
-    esac ;;
-esac
+configured=
+if [ -r "$HOME/.config/devenv/work-root" ]; then
+  configured=$(head -1 "$HOME/.config/devenv/work-root" | tr -d '\r')
+  configured=${configured%/}
+  if [ -n "$configured" ] && [ -d "$configured" ]; then
+    configured=$(cd "$configured" && pwd -P)
+  fi
+fi
+if [ -n "$configured" ] && [ "$configured" != "$work" ]; then
+  case "$HERE/" in
+    "$configured/"*) profile=work ;;
+  esac
+else
+  case "$HERE/" in
+    "$work/"?*)
+      company=${HERE#"$work"/}
+      company=${company%%/*}
+      case "$company" in
+        ''|.*|*/*) ;;
+        *) profile=work ;;
+      esac ;;
+  esac
+fi
 ACCOUNT=$(git config -f "$HOME/.config/devenv/git/$profile.gitconfig" credential.https://github.com.username)
 # Auth management must access the real multi-account keyring, not a token override.
 case "${1:-}" in auth|completion|version|--version|--help|help) exec "$REAL_GH" "$@" ;; esac
