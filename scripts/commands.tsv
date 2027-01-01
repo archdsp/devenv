@@ -1,6 +1,33 @@
 편집기|nvim||Neovim과 LSP·플러그인 설치|nvim|Neovim 준비 완료|~/.config.d/nvim · ~/.local/share/devenv|메뉴에서는 설정을 엽니다. 처음에는 jisu nvim으로 설치하세요.
 편집기|nvim config||Neovim 설정 변경|nvim config|방향키 이동 · Space 변경 · s 저장 · q 취소|~/.config.d/nvim/jisu.conf
 편집기|nvim --tui||Neovim 설정 메뉴|nvim --tui|설정 목록|~/.config.d/nvim/jisu.conf
+Git|origin||Cursor Origin 저장소·PR·CI 메뉴|origin --tui|Origin|.git/config · Origin CLI|사용자 로그인과 GitHub 원격은 분리됩니다.
+Git|origin --tui||Origin 선택 메뉴|origin --tui|CLI 결과|.git/config · Origin CLI|
+Git|origin setup||Origin CLI 설치 및 인증 확인|origin setup|CLI 결과|.git/config · Origin CLI|
+Git|origin status||현재 Workspace와 Origin 인증 확인|origin status|CLI 결과|.git/config · Origin CLI|
+Git|origin clone|ORG/REPO [DIR]|HTTPS 복제|origin clone team/demo|CLI 결과|.git/config · Origin CLI|
+Git|origin repo||저장소 조회|origin repo|CLI 결과|.git/config · Origin CLI|
+Git|origin repo list||접근 가능한 저장소 조회|origin repo list|CLI 결과|.git/config · Origin CLI|
+Git|origin repo view|[ORG/REPO]|저장소 정보 및 GitHub 미러 조회|origin repo view|CLI 결과|.git/config · Origin CLI|
+Git|origin pr|[VERB] [-R ORG/REPO]|쓰기 원본에서 PR 관리|origin pr|CLI 결과|.git/config · Origin CLI|
+Git|origin pr list|[ARGS]|원본 CLI로 PR list|origin pr list|CLI 결과|.git/config · Origin CLI|
+Git|origin pr view|[ARGS]|원본 CLI로 PR view|origin pr view 12|CLI 결과|.git/config · Origin CLI|
+Git|origin pr diff|[ARGS]|원본 CLI로 PR diff|origin pr diff 12|CLI 결과|.git/config · Origin CLI|
+Git|origin pr checks|[ARGS]|원본 CLI로 PR checks|origin pr checks 12|CLI 결과|.git/config · Origin CLI|
+Git|origin pr create|[ARGS]|원본 CLI로 PR create|origin pr create|CLI 결과|.git/config · Origin CLI|
+Git|origin pr comment|[ARGS]|원본 CLI로 PR comment|origin pr comment 12|CLI 결과|.git/config · Origin CLI|
+Git|origin pr review|[ARGS]|원본 CLI로 PR review|origin pr review 12|CLI 결과|.git/config · Origin CLI|
+Git|origin pr close|[ARGS]|원본 CLI로 PR close|origin pr close 12|CLI 결과|.git/config · Origin CLI|
+Git|origin pr merge|[ARGS]|원본 CLI로 PR merge|origin pr merge 12|CLI 결과|.git/config · Origin CLI|
+Git|origin ci|[NUMBER] [--log JOB]|PR 검사 또는 작업 로그|origin ci 12|CLI 결과|.git/config · Origin CLI|
+Git|origin review|NUMBER grok/claude/codex|전송 확인 후 AI diff 리뷰|origin review 12 grok|CLI 결과|.git/config · Origin CLI|
+Git|origin mirror||GitHub → Origin 미러|origin mirror|CLI 결과|.git/config · Origin CLI|
+Git|origin mirror status||미러 상태|origin mirror status|CLI 결과|.git/config · Origin CLI|
+Git|origin mirror create|OWNER/REPO --confirm|GitHub 미러 생성|origin mirror create user/demo --confirm|CLI 결과|.git/config · Origin CLI|
+Git|origin mirror sync|BRANCH --confirm|지정 브랜치 동기화|origin mirror sync main --confirm|CLI 결과|.git/config · Origin CLI|
+Git|git||Git 플랫폼 관리|git remote|CLI 결과|.git/config · Origin CLI|
+Git|git provider|[auto/github/origin]|현재 저장소의 jisu 기본 플랫폼|git provider origin|CLI 결과|.git/config · Origin CLI|
+Git|git remote|[github/origin OWNER/REPO]|원격 목록 또는 새 원격 추가|git remote|CLI 결과|.git/config · Origin CLI|
 Git|env||현재 Git 계정과 저장소·원격 확인|env|작성자 · 커미터 · 브랜치 · 원격|현재 디렉터리 기준 Git 설정과 환경 변수
 AI|mcp||Workspace별 MCP 계정 관리|mcp setup|프로필 메뉴|~/.local/share/devenv/mcp/|회사 경로 안팎에 따라 서버와 앱 설정을 나눕니다. launch로 분리된 환경을 엽니다.
 AI|mcp setup||방향키로 연결 관리|mcp setup|MCP 메뉴|현재 위치 자동 선택

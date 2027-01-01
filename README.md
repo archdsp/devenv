@@ -238,6 +238,21 @@ Ubuntu는 apt와 bash를 사용합니다. macOS에서 PAM 변경을 건너뛰려
 `--skip-touchid`, 시스템 패키지가 준비된 경우에는 `--skip-system`을 사용합니다.
 새 컴퓨터에서는 gh에 두 계정을 각각 로그인하고 개인 서명 키를 준비합니다.
 
+## v0.19.0 Cursor Origin
+
+macOS와 Ubuntu에서 `jisu origin setup`으로 CLI와 로그인을 준비하고 `jisu origin status`로 프로필, 서명 설정과 SSH 키 수를 확인합니다. `jisu origin --tui`에서 저장소와 PR을 조회합니다.
+
+```bash
+jisu origin repo list
+jisu git remote origin example/demo  # 기존 GitHub remote 유지
+jisu git provider origin             # 이 저장소의 jisu 기본값
+jisu origin mirror status
+jisu origin pr list
+jisu origin ci 12 --log build
+```
+
+GitHub에서 가져오는 inbound 미러는 PR과 CI를 GitHub로 연결합니다. provider 설정은 Git의 push 대상을 바꾸지 않습니다. 기존 GitHub 배포를 유지하려면 GitHub remote로 푸시하세요. `jisu git provider auto`로 자동 선택을 복원합니다.
+
 ## v0.18.1 GPG 키로 SSH 인증하기
 
 `jisu setup`의 셸 설정 또는 `jisu apply` 후 새 터미널에서 `ssh-add -l`로 키를 확인합니다.

@@ -28,7 +28,9 @@ const commands = [
   { name: 'Grok TUI', command: 'grok' },
   { name: 'Grok Build', command: 'open -a "Grok Build" .' },
   { name: 'Grok Bot', command: 'open -a "Grok Bot"' },
-  { name: 'Grok Login', command: 'grok login' }
+  { name: 'Grok Login', command: 'grok login' },
+  { name: 'Cursor Origin', command: 'jisu origin --tui' },
+  { name: 'Origin PR', command: 'jisu origin pr list' }
 ]
 
 function configure(text) {
@@ -39,6 +41,10 @@ function configure(text) {
     const config = JSON.parse(clean.replace(/,\s*}$/, '}'))
     if (!config || Array.isArray(config) || typeof config !== 'object') throw Error()
     if (config.commands !== undefined) {
+      if (Array.isArray(config.commands) && config.commands.length === 4 &&
+          config.commands.every((x,i) => JSON.stringify(x) === JSON.stringify(commands[i])) && !text.includes('//')) {
+        return JSON.stringify({ ...config, commands }, null, 2) + '\n'
+      }
       if (!commands.every(c => config.commands.some(x => x.name === c.name))) {
         console.error('기존 cmux commands 유지: ~/.config/devenv/cmux-commands.json 참고')
       }

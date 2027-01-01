@@ -15,17 +15,26 @@ tree() {
   head=$(git rev-parse HEAD)
   branch=$(git symbolic-ref -q --short HEAD || :)
   {
+    git remote | while IFS= read -r r; do
+      case $(git remote get-url -- "$r") in
+        https://origin.cursor.com/*|git@origin.cursor.com:*) printf 'forge\t%s\tOrigin\n' "$r" ;;
+        https://github.com/*|git@github.com:*) printf 'forge\t%s\tGitHub\n' "$r" ;;
+      esac
+    done
     git for-each-ref --format='ref%09%(objectname)%09%(refname)%09%(symref)%09%(*objectname)' refs/heads refs/remotes refs/tags
     git --no-pager -c log.graphColors=cyan,magenta,yellow,green,blue,red log '--exclude=refs/jgit/*' --all HEAD --graph --date=short --no-show-signature --no-notes --no-decorate --color="$color" \
       --format='%x09%H%x09%h  %ad%x09%s'
   } | LC_ALL=C awk -F '\t' -v compact="$compact" -v head="$head" -v branch="$branch" -v color="$color" '
     function paint(text,c) {return color=="always" ? "\033[" c "m" text "\033[0m" : text}
+    $1=="forge" {forge[$2]=$3; next}
     $1=="ref" {
       id=$2; name=$3; target=$4
       if (sub(/^refs\/heads\//,"",name)) label=paint("[LOCAL " name "]", "32")
       else if (sub(/^refs\/remotes\//,"",name)) {
         sub(/^refs\/remotes\//,"",target)
         label=target ? paint("[REMOTE HEAD " name " → " target "]","1;35") : paint("[REMOTE " name "]","35")
+        split(name,parts,"/")
+        if (forge[parts[1]]) label=label paint("[" forge[parts[1]] "]","36")
       } else {
         sub(/^refs\/tags\//,"",name)
         if ($5!="") id=$5

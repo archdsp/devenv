@@ -38,7 +38,7 @@ case ${1:-help} in
       *) exit 2 ;;
     esac ;;
 esac
-if [[ ${2:-} == --tui && $1 != gpg && $1 != mcp && $1 != nvim ]]; then set -- --tui; fi
+if [[ ${2:-} == --tui && $1 != gpg && $1 != mcp && $1 != origin && $1 != nvim ]]; then set -- --tui; fi
 if [[ -t 0 && -t 2 && -z ${JISU_CHECKED:-} && ${JISU_UPDATE_CHECK:-1} != 0 ]]; then
   case ${1:-help} in
     env|upgrade|uninstall|version|-V|--version|cat|deps) ;;
@@ -50,6 +50,7 @@ case ${1:-help} in
   --tui|status|monitor|profile|storage|clean|dns|apps|security|hostname|touchid|repo)
     exec bash "$root/scripts/manage.sh" "$@" ;;
   log) shift; exec bash "$root/scripts/log.sh" "$@" ;;
+  origin|git) exec node "$root/scripts/lib/origin.cjs" "$@" ;;
   env) exec bash "$root/scripts/env.sh" ;;
   nvim)
     case ${2:-} in

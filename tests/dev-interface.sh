@@ -16,7 +16,8 @@ done < "$root/scripts/commands.tsv"
 jisu help gpg github | grep '출력 예'
 printf '?1\n0\n' | jisu --tui > menu
 grep -F 'Usage     jisu status' menu
-awk -F '[|]' '$8 {n++} END {exit n!=23}' "$root/scripts/commands.tsv"
+awk -F '[|]' '$8 {n++} END {exit n!=24}' "$root/scripts/commands.tsv"
+grep -F 'origin     Cursor Origin' menu
 grep -F 'nvim       Neovim' menu
 jisu __complete nvim | grep -x config
 jisu upgrade --help > a

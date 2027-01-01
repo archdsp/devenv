@@ -98,7 +98,7 @@ case $1 in
           FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --ansi --disabled --no-sort --layout=reverse --border --header='↑↓ 스크롤  Esc 뒤로' --bind='enter:abort,q:abort' >/dev/null || :
       done
     }
-    actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue gpg packages log cat mcp nvim)
+    actions=(status setup doctor tools monitor profile storage clean dns apps security hostname touchid repo deps backup issue gpg packages log cat mcp nvim origin)
     menu_rows() {
       awk -F '[|]' -v keys="$*" '
         $8 {desc[$2]=$4}
@@ -114,7 +114,7 @@ case $1 in
         preview='right,48%,wrap,border-left'
         if (( $(tput cols 2>/dev/null || echo 80) < 110 )); then preview='down,50%,wrap,border-top'; fi
         # shellcheck disable=SC2016
-        choice=$(menu_rows packages setup nvim mcp gpg log cat status "${actions[@]:2:15}" |
+        choice=$(menu_rows packages setup nvim origin mcp gpg log cat status "${actions[@]:2:15}" |
           FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE=/dev/null fzf --height=80% --layout=reverse --border=rounded --pointer=▸ --color=hl:cyan,hl+:yellow,pointer:green --exact --expect=ctrl-e --prompt='jisu › ' \
             --preview='bash "$JISU_MENU_HELP" help {1}' --preview-window="$preview" \
             --bind='ctrl-/:toggle-preview,pgup:preview-page-up,pgdn:preview-page-down' \

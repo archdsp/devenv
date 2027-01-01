@@ -7,6 +7,23 @@ title: 사용 매뉴얼
 # jisu 사용 매뉴얼
 
 <a id="gpg-ssh"></a>
+## v0.19.0 Cursor Origin
+
+macOS와 Ubuntu에서 `jisu origin setup`으로 CLI와 로그인을 준비하고 `jisu origin status`로 프로필, 서명 설정과 SSH 키 수를 확인합니다. `jisu origin --tui`에서 저장소와 PR을 조회합니다.
+
+```bash
+jisu origin repo list
+jisu git remote origin example/demo  # 기존 GitHub remote 유지
+jisu git provider origin             # 이 저장소의 jisu 기본값
+jisu origin mirror status
+jisu origin pr list
+jisu origin ci 12 --log build
+```
+
+GitHub에서 가져오는 inbound 미러는 PR과 CI를 GitHub로 연결합니다. provider 설정은 Git의 push 대상을 바꾸지 않습니다. 기존 GitHub 배포를 유지하려면 GitHub remote로 푸시하세요. `jisu git provider auto`로 자동 선택을 복원합니다.
+
+공유 전 `jisu origin review 12 codex`에서 diff 전송 대상을 확인하세요. grok, claude도 지원합니다. 전송에 동의하지 않으면 취소됩니다.
+
 ## v0.18.1 GPG SSH 자동 연결
 
 기존 설치에서는 `jisu setup`의 셸 연결을 선택하세요. 셸 설정을 백업하고 갱신합니다.
@@ -110,9 +127,9 @@ jisu mcp logout github claude
 - Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
 - ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
 
-macOS · Ubuntu 24.04 이상 · v0.18.1
+macOS · Ubuntu 24.04 이상 · v0.19.0
 
-[v0.18.1 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.18.1) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.19.0 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.19.0) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 
