@@ -26,11 +26,11 @@ GitHub Actions에서 테스트 후 새 VERSION과 Formula 체크섬이 일치하
 
 ## v0.19.0 Cursor Origin
 
-macOS와 Ubuntu에서 `jisu origin setup`으로 CLI와 로그인을 준비하고 `jisu origin status`로 프로필, 서명 설정과 SSH 키 수를 확인합니다. `jisu origin --tui`에서 저장소와 PR을 조회합니다.
+macOS와 Ubuntu에서 `jisu origin setup`으로 CLI와 로그인을 준비하고 `jisu origin status`로 프로필, 서명 설정과 SSH 키 수를 확인합니다. 로그인 여부와 관계없이 현재 저장소에 Origin Git helper를 로컬로 설정합니다. `jisu origin --tui`에서 저장소와 PR을 조회합니다.
 
 ```bash
 jisu origin repo list
-jisu git remote origin example/demo  # 기존 GitHub remote 유지
+jisu git remote origin example/demo  # Origin remote 이름은 origin, 기존 GitHub remote 유지
 jisu git provider origin             # 이 저장소의 jisu 기본값
 jisu origin mirror status
 jisu origin pr list
@@ -39,7 +39,7 @@ jisu origin ci 12 --log build
 
 GitHub에서 가져오는 inbound 미러는 PR과 CI를 GitHub로 연결합니다. provider 설정은 Git의 push 대상을 바꾸지 않습니다. 이 프로젝트는 반대로 Origin에서 GitHub로 배포합니다. `jisu git provider auto`로 자동 선택을 복원합니다.
 
-회사 경로는 ~/.config/devenv 아래 mcp-work-root, work-root 순으로 선택합니다. 절대 경로를 사용하세요. 회사에서 Origin은 JISU_ORIGIN_WORK_API_KEY, GitHub 작업은 JISU_GITHUB_WORK_TOKEN이 필요합니다. 개인 프로필은 기존 로그인 또는 JISU_ORIGIN_PERSONAL_API_KEY, JISU_GITHUB_PERSONAL_TOKEN을 사용합니다. 비밀값은 저장소에 기록하지 마세요.
+회사 경로는 `~/Workspaces/<회사명>`과 그 하위만 해당합니다. `mcp-work-root`도 그 범위 밖을 가리킬 수 없습니다. 회사에서 Origin은 JISU_ORIGIN_WORK_API_KEY, GitHub 작업은 JISU_GITHUB_WORK_TOKEN이 필요합니다. 개인 프로필은 기존 로그인 또는 JISU_ORIGIN_PERSONAL_API_KEY, JISU_GITHUB_PERSONAL_TOKEN을 사용합니다. 비밀값은 저장소에 기록하지 마세요.
 
 `jisu origin clone example/demo`는 새 복제본을 만듭니다. `jisu origin mirror create example/demo --confirm`은 지정한 GitHub 저장소를 연결합니다. 미러 방향을 먼저 확인한 후 `jisu origin mirror sync main --confirm`으로 동기화하세요.
 
@@ -129,7 +129,7 @@ macOS 기본 Bash 3.2에서도 자동완성을 사용할 수 있습니다. 직�
 ## cha suyeon으로 시작하기
 
 1. `jisu setup`에서 개인 Git 이름으로 `cha suyeon`을 입력합니다. 명령어 추천은 마지막 단어인 `suyeon`입니다. Enter로 수락하거나 `-`로 건너뜁니다.
-2. 회사 프로필에 y로 답하면 홈 아래 회사 폴더, 이름, 이메일, GPG 지문을 별도로 받습니다. 회사 키에서 Enter는 기존 설정을 유지하며 신규 프로필은 자동 서명을 끕니다. 기존 자동 서명을 끄려면 `-`를 입력합니다.
+2. `~/Workspaces/<회사명>`에서 회사 프로필에 y로 답하면 회사 폴더, 이름, 이메일, GPG 지문을 별도로 받습니다. 회사 키에서 Enter는 기존 설정을 유지하며 신규 프로필은 자동 서명을 끕니다. 기존 자동 서명을 끄려면 `-`를 입력합니다. 홈 Setup은 GitHub와 Origin을 함께 준비합니다.
 3. 새 셸에서 `suyeon --tui`, `suyeon-status`, `scat README.md`를 실행합니다. 원래 명령도 유지됩니다.
 4. TUI의 디스크·RAM 막대와 도구 20개의 체크 상태를 확인하세요. macOS RAM은 추정값이며 체크는 PATH에서 실행 파일을 찾았다는 뜻입니다.
 5. `history 20`은 최근 명령과 로컬 날짜·시각·셸 사용자를 표시합니다. Atuin이 비활성화된 셸은 사용자 대신 `?`를 표시합니다. 셸 기본 기록은 `builtin history`입니다.

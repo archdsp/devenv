@@ -3,7 +3,7 @@
 편집기|nvim --tui||Neovim 설정 메뉴|nvim --tui|설정 목록|~/.config.d/nvim/jisu.conf
 Git|origin||Cursor Origin 저장소·PR·CI 메뉴|origin --tui|Origin|.git/config · Origin CLI|사용자 로그인과 GitHub 원격은 분리됩니다.
 Git|origin --tui||Origin 선택 메뉴|origin --tui|CLI 결과|.git/config · Origin CLI|
-Git|origin setup||Origin CLI 설치 및 인증 확인|origin setup|CLI 결과|.git/config · Origin CLI|
+Git|origin setup||Origin CLI 설치, 로그인, 저장소 로컬 Git helper|origin setup|CLI 결과|.git/config · Origin CLI|이미 로그인되어 있어도 origin auth setup-git --local을 적용합니다.
 Git|origin status||현재 Workspace와 Origin 인증 확인|origin status|CLI 결과|.git/config · Origin CLI|
 Git|origin clone|ORG/REPO [DIR]|HTTPS 복제|origin clone team/demo|CLI 결과|.git/config · Origin CLI|
 Git|origin repo||저장소 조회|origin repo|CLI 결과|.git/config · Origin CLI|
@@ -46,12 +46,12 @@ AI|mcp apply|NAME APP|Cursor·Claude 등록 또는 ChatGPT 안내|mcp apply demo
 AI|mcp login|NAME APP|계정 로그인: cursor, claude, chatgpt|mcp login demo claude|OAuth 승인 또는 브라우저 안내|각 앱의 인증 저장소
 AI|mcp remove|NAME|로컬 목록에서만 삭제|mcp remove demo|앱 연결 유지|~/.local/share/devenv/mcp/PROFILE/servers.json
 시작|--tui||방향키로 관리 메뉴 열기|--tui|프로그램 선택 설치·삭제|~/.config/devenv/ · 선택한 작업에 따라 달라짐
-시작|setup||기존 설정을 읽고 변경할 항목 선택|setup|개인 설정 변경|~/.config/devenv/ · ~/.zshrc 또는 ~/.bashrc|편집기, 셸, 개인·회사 Git 설정과 별칭을 바꿉니다. 기존 설정은 항목별로 선택하고 전체 설정은 별도 선택합니다. 적용 전에 변경 내용을 확인하세요.
-시작|setup --full||편집기·셸·Git·인증을 처음부터 설정|setup --full|개인 Git 이름|~/.config/devenv/git/ · ~/.gitconfig · 셸 시작 파일
+시작|setup||기존 설정을 읽고 변경할 항목 선택|setup|개인 설정 변경|~/.config/devenv/ · ~/.zshrc 또는 ~/.bashrc|편집기, 셸, 개인 Git, Origin·GitHub 인증과 별칭을 바꿉니다. 회사 Git은 ~/Workspaces/<회사명>에서만 설정합니다. 적용 전에 변경 내용을 확인하세요.
+시작|setup --full||편집기·셸·Git·인증을 처음부터 설정|setup --full|개인 Git 이름|~/.config/devenv/git/ · ~/.gitconfig · 셸 시작 파일|홈이 Git 저장소이면 origin·github remote와 Origin 로컬 helper를 맞춥니다.
 시작|packages||설치 또는 삭제 선택 후 Space로 체크하고 Enter로 검토|packages|프로그램 > 설치|Homebrew 또는 APT 패키지 DB|설치 또는 삭제 모드를 고르고 Space로 여러 프로그램을 체크합니다. Enter로 예정 목록을 보고 e로 다시 수정합니다. y로 승인하기 전 의존성을 확인하세요.
 시작|tools||개발 도구와 AI 프로그램 설치 진행|tools|설치할 프로그램 확인|Homebrew · APT · 사용자 설치 경로|개발 도구와 AI 앱을 설치할 때 사용합니다. macOS cmux와 Origin CLI, Grok TUI, Grok Bot, Grok Build도 함께 설치합니다. 네트워크와 디스크 공간이 필요하며 시스템 설치 중 관리자 인증을 요청할 수 있습니다. 개별 선택은 packages를 이용하세요.
 시작|doctor||필수 명령과 셸 설정 진단|doctor|/usr/bin/git|PATH · ~/.config/devenv/ 읽기|설치 후 명령이 없거나 셸 설정이 예상과 다를 때 사용합니다. 필요한 실행 파일과 설치본의 차이를 검사하며 자동으로 고치지 않습니다.
-계정|gpg||인증 키 선택·생성 후 SSH 공개키 저장 및 등록|gpg|SSH 공개키: ~/.ssh/jisu-지문.pub|GNUPGHOME 또는 ~/.gnupg/ · ~/.ssh/ · 클립보드|로컬 키 생성과 ID 수정, SSH 공개키 복사, GitHub 계정별 키 조회·등록·교체·삭제를 지원합니다. 기본 키와 서브키의 공개 ID는 공유됩니다. 삭제 전 계정을 확인하세요.
+계정|gpg||인증 키 선택·생성 후 SSH 공개키 저장 및 등록|gpg|SSH 공개키: ~/.ssh/jisu-지문.pub|GNUPGHOME 또는 ~/.gnupg/ · ~/.ssh/ · 클립보드|로컬 키 생성과 ID 수정, SSH 공개키 복사, GitHub 계정별 키 조회·등록·교체·삭제를 지원합니다. 회사 서브키 갱신과 UID 수정은 ~/Workspaces/<회사명>에서 합니다. 기본 키와 서브키의 공개 ID는 공유됩니다. 삭제 전 계정을 확인하세요.
 계정|gpg --tui||방향키로 로컬 키와 GitHub 등록 관리|gpg --tui|키 관리 ›|~/.gnupg/ · GitHub 선택 계정
 계정|gpg list||로컬 비밀 키의 지문과 공개 ID 확인|gpg list|sec   rsa3072|~/.gnupg/ 읽기 · 키 본문 출력 없음
 계정|gpg edit||새 기본 이름·이메일 추가, 이전 ID 유지|gpg edit|새 이름 ›|~/.gnupg/ 변경 · GitHub에는 미반영

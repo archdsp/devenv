@@ -3,16 +3,13 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { spawnSync } = require('node:child_process')
 const { tmpdir } = require('node:os')
+const { inCompany } = require('./work-scope.cjs')
 const env = { ...process.env }
 delete env.FZF_DEFAULT_OPTS_FILE
 const dir = path.join(env.HOME, '.config/devenv')
 const fail = msg => { throw Error(msg) }
 const file = name => path.join(dir, name)
-const work = ['mcp-work-root', 'work-root'].map(file).find(f => fs.existsSync(f))
-const configured = work && fs.readFileSync(work, 'utf8').trim()
-const expanded = configured?.replace(/^~\//,env.HOME+'/')
-const root = expanded && (fs.existsSync(expanded) ? fs.realpathSync(expanded) : path.resolve(expanded))
-const scope = root && (process.cwd() === root || process.cwd().startsWith(root + '/')) ? 'work' : 'personal'
+const scope = inCompany(process.cwd(), env.HOME) ? 'work' : 'personal'
 const token = env['JISU_ORIGIN_' + scope.toUpperCase() + '_API_KEY']
 const ghToken = env['JISU_GITHUB_' + scope.toUpperCase() + '_TOKEN']
 for (const key of Object.keys(env)) {
@@ -70,7 +67,7 @@ function gitMenu(action, args) {
     if (!value) return list.forEach(r => console.log(r.name, r.provider, r.repo || '-'))
     if (!['github','origin'].includes(value) || args.length !== 2) fail('remote github|origin owner/repo')
     const host = value === 'origin' ? 'origin.cursor.com' : 'github.com'
-    return git('remote','add',value === 'origin' ? 'cursor' : 'github','https://' + host + '/' + slug(repo) + '.git')
+    return git('remote','add',value,'https://' + host + '/' + slug(repo) + '.git')
   }
   if (action !== 'provider') fail('jisu git provider | remote')
   if (value) {
@@ -143,6 +140,8 @@ function main(group,action,...args) {
     if (!token && !cursorKey && !cursorAuth &&
         spawnSync('origin',['auth','status'],{env,stdio:'ignore'}).status !== 0)
       run('origin',['auth','login','--local'])
+    if (!token && spawnSync('git',['rev-parse','--is-inside-work-tree'],{env,stdio:'ignore'}).status === 0)
+      run('origin',['auth','setup-git','--local'])
     return run('origin',['auth','status'])
   }
   if (action === 'status') {

@@ -65,3 +65,59 @@ for file in .gitignore .claude/settings.json .codex/config.toml .gitconfig; do
     printf '%s\n' "${rules[@]:1}" >> "$file"
   fi
 done
+
+# Home remotes only: origin → Origin service, github → GitHub. Never add company remotes here.
+remote_host() {
+  case $1 in
+    *origin.cursor.com*) printf 'origin\n' ;;
+    *github.com*) printf 'github\n' ;;
+    *) printf 'other\n' ;;
+  esac
+}
+remote_repo() {
+  local url=$1
+  url=${url%.git}
+  url=${url%/}
+  printf '%s\n' "${url##*/}"
+}
+repo_name=$(basename "$(pwd -P)")
+repo_name=${repo_name// /-}
+[[ $repo_name =~ ^[A-Za-z0-9._-]+$ ]] || repo_name=home
+if git remote get-url origin >/dev/null 2>&1; then
+  origin_url=$(git remote get-url origin)
+  case $(remote_host "$origin_url") in
+    origin) repo_name=$(remote_repo "$origin_url") ;;
+    github)
+      repo_name=$(remote_repo "$origin_url")
+      if ! git remote get-url github >/dev/null 2>&1; then
+        git remote rename origin github
+      fi
+      ;;
+  esac
+fi
+if git remote get-url github >/dev/null 2>&1; then
+  github_url=$(git remote get-url github)
+  if [[ $(remote_host "$github_url") == github ]]; then
+    repo_name=$(remote_repo "$github_url")
+  fi
+fi
+if git remote get-url origin >/dev/null 2>&1 &&
+   [[ $(remote_host "$(git remote get-url origin)") == origin ]]; then
+  repo_name=$(remote_repo "$(git remote get-url origin)")
+fi
+if ! git remote get-url origin >/dev/null 2>&1; then
+  git remote add origin "https://origin.cursor.com/dsparch/${repo_name}.git"
+elif [[ $(remote_host "$(git remote get-url origin)") != origin ]]; then
+  echo '홈 origin remote가 Origin URL이 아닙니다. 기존 값을 유지합니다.' >&2
+fi
+if ! git remote get-url github >/dev/null 2>&1; then
+  git remote add github "https://github.com/archdsp/${repo_name}.git"
+elif [[ $(remote_host "$(git remote get-url github)") != github ]]; then
+  echo '홈 github remote가 GitHub URL이 아닙니다. 기존 값을 유지합니다.' >&2
+fi
+if git remote get-url cursor >/dev/null 2>&1; then
+  echo '홈에 cursor remote가 있습니다. Origin remote 이름은 origin을 사용하세요.' >&2
+fi
+if command -v origin >/dev/null; then
+  origin auth setup-git --local >/dev/null 2>&1 || echo 'Origin 로컬 Git helper를 확인하세요: origin auth setup-git --local' >&2
+fi

@@ -29,20 +29,26 @@ if [ "${1:-}" = render ]; then
   exit 0
 fi
 
-mkdir -p Workspaces/Work/project Workspaces/Work-other
+mkdir -p Workspaces/Work/project Workspaces/Work-other Work
 ln -s Workspaces/Work/project link
 # shellcheck source=../devenv/shell/prompt.sh
 source "$root/devenv/shell/prompt.sh"
-for dir in Workspaces/Work Workspaces/Work/project link; do
+for dir in Workspaces/Work Workspaces/Work/project Workspaces/Work-other link; do
   cd "$HOME/$dir"
   _devenv_prompt_context
   [[ $DEVENV_CONTEXT == '🏢 회사' ]]
 done
-cd "$HOME/Workspaces/Work-other"
+for dir in Work Workspaces; do
+  cd "$HOME/$dir"
+  _devenv_prompt_context
+  [[ $DEVENV_CONTEXT == '🏠 개인' ]]
+done
+cd "$HOME"
 _devenv_prompt_context
 [[ $DEVENV_CONTEXT == '🏠 개인' ]]
 [[ $DEVENV_ACCOUNT == "proc "*/"$(ulimit -Su)  CPU "*"%  RSS "*GiB ]]
 
+if command -v zsh >/dev/null; then
 zsh -efc '
   autoload -Uz add-zsh-hook
   source "$1/devenv/shell/cpu.zsh"
@@ -72,3 +78,4 @@ zsh -efc '
   done
 ' zsh "$root" 2>"$tmp/module-errors"
 if [[ -s $tmp/module-errors ]]; then cat "$tmp/module-errors" >&2; exit 1; fi
+fi

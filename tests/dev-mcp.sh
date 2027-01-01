@@ -25,14 +25,17 @@ bin/jisu mcp login other cursor
 grep -qx 'mcp login other' "$base/personal/login"
 node -e 'const s=require(process.argv[1]).mcpServers;
   if(s.demo.url!=="https://other.example/mcp" || s.other.url!=="https://example.org/other") process.exit(1)' "$config"
-mkdir -p "$tmp/Work/sub" "$tmp/Work2"
-ln -s "$tmp/Work/sub" "$tmp/link"
-"$cli" mcp workspace "$tmp/Work"
+mkdir -p "$tmp/Workspaces/Acme/sub" "$tmp/Workspaces/Beta" "$tmp/Work"
+ln -s "$tmp/Workspaces/Acme/sub" "$tmp/link"
+if "$cli" mcp workspace "$tmp/Work"; then exit 1; fi
+"$cli" mcp workspace "$tmp/Workspaces/Acme"
 cd "$tmp/link"
 "$cli" mcp add other https://work.example.org/mcp
 "$cli" mcp apply other cursor
 grep -q work.example.org "$base/work/.cursor/mcp.json"
-cd "$tmp/Work2"
+cd "$tmp/Workspaces/Beta"
+[[ $("$cli" mcp workspace) == work* ]]
+cd "$tmp/Work"
 [[ $("$cli" mcp workspace) == personal* ]]
 if grep -q work.example.org "$config"; then exit 1; fi
 "$cli" mcp logout other cursor

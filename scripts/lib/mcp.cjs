@@ -3,10 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const os = require('node:os');
+const { inCompany, validCompanyPath, workspacesRoot, companyRoot } = require('./work-scope.cjs');
 const home = os.homedir();
 const config = path.join(home, '.config/devenv');
 const rootFile = path.join(config, 'mcp-work-root');
-const workFile = fs.existsSync(rootFile) ? rootFile : path.join(config, 'work-root');
 const catalog = {
   github: 'https://api.githubcopilot.com/mcp/',
   atlassian: 'https://mcp.atlassian.com/v2/mcp',
@@ -56,16 +56,16 @@ function endpoint(input) {
 }
 
 function workspace(dir) {
-  const resolved = fs.realpathSync(path.resolve(dir.replace(/^~\//, home + '/')));
-  if (!fs.statSync(resolved).isDirectory() || resolved === '/' || resolved === fs.realpathSync(home))
-    fail('회사 전용 하위 폴더를 선택하세요.');
+  const resolved = validCompanyPath(dir, home);
+  if (!resolved || !fs.existsSync(resolved) || !fs.statSync(resolved).isDirectory())
+    fail('회사 경로는 ~/Workspaces/<회사명> 아래여야 합니다.');
   return resolved;
 }
 
 function profile() {
-  const root = fs.existsSync(workFile) ? workspace(fs.readFileSync(workFile, 'utf8').trim()) : null;
   const cwd = fs.realpathSync('.');
-  scope = root && (cwd === root || cwd.startsWith(root + path.sep)) ? 'work' : 'personal';
+  const root = companyRoot(cwd, home);
+  scope = inCompany(cwd, home) ? 'work' : 'personal';
   base = path.join(home, '.local/share/devenv/mcp', scope);
   registry = path.join(base, 'servers.json');
   cursor = path.join(base, '.cursor/mcp.json');
@@ -194,7 +194,7 @@ function main() {
     }
   }
   const root = profile();
-  if (action === 'workspace') return console.log(scope, '· 회사 Workspace:', root || '미지정');
+  if (action === 'workspace') return console.log(scope, '· 회사 Workspace:', root || workspacesRoot(home));
   if (action === 'catalog') {
     for (const [id,url] of Object.entries(catalog)) console.log(id, url);
     return;

@@ -4,10 +4,10 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" GIT_CONFIG_NOSYSTEM=1
-unset GIT_CONFIG_GLOBAL GNUPGHOME
+unset GIT_CONFIG_GLOBAL GNUPGHOME CURSOR_API_KEY CURSOR_AUTH_TOKEN
 cd "$tmp"
 run() {
-  printf '3\n2\nTest User\ntest@example.invalid\n\n1\n2\n-\nn\n%s\n' "$1" |
+  printf '3\n2\nTest User\ntest@example.invalid\n\n1\n2\n-\n%s\n' "$1" |
     bash "$root/scripts/setup.sh" --full >/dev/null
 }
 run n
@@ -25,43 +25,59 @@ grep -qx '# keep' .bashrc
 test ! -e .ssh
 test ! -e .zshrc
 test "$(git config --global --get-all include.path | wc -l | tr -d ' ')" = 2
-printf '3\n1\nTest User\ntest@example.invalid\n\n1\n2\n-\nn\ny\n' |
-  bash "$root/scripts/setup.sh" --full >/dev/null
-grep -q 'interactive.sh' .zshrc
+if command -v zsh >/dev/null; then
+  printf '3\n1\nTest User\ntest@example.invalid\n\n1\n2\n-\ny\n' |
+    bash "$root/scripts/setup.sh" --full >/dev/null
+  grep -q 'interactive.sh' .zshrc
+fi
 # Exercise Linux detection without modifying the host OS release file.
 cp "$root/scripts/menu.sh" "$tmp/menu.sh"
+cp "$root/scripts/work-scope.sh" "$tmp/work-scope.sh"
 sed -e 's|^    \. /etc/os-release$|    ID=ubuntu VERSION_ID=24.04|' -e 's/uname -s/echo Linux/' "$root/scripts/setup.sh" > "$tmp/linux.sh"
 (
-  printf '3\n2\nTest User\ntest@example.invalid\n\n1\n1\n-\nn\nn\n' |
+  printf '3\n2\nTest User\ntest@example.invalid\n\n1\n1\n-\nn\n' |
     bash "$tmp/linux.sh" --full > "$tmp/output"
   grep -q 'jisu | ubuntu' "$tmp/output"
 )
 export PATH="$HOME/.local/bin:$root/bin:$PATH"
-printf '3\n2\ncha suyeon\nme@example.invalid\n\n1\n2\n\ny\n~/Work space\nWork User\nwork@example.invalid\n\ny\n' |
-  bash "$root/scripts/setup.sh" --full >/dev/null
+mkdir -p "$HOME/Workspaces/Acme"
+(
+  cd "$HOME/Workspaces/Acme"
+  printf '3\n2\ncha suyeon\nme@example.invalid\n\n1\n2\n\ny\n\nWork User\nwork@example.invalid\n\ny\n' |
+    bash "$root/scripts/setup.sh" --full >/dev/null
+)
 test "$(suyeon version)" = "$(jisu version)"
 suyeon-status >/dev/null
 scat "$root/VERSION" | cmp - "$root/VERSION"
-git init -q 'Work space/project'
-git init -q 'Work space-other'
-test "$(git -C 'Work space/project' config author.email)" = work@example.invalid
-test "$(git -C 'Work space/project' config commit.gpgsign)" = false
-test "$(git -C 'Work space-other' config user.email)" = me@example.invalid
+git init -q 'Workspaces/Acme/project'
+git init -q 'Workspaces/Beta/project'
+git init -q 'Work space'
+git init -q 'Work'
+test "$(git -C 'Workspaces/Acme/project' config author.email)" = work@example.invalid
+test "$(git -C 'Workspaces/Acme/project' config commit.gpgsign)" = false
+test "$(git -C 'Workspaces/Beta/project' config author.email)" = work@example.invalid
+test "$(git -C 'Work space' config user.email)" = me@example.invalid
+test "$(git -C 'Work' config user.email)" = me@example.invalid
 rm "$HOME/.local/bin/suyeon-status"
 sed -i.bak '/^suyeon-status$/d' "$HOME/.config/devenv/aliases"
-printf '3\n2\ncha suyeon\nme@example.invalid\n\n1\n2\nn\ny\n' |
+printf '3\n2\ncha suyeon\nme@example.invalid\n\n1\n2\ny\n' |
   bash "$root/scripts/setup.sh" --full >/dev/null
-test "$(git -C 'Work space/project' config committer.email)" = work@example.invalid
+test "$(git -C 'Workspaces/Acme/project' config committer.email)" = work@example.invalid
 test -x "$HOME/.local/bin/suyeon-status"
 echo '# custom' >> .config/devenv/interactive.sh
 cp .config/devenv/git/work.gitconfig saved
 printf '3\n\nnew@example.invalid\n\ny\n' | bash "$root/scripts/setup.sh"
-test "$(git -C 'Work space-other' config user.email)" = new@example.invalid
+test "$(git -C 'Work space' config user.email)" = new@example.invalid
 cmp saved .config/devenv/git/work.gitconfig
 grep -q '^# custom' .config/devenv/interactive.sh
-printf '4\n\n\nchanged@work.invalid\n\ny\n' | bash "$root/scripts/setup.sh"
-test "$(git -C 'Work space/project' config user.email)" = changed@work.invalid
-test "$(git -C 'Work space-other' config user.email)" = new@example.invalid
+(
+  cd "$HOME/Workspaces/Acme"
+  printf '4\n\n\nchanged@work.invalid\n\ny\n' | bash "$root/scripts/setup.sh"
+)
+test "$(git -C 'Workspaces/Acme/project' config user.email)" = changed@work.invalid
+test "$(git -C 'Workspaces/Beta/project' config user.email)" = changed@work.invalid
+test "$(git -C 'Work space' config user.email)" = new@example.invalid
+if printf '4\n' | bash "$root/scripts/setup.sh"; then exit 1; fi
 printf '5\nsunny\ny\n' | bash "$root/scripts/setup.sh"
 test -x "$HOME/.local/bin/sunny-status"
 test ! -e "$HOME/.local/bin/suyeon"
@@ -69,3 +85,28 @@ printf '5\nother\nn\n' | bash "$root/scripts/setup.sh"
 test -x "$HOME/.local/bin/sunny"
 jisu alias --remove
 test ! -e "$HOME/.local/bin/suyeon-status"
+# Home remotes and Origin local helper. Interactive browser login is mocked.
+git init -q "$HOME"
+mkdir -p "$HOME/.local/bin"
+printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$*" >> "$HOME/origin-calls"' \
+  'if [ "$1 $2" = "auth status" ]; then [ -f "$HOME/origin-logged-in" ]; exit; fi' \
+  'if [ "$1 $2" = "auth login" ]; then touch "$HOME/origin-logged-in"; fi' \
+  'exit 0' > "$HOME/.local/bin/origin"
+printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$*" >> "$HOME/gh-calls"' 'exit 0' > "$HOME/.local/bin/gh"
+chmod +x "$HOME/.local/bin/origin" "$HOME/.local/bin/gh"
+printf '3\n2\nTest User\ntest@example.invalid\n\n2\n2\n-\ny\n' |
+  PATH="$HOME/.local/bin:$PATH" bash "$root/scripts/setup.sh" --full >/dev/null
+test "$(git -C "$HOME" remote get-url origin)" = "https://origin.cursor.com/dsparch/$(basename "$HOME").git"
+test "$(git -C "$HOME" remote get-url github)" = "https://github.com/archdsp/$(basename "$HOME").git"
+! git -C "$HOME" remote get-url cursor >/dev/null 2>&1
+grep -q 'auth login --local' "$HOME/origin-calls"
+grep -q 'auth setup-git --local' "$HOME/origin-calls"
+grep -q 'auth login --hostname github.com --git-protocol https --web' "$HOME/gh-calls"
+grep -q 'auth setup-git --hostname github.com' "$HOME/gh-calls"
+# Existing host remotes stay; the missing remote is added. Company repos stay untouched.
+git -C "$HOME" remote set-url origin https://origin.cursor.com/dsparch/kept.git
+git -C "$HOME" remote remove github
+bash "$root/scripts/home-local.sh"
+test "$(git -C "$HOME" remote get-url origin)" = https://origin.cursor.com/dsparch/kept.git
+test "$(git -C "$HOME" remote get-url github)" = https://github.com/archdsp/kept.git
+test -z "$(git -C 'Workspaces/Acme/project' remote)"
