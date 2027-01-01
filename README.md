@@ -239,6 +239,10 @@ Ubuntu는 apt와 bash를 사용합니다. macOS에서 PAM 변경을 건너뛰려
 `--skip-touchid`, 시스템 패키지가 준비된 경우에는 `--skip-system`을 사용합니다.
 새 컴퓨터에서는 gh에 두 계정을 각각 로그인하고 개인 서명 키를 준비합니다.
 
+## v0.19.6 사용자 설치 업그레이드와 SSH 전환
+
+`~/.local`에 설치한 jisu는 `jisu upgrade`로 sudo 없이 갱신합니다. 이미 열린 셸에서도 GitHub SSH 키 전환이 적용되게 `~/.local/bin/ssh`를 둡니다. 새 터미널을 열거나 `hash -r` 하세요.
+
 ## v0.19.5 회사 경로 GitHub SSH
 
 회사 워크스페이스에서 `ssh -T git@github.com`은 회사 GPG 인증 키로 붙습니다. 그 밖에서는 개인 키를 씁니다. 새 셸을 열거나 `source ~/.zshrc` 또는 `source ~/.bashrc`로 다시 연결하세요.

@@ -7,6 +7,10 @@ title: 사용 매뉴얼
 # jisu 사용 매뉴얼
 
 <a id="gpg-ssh"></a>
+## v0.19.6 사용자 설치 업그레이드와 SSH 전환
+
+`~/.local/share/archdsp-devenv`에 설치한 경우 `jisu upgrade`가 sudo 없이 최신 릴리스를 받습니다. `jisu apply`는 `~/.local/bin/ssh`를 두어 이미 열린 셸에서도 GitHub SSH 키를 바꿉니다.
+
 ## v0.19.5 회사 경로 GitHub SSH
 
 회사 워크스페이스에서 `ssh -T git@github.com`은 회사 GPG 인증 키로 붙습니다. 그 밖에서는 개인 키를 씁니다. 해당 SSH 공개키는 각 GitHub 계정에 등록되어 있어야 합니다. 새 셸을 열거나 설정 파일을 다시 읽으세요.
@@ -150,9 +154,9 @@ jisu mcp logout github claude
 - Cursor: 기본은 홈 프로젝트입니다. 다른 프로젝트는 `.cursor/rules/jisu.mdc`를 Git 로컬 제외 목록에 추가하고 `JISU_CURSOR_PROJECT="$PWD" jisu apply`를 실행합니다. 전역 User Rules를 변경하지 않습니다.
 - ChatGPT: `~/.config/devenv/chatgpt/INSTRUCTIONS.md`를 검토한 뒤 설정 → 개인 맞춤 설정에 직접 입력하세요. 긴 지침은 같은 폴더에 1,500자 이내 SHORT.md를 작성하고 재실행합니다. 자동 업로드하지 않습니다.
 
-macOS · Ubuntu 24.04 이상 · v0.19.5
+macOS · Ubuntu 24.04 이상 · v0.19.6
 
-[v0.19.5 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.19.5) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
+[v0.19.6 릴리스](https://github.com/archdsp/devenv/releases/tag/v0.19.6) · [배포 상태](https://github.com/archdsp/devenv/actions/workflows/release.yml)
 
 ## Homebrew Zsh 업데이트 후 경고
 
