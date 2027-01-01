@@ -20,7 +20,7 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 <a id="gpg-ssh"></a>
 ## v0.19.3 회사 워크스페이스 지정
 
-`jisu setup`에서 회사 워크스페이스 디렉터리를 지정합니다. 홈에서도 `work`를 선택할 수 있습니다. 지정한 경로에 회사 Git·GitHub·GPG 서명을 적용합니다. `work-root` 앞뒤 공백은 무시합니다. 개인·회사 GPG는 지문 대신 미리 받아 둔 키 파일 경로를 넣으면 가져와서 서명에 연결합니다. `jisu apply`는 Starship이 없으면 `~/.local/bin/starship`에 설치합니다.
+`jisu setup`에서 회사 워크스페이스 디렉터리를 지정합니다. 홈에서도 `work`를 선택할 수 있습니다. 지정한 경로에 회사 Git·GitHub·GPG 서명을 적용합니다. `work-root` 앞뒤 공백은 무시합니다. 개인·회사 GPG는 지문 대신 미리 받아 둔 키 파일 경로를 넣으면 가져와서 서명에 연결합니다. `jisu apply`는 Starship이 없으면 `~/.local/bin/starship`에 설치합니다. macOS GPG는 Touch ID pinentry를 사용합니다.
 
 ## v0.19.2 Cursor Remote SSH GPG 포워딩
 
