@@ -4,7 +4,7 @@ umask 077
 root=$(cd "$(dirname "$0")/.." && pwd)
 dest="$HOME/.config/devenv"
 state="$HOME/.local/share/devenv/terminal"
-files=(prompt.sh cpu.zsh interactive.sh starship.toml atuin/config.toml git/common.gitconfig git/pager.gitconfig)
+files=(prompt.sh cpu.zsh interactive.sh github-ssh.sh work-scope.sh starship.toml atuin/config.toml git/common.gitconfig git/pager.gitconfig)
 mkdir -p "$state" "$dest/atuin" "$dest/git" "$HOME/.cache/devenv"
 backup() {
   local dir file
@@ -78,6 +78,9 @@ case ${1:-check} in
     fi
     if [[ $1 == refresh-shell ]]; then
       cp "$root/devenv/shell/interactive.sh" "$dest/"
+      cp "$root/scripts/github-ssh.sh" "$root/scripts/work-scope.sh" "$dest/"
+      chmod 755 "$dest/github-ssh.sh"
+      bash "$root/scripts/github-ssh-sync.sh" >&2 || :
       exit 0
     fi
     bash "$root/scripts/home-local.sh" >&2
@@ -85,6 +88,9 @@ case ${1:-check} in
     node "$root/scripts/lib/configure-cursor.cjs" >&2
     bash "$root/scripts/agent-rules.sh" >&2
     cp "$root"/devenv/shell/{prompt.sh,cpu.zsh,starship.toml,interactive.sh} "$dest/"
+    cp "$root/scripts/github-ssh.sh" "$root/scripts/work-scope.sh" "$dest/"
+    chmod 755 "$dest/github-ssh.sh"
+    bash "$root/scripts/github-ssh-sync.sh" >&2 || echo 'GitHub SSH 키 전환을 준비하지 못했습니다.' >&2
     bash "$root/scripts/starship.sh" >&2 || echo 'Starship을 설치하지 못했습니다. 셸을 다시 열기 전에 설치를 확인하세요.' >&2
     cp "$root/devenv/shell/atuin.toml" "$dest/atuin/config.toml"
     cp "$root/devenv/git/common.gitconfig" "$dest/git/"
@@ -109,6 +115,8 @@ case ${1:-check} in
     for file in prompt.sh cpu.zsh starship.toml interactive.sh; do
       cmp "$root/devenv/shell/$file" "$dest/$file"
     done
+    cmp "$root/scripts/github-ssh.sh" "$dest/github-ssh.sh"
+    cmp "$root/scripts/work-scope.sh" "$dest/work-scope.sh"
     cmp "$root/devenv/shell/atuin.toml" "$dest/atuin/config.toml"
     cmp "$root/devenv/git/common.gitconfig" "$dest/git/common.gitconfig"
     git config -f "$dest/git/common.gitconfig" --list >/dev/null

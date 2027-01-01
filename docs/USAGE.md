@@ -20,7 +20,7 @@ Ubuntu: Byobu에서 기능키 대신 `Ctrl-]` 다음 `c`로 새 창을 엽니다
 <a id="gpg-ssh"></a>
 ## v0.19.4 GPG 키 파일과 bash 프롬프트
 
-`jisu setup`에서 개인·회사 GPG는 지문 또는 미리 받아 둔 키 파일 경로를 넣습니다. `jisu apply`는 Starship이 없으면 `~/.local/bin/starship`에 설치합니다. 설치 로그는 백업 ID 출력과 섞이지 않습니다. 스크립트에서 `jisu apply` 결과는 백업 ID입니다.
+`jisu setup`에서 개인·회사 GPG는 지문 또는 미리 받아 둔 키 파일 경로를 넣습니다. `jisu apply`는 Starship이 없으면 `~/.local/bin/starship`에 설치합니다. 설치 로그는 백업 ID 출력과 섞이지 않습니다. 스크립트에서 `jisu apply` 결과는 백업 ID입니다. 회사 워크스페이스에서 `ssh -T git@github.com`은 회사 GPG 인증 키로 붙습니다.
 
 ## v0.19.3 회사 워크스페이스 지정
 
@@ -69,7 +69,7 @@ ssh -T git@github.com
 ```
 
 두 키 목록이 다르면 로컬 셸에서 `source ~/.zshrc` 또는 `source ~/.bashrc`로 다시 불러오세요.
-GitHub의 인증 성공 인사와 계정명을 확인하세요. 일반 SSH 원격 포워딩은 별도입니다.
+GitHub의 인증 성공 인사와 계정명을 확인하세요. 회사 워크스페이스에서는 회사 GitHub 계정 이름이 나와야 합니다. 일반 SSH 원격 포워딩은 별도입니다.
 Cursor Remote SSH에서는 `jisu setup` 또는 `jisu apply`가 사용자 설정에 `remote.SSH.enableGPGAgentForwarding`을 추가합니다. 이미 지정한 값은 바꾸지 않습니다.
 
 ## v0.18.0 cmux와 Grok

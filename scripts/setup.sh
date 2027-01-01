@@ -434,6 +434,7 @@ setup_home_mirror() {
   echo '위 명령은 inbound GitHub → Origin 미러를 만듭니다. 홈 devenv에는 방향이 맞지 않아 실행하지 않습니다.'
 }
 setup_home_mirror
+bash "$root/scripts/github-ssh-sync.sh" >&2 || echo 'GitHub SSH 키 전환을 준비하지 못했습니다.' >&2
 if [[ -n $existing_alias ]]; then
   bash "$root/scripts/personal.sh" alias "$existing_alias" || echo '기존 별칭을 유지했습니다. 상태 명령 충돌을 확인하세요.' >&2
 fi

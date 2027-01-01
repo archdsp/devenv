@@ -17,6 +17,17 @@ fi
 [ -z "${_devenv_loaded:-}" ] || return 0
 _devenv_loaded=1
 export PATH="$HOME/.local/bin:$PATH"
+if [ -z "${GIT_SSH_COMMAND:-}" ] && [ -x "$HOME/.config/devenv/github-ssh.sh" ]; then
+  GIT_SSH_COMMAND="$HOME/.config/devenv/github-ssh.sh"
+  export GIT_SSH_COMMAND
+fi
+ssh() {
+  if [ -x "$HOME/.config/devenv/github-ssh.sh" ]; then
+    "$HOME/.config/devenv/github-ssh.sh" "$@"
+  else
+    command ssh "$@"
+  fi
+}
 # Keep the command lookup cache and prompt hooks current in the calling shell.
 jisu() {
   command jisu "$@" || return $?
